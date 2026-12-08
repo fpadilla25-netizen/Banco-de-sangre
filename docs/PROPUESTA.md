@@ -92,7 +92,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 | Todos | Consentimiento del donante para ser contactado por ese canal. |
 
 ### 2. Donantes
-- Buscar o registrar donante (RUT, nombre, fecha de nacimiento, contacto, grupo ABO/Rh conocido).
+- Buscar o registrar donante por documento de identidad: **RUT** como principal, y también pasaporte u otros documentos (tipo de documento + número + país emisor). Además nombre, fecha de nacimiento, contacto y grupo ABO/Rh conocido.
 - Detectar y fusionar fichas duplicadas.
 - Ficha del donante: datos, historial de ofrecimientos y donaciones, diferimientos, resultados anteriores, contactos.
 - Atención del día: ingreso, encuesta de autoexclusión, examen médico (peso, presión, pulso, hemoglobina, temperatura), decisión apto / diferido temporal / diferido permanente con causa.
@@ -286,6 +286,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Contacto | No se convoca a rechazados, salvo rechazo temporal ya cumplido a la fecha de la invitación. |
 | 08-12-2026 | Contacto | Se hacen colectas extramuros: se gestionan como campañas. Cada canal tiene requisitos de activación documentados. |
 | 08-12-2026 | Contacto / Donantes | Aviso de resultados reactivos y consejería se gestionan en el universo del donante. **Contacto cerrado.** |
+| 08-12-2026 | Donantes | Identificación por RUT, permitiendo también pasaporte u otros tipos de documento. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
