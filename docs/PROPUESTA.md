@@ -27,21 +27,39 @@ Y en sentido inverso: desde un paciente se llega a cada bolsa que recibió y a s
 
 ## 4. Módulos
 
-Siete módulos definidos por Felipe, más dos transversales. Todos trabajan sobre la misma base de datos y la misma unidad. Los permisos por rol definen quién puede hacer cada acción.
+Siete módulos definidos por Felipe, más **Explotación de datos** y **Administración**. Todos trabajan sobre la misma base de datos y la misma unidad. Los permisos por rol definen quién puede hacer cada acción.
 
-| # | Módulo | Qué cubre | Estado que deja en la unidad |
-|---|--------|-----------|------------------------------|
+| # | Módulo | Qué cubre | Estados que maneja |
+|---|--------|-----------|--------------------|
 | 1 | **Contacto** | Captación y relación con donantes: campañas, citas, llamados, recordatorios, avisos de resultados. | — |
-| 2 | **Donantes** | Ficha del donante, atención del día, encuesta, examen médico, diferimientos y extracción de la bolsa. | Extraída |
-| 3 | **Analítica** | Pruebas de laboratorio de cada donación y validación de resultados. | En cuarentena → Apta / No apta |
-| 4 | **Gestión de unidades** | Fraccionamiento, etiquetado, liberación, descarte y ficha de trazabilidad de cada bolsa y componente. | Disponible / Descartada |
-| 5 | **Stock** | Inventario por grupo, componente, estado, ubicación y vencimiento; alertas. | Disponible / Reservada |
-| 6 | **Distribución** | Pedidos de hospitales y servicios, despachos, devoluciones y cadena de frío. | Despachada |
-| 7 | **Pacientes** | Ficha del paciente, solicitudes de transfusión, compatibilidad, reserva, transfusión y reacciones. | Reservada → Transfundida |
-| T1 | **Administración** | Usuarios, roles, sedes, reglas, umbrales y listas configurables. | — |
-| T2 | **Reportes y auditoría** | Indicadores, informes y bitácora de todas las acciones. | — |
+| 2 | **Donantes** | Ficha del donante y atención del día: examen médico (la encuesta se aplica dentro del examen), decisión apto/diferido y, si es apto, extracción de la bolsa. | Extraída |
+| 3 | **Analítica** | Pruebas de laboratorio de cada donación y validación de resultados. | En cuarentena |
+| 4 | **Gestión de unidades** | Fraccionamiento, etiquetado, liberación, bloqueo, descarte y ficha de trazabilidad de cada bolsa y componente. | Disponible / Bloqueada / Descartada |
+| 5 | **Stock** | Inventario por grupo, componente, estado, ubicación y vencimiento; alertas. Muestra el estado de cada producto, incluidas las reservas hechas en la UMT. | (consulta) |
+| 6 | **Distribución** | Pedidos de hospitales y servicios, despachos, devoluciones y cadena de frío. | Despachada / Devuelta |
+| 7 | **Pacientes** | Proceso de la **UMT** (Unidad de Medicina Transfusional) que atiende pacientes: ficha del paciente, solicitudes, estudio de compatibilidad del producto en stock con el paciente, reserva, transfusión y reacciones. | Reservada / Transfundida |
+| 8 | **Explotación de datos** | Listados y estadísticas de todo lo que el sistema registra, con múltiples filtros combinables (fecha, entidad, grupo, componente, estado, causa, usuario, etc.) y exportación. Incluye la consulta de auditoría. | — |
+| T | **Administración** | Entidades, usuarios, roles, reglas, umbrales y listas configurables (transversal). | — |
 
-> **Analítica** = laboratorio (pruebas de la sangre donada). **Contacto** = captación y comunicación con donantes. Los indicadores y estadísticas quedan en Reportes. _(Confirmado por Felipe, 8-dic-2026.)_
+> **Analítica** = laboratorio (pruebas de la sangre donada). **Contacto** = captación y comunicación con donantes. _(Confirmado por Felipe, 8-dic-2026.)_
+
+### Varias entidades en una sola base
+
+El sistema es **multi-entidad**: una única gran base de datos a la que se conectan uno o muchos bancos de sangre, UMT y hospitales. Las entidades se agregan de forma dinámica desde Administración, sin instalar nada nuevo (mínimo 1, máximo lo que permitan los recursos). Cada registro pertenece a una entidad; cada usuario ve y opera según su entidad y su rol, y la trazabilidad de una bolsa se mantiene aunque pase de una entidad a otra.
+
+### Estados de una unidad (propuesta, por confirmar)
+
+| Estado | Qué significa | Puede pasar a |
+|--------|---------------|---------------|
+| **Extraída** | Bolsa recién obtenida del donante, aún sin fraccionar. | En cuarentena |
+| **En cuarentena** | Estado normal de toda unidad nueva mientras espera que la analítica esté completa y validada. Existe físicamente, pero no se puede usar. | Disponible / Descartada |
+| **Disponible** | Analítica validada y etiqueta final; se puede despachar o reservar. | Reservada / Despachada / Bloqueada / Descartada |
+| **Bloqueada** | Unidad retenida por un motivo puntual que se debe investigar: el donante resultó reactivo en una donación posterior (*lookback*), falla de temperatura del equipo donde estaba, alerta de un lote de bolsas, reacción en un paciente con otro componente del mismo donante. | Disponible (si se aclara) / Descartada |
+| **Reservada** | Asignada a un paciente por la UMT tras el estudio de compatibilidad. | Transfundida / Disponible (si se libera la reserva) |
+| **Despachada** | Enviada a otra entidad o servicio clínico. | Devuelta / Transfundida |
+| **Devuelta** | Unidad despachada que vuelve sin usarse. Se evalúa (tiempo fuera, temperatura, integridad) antes de decidir. | Disponible / Descartada |
+| **Transfundida** | Administrada a un paciente. Estado final. | — |
+| **Descartada** | Eliminada con causa registrada (vencimiento, analítica reactiva, rotura, etc.). Estado final. | — |
 
 ### Modelo de datos (resumen)
 
@@ -115,15 +133,16 @@ Siete módulos definidos por Felipe, más dos transversales. Todos trabajan sobr
 - Verificación al lado de la cama (pulsera del paciente ↔ etiqueta de la bolsa) y registro de la transfusión (inicio, término, volumen, signos vitales).
 - Reacciones transfusionales, investigación y notificación (hemovigilancia).
 
-### T1. Administración
-- Usuarios, roles y permisos por acción; sedes, hospitales y servicios.
+### T. Administración
+- Entidades (bancos de sangre, UMT, hospitales) que se agregan dinámicamente; usuarios, roles y permisos por acción y por entidad.
 - Reglas de aptitud del donante, de validación y de compatibilidad.
 - Umbrales de stock, vencimientos por componente y listas configurables (causas de diferimiento y descarte, tipos de bolsa, etc.).
 
-### T2. Reportes y auditoría
+### 8. Explotación de datos
 - Donaciones por período, sede y campaña; tasa de diferimiento.
 - Descartes y causas; stock diario; unidades por vencer.
 - Transfusiones por servicio; reacciones; tiempos de respuesta.
+- Constructor de listados: elegir qué registrar (donantes, donaciones, unidades, despachos, transfusiones…), qué columnas mostrar y combinar filtros.
 - Bitácora inmutable de todas las acciones y exportación a Excel/PDF.
 
 ## 6. Diseño de menús y pantallas
@@ -145,7 +164,7 @@ Barra lateral con los módulos, buscador global arriba y área de trabajo al cen
 │ Distribución    ▸ │                                              │
 │ Pacientes       ▸ │                                              │
 │ ───────────────── │                                              │
-│ Reportes        ▸ │                                              │
+│ Explotación datos▸│                                              │
 │ Administración  ▸ │                                              │
 └───────────────────┴──────────────────────────────────────────────┘
 ```
@@ -164,7 +183,7 @@ Cada usuario ve solo los módulos y acciones de su rol.
 | **Stock** | Tablero de inventario · Ubicaciones · Movimientos · Alertas · Temperaturas · Inventario físico |
 | **Distribución** | Pedidos · Preparar despacho · Guías de despacho · Recepciones · Devoluciones |
 | **Pacientes** | Buscar paciente · Solicitudes · Pruebas pretransfusionales · Compatibilidad y reserva · Transfusión · Reacciones |
-| **Reportes** | Donación · Analítica · Unidades y descartes · Stock · Distribución · Transfusión · Auditoría |
+| **Explotación de datos** | Constructor de listados · Estadísticas · Donación · Analítica · Unidades y descartes · Stock · Distribución · Transfusión · Auditoría |
 | **Administración** | Usuarios y roles · Sedes y hospitales · Reglas · Umbrales · Listas · Configuración |
 
 ### Pantallas clave
@@ -223,7 +242,7 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 2. Analítica y Gestión de unidades.
 3. Stock y Distribución.
 4. Pacientes (compatibilidad y transfusión).
-5. Contacto y Reportes.
+5. Contacto y Explotación de datos.
 
 ## 9. Consideraciones
 
@@ -243,9 +262,14 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | Fecha | Tema | Decisión |
 |-------|------|----------|
 | 08-12-2026 | Alcance | Un solo sistema y una sola base de datos, desde la donación hasta la transfusión; la bolsa es el eje de la trazabilidad. |
-| 08-12-2026 | Módulos | Contacto, Donantes, Analítica, Gestión de unidades, Stock, Distribución y Pacientes, más Administración y Reportes. |
+| 08-12-2026 | Módulos | Contacto, Donantes, Analítica, Gestión de unidades, Stock, Distribución y Pacientes, más Explotación de datos y Administración. |
 | 08-12-2026 | Definiciones | Analítica = laboratorio; Contacto = captación y comunicación con donantes. |
-| 08-12-2026 | Proceso | Se revisa la propuesta módulo por módulo antes de programar. |
+| 08-12-2026 | Proceso | Se revisa la propuesta punto por punto (desde el 4) antes de programar. |
+| 08-12-2026 | Donantes | La atención (examen médico con la encuesta incluida) y la extracción quedan dentro de Donantes. |
+| 08-12-2026 | Gestión de unidades | Fraccionamiento y etiquetado quedan en Gestión de unidades. |
+| 08-12-2026 | Pacientes | La reserva y el estudio de compatibilidad se hacen en la UMT (módulo Pacientes); Stock solo muestra el estado. |
+| 08-12-2026 | Multi-entidad | Una única base para muchas entidades, que se agregan de forma dinámica (mínimo 1, máximo según recursos). |
+| 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
 
