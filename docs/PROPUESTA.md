@@ -96,7 +96,8 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Detectar y fusionar fichas duplicadas.
 - **Cuestionario dinámico** (configurable en Administración): crear y versionar preguntas; definir tipos de respuesta (sí/no, opciones, número, texto, fecha); asociar respuestas a un **rechazo** (temporal con duración, o permanente, con su causa); y usar **preguntas condicionales** que se abren según la respuesta anterior. Cada encuesta respondida queda guardada con la versión del cuestionario usada.
 - Ficha del donante: datos, historial de ofrecimientos y donaciones, diferimientos, resultados anteriores, contactos.
-- Atención del día: ingreso, cuestionario dinámico (dentro del examen médico), examen médico (peso, presión, pulso, hemoglobina, temperatura), decisión apto / diferido temporal / diferido permanente con causa.
+- Atención del día: ingreso, cuestionario dinámico (dentro del examen médico), examen médico, decisión apto / diferido temporal / diferido permanente con causa.
+- **Examen médico parametrizable:** incluye todo lo que exija la normativa y la seguridad de los profesionales: como mínimo peso, presión **sistólica y diastólica**, pulso, hemoglobina (o hematocrito) y temperatura. Desde Administración se pueden agregar parámetros y configurar para cada uno los **rangos de aceptación o rechazo** (y la duración del rechazo temporal). El sistema sugiere la decisión según esos rangos y el profesional la confirma.
 - Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
 - Reacciones adversas del donante e incidencias de extracción.
 - Cálculo automático de la próxima fecha en que puede donar.
@@ -289,6 +290,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Contacto / Donantes | Aviso de resultados reactivos y consejería se gestionan en el universo del donante. **Contacto cerrado.** |
 | 08-12-2026 | Donantes | Identificación por RUT, permitiendo también pasaporte u otros tipos de documento. |
 | 08-12-2026 | Donantes | Cuestionario dinámico: crear preguntas, asociar respuestas a rechazos y abrir preguntas nuevas según la respuesta. |
+| 08-12-2026 | Donantes | Examen médico con todo lo que exija la normativa y la seguridad (incl. presión sistólica y diastólica); parámetros y rangos de aceptación/rechazo configurables. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
