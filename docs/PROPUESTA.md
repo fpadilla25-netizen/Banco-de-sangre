@@ -72,12 +72,14 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 ## 5. Funcionalidades por módulo
 
 ### 1. Contacto
-- Campañas de donación (fecha, lugar, meta de donantes, resultado).
-- Agenda de citas por sede y horario; confirmación y cancelación.
-- Listas de llamado: donantes que ya pueden volver a donar, por grupo sanguíneo (p. ej. "O negativo, stock bajo").
-- Envío de recordatorios y mensajes (correo, SMS o WhatsApp) y registro de cada contacto (fecha, canal, respuesta).
-- Aviso al donante de resultados alterados y citación a consejería.
-- Preferencias de contacto y consentimiento del donante.
+- **Convocatorias** (base del módulo): invitar a donantes a venir, con un motivo (bajo stock, recordatorio de donación periódica, colecta, etc.).
+- **Filtros de convocatoria:** motivo, grupo sanguíneo, entidad, fecha de última donación, etc. Ejemplo: motivo "bajo stock" + grupo "O negativo" → lista de donantes de ese grupo que pueden donar.
+- **Regla:** nunca se convoca a un donante rechazado, salvo que su rechazo sea **temporal** y la fecha de término ya se haya cumplido el día al que se le invita.
+- **Canales:** correo, SMS y WhatsApp (a través de un proveedor de mensajería) y llamada telefónica (se registra el resultado). Todos los canales disponibles.
+- Registro de cada contacto (fecha, canal, motivo, respuesta) y preferencias y consentimiento del donante.
+- **Colectas** _(opcional, por confirmar)_: registrar lugar y fecha de una colecta fuera del banco para que cada bolsa indique dónde se obtuvo.
+- Citas: los donantes pueden agendar por todos los medios (por teléfono, presencial y por internet).
+- Aviso al donante de resultados alterados: _(pendiente de definir)_.
 
 ### 2. Donantes
 - Buscar o registrar donante (RUT, nombre, fecha de nacimiento, contacto, grupo ABO/Rh conocido).
@@ -270,6 +272,8 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Pacientes | La reserva y el estudio de compatibilidad se hacen en la UMT (módulo Pacientes); Stock solo muestra el estado. |
 | 08-12-2026 | Multi-entidad | Una única base para muchas entidades, que se agregan de forma dinámica (mínimo 1, máximo según recursos). |
 | 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
+| 08-12-2026 | Contacto | Convocatorias con filtros por motivo (p. ej. bajo stock) y grupo; citas por todos los medios; canales correo, SMS, WhatsApp y llamada. |
+| 08-12-2026 | Contacto | No se convoca a rechazados, salvo rechazo temporal ya cumplido a la fecha de la invitación. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
