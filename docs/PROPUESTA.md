@@ -177,8 +177,10 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Historial de despachos por origen y destino.
 
 ### 7. Pacientes
-- Buscar o registrar paciente (RUT, ficha clínica, hospital, servicio).
-- Muestra pretransfusional: grupo, Rh, anticuerpos irregulares, fenotipo.
+- Buscar o registrar paciente (documento único en todo el sistema, ficha clínica, hospital, servicio).
+- **Paciente sin identificar (NN):** en urgencias se crea con un número provisorio y luego se **fusiona** con el paciente real, conservando toda la traza.
+- Muestra pretransfusional: grupo y confirmación, Rh, anticuerpos irregulares, identificación de anticuerpos, prueba cruzada, Coombs directo, fenotipo.
+- **Vigencia de la muestra configurable**, indicando **qué controla** (p. ej. solo el grupo, o solo los anticuerpos/prueba cruzada): al vencer, el sistema exige nueva muestra para lo que corresponda.
 - Historial transfusional y anticuerpos conocidos.
 - **Solicitud de componentes o productos** (diseño propio, campos según la referencia enviada por Felipe; **obligatorios en negrita**):
   - *Paciente:* **historia clínica**, **tipo y número de documento**, **apellidos**, **nombre**, **fecha de nacimiento** y **edad** (calculada), **sexo**, **nombre social**, foto (opcional).
@@ -198,9 +200,10 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Consentimiento informado** _(obligatorio, Ley 20.584 sobre derechos y deberes de los pacientes)_: registrado en la solicitud de componentes o en la ficha del paciente: acepta / rechaza, fecha, médico que informa, **representante legal** (menores o pacientes sin capacidad de decidir), **autorización de emergencia** sin consentimiento (médico tratante) y **revocación** con fecha. Documento firmado adjuntable.
 - **Solicitud de laboratorio / analítica del paciente** (p. ej. grupo y Rh, anticuerpos irregulares, Coombs): mismos campos que la solicitud de componentes, **sin prioridad, componente ni número de unidades**; se indican las pruebas solicitadas y la muestra.
 - Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
-- Reserva de unidades y liberación de reservas vencidas.
-- Verificación al lado de la cama (pulsera del paciente ↔ etiqueta de la bolsa) y registro de la transfusión (inicio, término, volumen, signos vitales).
-- Reacciones transfusionales, investigación y notificación (hemovigilancia).
+- **Emergencia vital:** entrega sin pruebas completas, **configurable** (p. ej. O negativo, ampliable a otras combinaciones como O positivo). Siempre requiere la **confirmación de un usuario**, que queda en auditoría como quien acepta flexibilizar la regla; las pruebas se completan después.
+- Reserva de unidades con **duración configurable**. Al vencer, opciones: **volver al almacén**, **volver a reservar** al mismo paciente o **reservar a otro paciente**.
+- Registro de la transfusión (inicio, término, volumen). La verificación con **pulsera no es obligatoria** (no todos los centros la usan); el detalle de la administración y verificación se define en **Seguridad transfusional** (punto aparte).
+- Reacciones transfusionales, investigación y notificación (hemovigilancia), en conjunto con Seguridad transfusional.
 
 ### T. Administración
 - Entidades (bancos de sangre, UMT, hospitales) que se agregan dinámicamente; usuarios, roles y permisos por acción y por entidad.
@@ -328,6 +331,7 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 
 ## 10b. Temas pendientes para puntos aparte
 
+- **Seguridad transfusional** _(se desarrolla en paralelo)_: verificación paciente ↔ unidad al administrar (con o sin pulsera: lectura de códigos, doble chequeo de identidad), signos vitales antes, durante y después, registro del acto transfusional, detección y notificación de reacciones (hemovigilancia) y eventos centinela.
 - **Conexiones:** integración con analizadores y otros sistemas: ficheros, ASTM, HL7 y socket (TCP/IP).
   - **Integración con HIS** _(habilitable por entidad)_: HL7 v2 (ADT, OML/ORM, ORU) y HL7 FHIR (perfiles CL Core / NID MINSAL) para pacientes, episodios, solicitudes y resultados.
   - **Sensores de temperatura:** los sistemas de monitoreo del mercado (p. ej. ELPRO, Testo Saveris, Dickson, SensoScientific, Kelsius) usan sensores inalámbricos (radio, LoRaWAN o celular) que envían a un *gateway* y a una plataforma propia (local o en la nube). Para recibir sus datos se necesita que la plataforma ofrezca **API (REST/webhooks)**, **MQTT** o exportación de archivos; el sistema guarda las lecturas por equipo y genera alarmas y bloqueos. Al elegir proveedor hay que exigir API abierta y cumplimiento GxP / 21 CFR Part 11.
@@ -383,6 +387,10 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Pacientes / Conexiones | Integración con HIS como funcionalidad habilitable (HL7 v2 y FHIR). |
 | 08-12-2026 | Pacientes | Tipos de documento NIP, IPE y RUN materno. Identificadores únicos en todo el sistema (multi-entidad), sin doble registro; recién nacido = RUN materno + RUN de la madre + correlativo. |
 | 08-12-2026 | Pacientes | Los demás campos detectados en la revisión normativa (CIE-10, valores de laboratorio, etc.) no se agregan como obligatorios. Consentimiento informado se incluye (Ley 20.584). |
+| 08-12-2026 | Pacientes | Paciente NN con número provisorio y fusión posterior. Vigencia de muestra configurable indicando qué controla (grupo o anticuerpos). |
+| 08-12-2026 | Pacientes | Emergencia vital configurable (O-, ampliable a O+ u otras), siempre con confirmación de usuario auditada. |
+| 08-12-2026 | Pacientes | Reserva con duración configurable; al vencer: volver al almacén, re-reservar o reservar a otro paciente. Pulsera no obligatoria. **Pacientes cerrado.** |
+| 08-12-2026 | Seguridad transfusional | Nuevo punto a desarrollar en paralelo. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
