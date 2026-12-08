@@ -206,16 +206,11 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Reacciones transfusionales, investigación y notificación (hemovigilancia), en conjunto con Seguridad transfusional.
 
 ### T. Administración
-- Entidades (bancos de sangre, UMT, hospitales) que se agregan dinámicamente; usuarios, roles y permisos por acción y por entidad.
-- Reglas de aptitud del donante, de validación y de compatibilidad.
-- Umbrales de stock, vencimientos por componente y listas configurables (causas de diferimiento y descarte, tipos de bolsa, etc.).
-
-### 8. Explotación de datos
-- Donaciones por período, sede y campaña; tasa de diferimiento.
-- Descartes y causas; stock diario; unidades por vencer.
-- Transfusiones por servicio; reacciones; tiempos de respuesta.
-- Constructor de listados: elegir qué registrar (donantes, donaciones, unidades, despachos, transfusiones…), qué columnas mostrar y combinar filtros.
-- Bitácora inmutable de todas las acciones y exportación a Excel/PDF.
+- **Entidades autónomas:** cada entidad administra sus propios usuarios, perfiles, reglas, rangos y configuraciones.
+- **Estandarización común:** catálogos que deben ser homogéneos entre entidades (p. ej. **códigos y descripciones de productos**) se administran a nivel central. Se debe contemplar si la instalación es de **una sola entidad** o **en red con más hospitales** (en una sola entidad, esa entidad administra también lo común).
+- Alta dinámica de entidades (bancos de sangre, UMT, hospitales).
+- **Perfiles asociados a la función** (p. ej. administrativo, técnico, profesional, administrador) con **nombres configurables** y **permisos configurables** por acción.
+- Reglas de aptitud del donante, de validación y de compatibilidad; umbrales de stock; vencimientos por familia; listas configurables (causas de diferimiento y descarte, tipos de bolsa, etc.).
 
 ## 6. Diseño de menús y pantallas
 
@@ -391,7 +386,9 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Pacientes | Emergencia vital configurable (O-, ampliable a O+ u otras), siempre con confirmación de usuario auditada. |
 | 08-12-2026 | Pacientes | Reserva con duración configurable; al vencer: volver al almacén, re-reservar o reservar a otro paciente. Pulsera no obligatoria. **Pacientes cerrado.** |
 | 08-12-2026 | Seguridad transfusional | Nuevo punto a desarrollar en paralelo. |
-| 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
+| 08-12-2026 | Explotación de datos | Envíos programados; exportación flexible sin perder formato; cada entidad ve sus datos; REM como reportes predefinidos (Felipe enviará formatos). Constructor libre vs. predefinidos: se decide con maqueta. |
+| 08-12-2026 | Administración | Entidades autónomas, salvo estandarizaciones comunes (códigos y descripciones de productos); considerar instalación de una entidad o en red. Perfiles por función con nombres y permisos configurables. |
+| 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
 
