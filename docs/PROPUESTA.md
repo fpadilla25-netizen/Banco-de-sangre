@@ -166,7 +166,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - **Hora de salida** del centro y **hora de llegada** al destino (UMT).
   - **Responsable del envío**, **responsable del transporte** y **responsable de la recepción**.
   - Control de temperatura del transporte, con rangos configurables por familia de producto, y registro de **fallas de transporte** con su plan de acción.
-- **Devoluciones** _(pendiente de definir quién decide reingreso o descarte)_.
+- **Devoluciones entre centros** _(propuesta, por confirmar)_: se registran como un **despacho inverso** (origen = centro que devuelve, destino = centro que recibe), con los mismos registros de transporte. El centro que devuelve declara las condiciones en que tuvo la unidad (si es del sistema, sus registros de temperatura ya están disponibles). Al recibir, el sistema **evalúa reglas configurables** (temperaturas de almacenamiento y transporte dentro de rango, tiempo fuera de rango, vigencia, integridad de la bolsa) y **sugiere** reingreso o descarte; un usuario con permiso **confirma** la decisión. La unidad conserva toda su traza.
 - **Guías de despacho configurables por entidad** (hospital o centro que envía): datos, cabeceras, firmas y logos propios.
 - Historial de despachos por origen y destino.
 
