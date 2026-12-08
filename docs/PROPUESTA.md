@@ -77,9 +77,19 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Regla:** nunca se convoca a un donante rechazado, salvo que su rechazo sea **temporal** y la fecha de término ya se haya cumplido el día al que se le invita.
 - **Canales:** correo, SMS y WhatsApp (a través de un proveedor de mensajería) y llamada telefónica (se registra el resultado). Todos los canales disponibles.
 - Registro de cada contacto (fecha, canal, motivo, respuesta) y preferencias y consentimiento del donante.
-- **Colectas** _(opcional, por confirmar)_: registrar lugar y fecha de una colecta fuera del banco para que cada bolsa indique dónde se obtuvo.
+- **Colectas (campañas extramuros):** registrar lugar, fecha, meta y resultado de cada colecta fuera del banco; cada bolsa indica en qué colecta se obtuvo.
 - Citas: los donantes pueden agendar por todos los medios (por teléfono, presencial y por internet).
-- Aviso al donante de resultados alterados: _(pendiente de definir)_.
+- **Aviso de resultados reactivos y consejería:** se gestiona desde el universo del donante (citación, aviso, consejería y derivación quedan en su ficha, con todas sus gestiones a mano).
+
+**Requisitos para activar cada canal** (cada entidad los configura en Administración):
+
+| Canal | Qué se necesita |
+|-------|-----------------|
+| Correo | Cuenta en un servicio de envío (p. ej. Amazon SES, SendGrid) y un dominio propio verificado (registros SPF/DKIM). |
+| SMS | Contrato con un proveedor (Twilio o uno local), credenciales de API y saldo; remitente o número registrado. |
+| WhatsApp | Cuenta de WhatsApp Business API (Meta directo o vía proveedor), empresa verificada en Meta, número dedicado y plantillas de mensaje aprobadas para los mensajes que inicia el banco. |
+| Llamada | Ninguno técnico; el operador registra el resultado en el sistema. |
+| Todos | Consentimiento del donante para ser contactado por ese canal. |
 
 ### 2. Donantes
 - Buscar o registrar donante (RUT, nombre, fecha de nacimiento, contacto, grupo ABO/Rh conocido).
@@ -274,6 +284,8 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
 | 08-12-2026 | Contacto | Convocatorias con filtros por motivo (p. ej. bajo stock) y grupo; citas por todos los medios; canales correo, SMS, WhatsApp y llamada. |
 | 08-12-2026 | Contacto | No se convoca a rechazados, salvo rechazo temporal ya cumplido a la fecha de la invitación. |
+| 08-12-2026 | Contacto | Se hacen colectas extramuros: se gestionan como campañas. Cada canal tiene requisitos de activación documentados. |
+| 08-12-2026 | Contacto / Donantes | Aviso de resultados reactivos y consejería se gestionan en el universo del donante. **Contacto cerrado.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
