@@ -192,7 +192,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - *Antecedentes transfusionales:* reacciones previas, anticuerpos conocidos, trasplantes; **requerimientos especiales** del producto (irradiado, leucorreducido, CMV negativo, fenotipado).
   - ***Consentimiento informado*** (Ley 20.584 y estándar de acreditación DP-1.2): acepta/rechaza, fecha, médico, **representante legal** (menores o pacientes sin capacidad), autorización de emergencia sin consentimiento y revocación.
   - *Muestra:* quién la extrajo, fecha y hora, e identificación verificada.
-  - *Integración con HIS:* recibir pacientes y episodios por **HL7 v2 (ADT)** o **FHIR (Patient, Encounter, Coverage)**; recibir solicitudes (**HL7 v2 OML/ORM** o **FHIR ServiceRequest**) y devolver resultados y estado (**ORU** / **FHIR Observation**). Los campos se mapean a los perfiles CL Core / NID (episodio → Encounter, previsión → Coverage, médico → Practitioner).
+  - *Integración con HIS* _(funcionalidad habilitable, ver Conexiones)_: recibir pacientes y episodios por **HL7 v2 (ADT)** o **FHIR (Patient, Encounter, Coverage)**; recibir solicitudes (**HL7 v2 OML/ORM** o **FHIR ServiceRequest**) y devolver resultados y estado (**ORU** / **FHIR Observation**). Los campos se mapean a los perfiles CL Core / NID (episodio → Encounter, previsión → Coverage, médico → Practitioner).
 - **Solicitud de laboratorio / analítica del paciente** (p. ej. grupo y Rh, anticuerpos irregulares, Coombs): mismos campos que la solicitud de componentes, **sin prioridad, componente ni número de unidades**; se indican las pruebas solicitadas y la muestra.
 - Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
 - Reserva de unidades y liberación de reservas vencidas.
@@ -326,6 +326,7 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 ## 10b. Temas pendientes para puntos aparte
 
 - **Conexiones:** integración con analizadores y otros sistemas: ficheros, ASTM, HL7 y socket (TCP/IP).
+  - **Integración con HIS** _(habilitable por entidad)_: HL7 v2 (ADT, OML/ORM, ORU) y HL7 FHIR (perfiles CL Core / NID MINSAL) para pacientes, episodios, solicitudes y resultados.
   - **Sensores de temperatura:** los sistemas de monitoreo del mercado (p. ej. ELPRO, Testo Saveris, Dickson, SensoScientific, Kelsius) usan sensores inalámbricos (radio, LoRaWAN o celular) que envían a un *gateway* y a una plataforma propia (local o en la nube). Para recibir sus datos se necesita que la plataforma ofrezca **API (REST/webhooks)**, **MQTT** o exportación de archivos; el sistema guarda las lecturas por equipo y genera alarmas y bloqueos. Al elegir proveedor hay que exigir API abierta y cumplimiento GxP / 21 CFR Part 11.
 
 ## 11. Decisiones acordadas
@@ -376,6 +377,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Distribución | Al recibir, ingresar o rechazar según reglas; confirmación opcional de grupo y Rh (ampliable a anticuerpos). **Distribución cerrada.** |
 | 08-12-2026 | General | Principio: las reglas del sistema deciden; evitar delegar decisiones en usuarios con permisos. |
 | 08-12-2026 | Pacientes | Dos tipos de solicitud: de componentes/productos (campos obligatorios según referencia de Felipe) y de laboratorio/analítica (mismos campos sin prioridad, componente ni número de unidades). |
+| 08-12-2026 | Pacientes / Conexiones | Integración con HIS como funcionalidad habilitable (HL7 v2 y FHIR). |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
