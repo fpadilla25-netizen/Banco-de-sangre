@@ -47,7 +47,7 @@ Siete módulos definidos por Felipe, más **Explotación de datos** y **Administ
 
 El sistema es **multi-entidad**: una única gran base de datos a la que se conectan uno o muchos bancos de sangre, UMT y hospitales. Las entidades se agregan de forma dinámica desde Administración, sin instalar nada nuevo (mínimo 1, máximo lo que permitan los recursos). Cada registro pertenece a una entidad; cada usuario ve y opera según su entidad y su rol, y la trazabilidad de una bolsa se mantiene aunque pase de una entidad a otra.
 
-### Estados de una unidad (propuesta, por confirmar)
+### Estados de una unidad (aprobados)
 
 | Estado | Qué significa | Puede pasar a |
 |--------|---------------|---------------|
@@ -269,6 +269,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Gestión de unidades | Fraccionamiento y etiquetado quedan en Gestión de unidades. |
 | 08-12-2026 | Pacientes | La reserva y el estudio de compatibilidad se hacen en la UMT (módulo Pacientes); Stock solo muestra el estado. |
 | 08-12-2026 | Multi-entidad | Una única base para muchas entidades, que se agregan de forma dinámica (mínimo 1, máximo según recursos). |
+| 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
