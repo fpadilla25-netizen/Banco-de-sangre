@@ -107,7 +107,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Examen médico parametrizable:** incluye todo lo que exija la normativa y la seguridad de los profesionales: como mínimo peso, presión **sistólica y diastólica**, pulso, hemoglobina (o hematocrito) y temperatura. Desde Administración se pueden agregar parámetros y configurar para cada uno los **rangos de aceptación o rechazo** (y la duración del rechazo temporal). El sistema sugiere la decisión según esos rangos y el profesional la confirma.
 - Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
 - Reacciones adversas del donante e incidencias de extracción.
-- Cálculo automático de la próxima fecha en que puede donar.
+- Cálculo automático de la próxima fecha en que puede donar, según **sexo y clase/tipo de donación**. Los intervalos (y máximos anuales) parten con los valores de la normativa vigente del país (Chile: MINSAL) y son editables en Administración.
 
 ### 3. Analítica
 - Recepción de muestras por número de donación.
@@ -300,6 +300,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | Examen médico con todo lo que exija la normativa y la seguridad (incl. presión sistólica y diastólica); parámetros y rangos de aceptación/rechazo configurables. |
 | 08-12-2026 | Donantes | Clase: sangre total o aféresis (catálogo configurable de tipos y productos). Tipo: altruista (al almacén de la entidad), reposición (reservada al paciente registrado), autóloga (reservada al mismo donante). |
 | 08-12-2026 | Donantes / Stock | Reserva de reposición liberable desde la solicitud de componentes o desde Stock, conservando trazabilidad y origen de reposición. |
+| 08-12-2026 | Donantes | Intervalos entre donaciones por sexo y tipo de donación, precargados según la normativa vigente del país y editables. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
