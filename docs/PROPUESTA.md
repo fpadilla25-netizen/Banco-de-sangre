@@ -144,7 +144,10 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Bloqueo, desbloqueo y descarte** con causa; registro de la destrucción física. Quién puede hacer cada acción se define con los permisos de cada usuario.
 - **Ficha de trazabilidad**: línea de tiempo completa de la bolsa y sus productos, desde el donante hasta el paciente. **Toda acción queda trazada con fecha, hora y usuario.**
 - Cuarentena y retiro de unidades (*lookback*).
-- **Control de calidad de componentes** _(por confirmar)_: selección de muestras según la frecuencia configurada, registro de parámetros por producto, porcentaje de cumplimiento y no conformidades.
+- **Control de calidad de componentes** _(acción opcional, se habilita por entidad)_:
+  - **Función:** verificar periódicamente que los productos elaborados cumplen sus especificaciones, como exige la normativa (en Chile, NGT N°155/2013; referencia internacional: Guía del Consejo de Europa).
+  - **Qué hace:** selecciona muestras según una frecuencia configurable por producto (p. ej. 1% de la producción con un mínimo mensual); registra los parámetros de cada producto (p. ej. glóbulos rojos: volumen, hemoglobina, hematocrito, hemólisis, leucocitos residuales; plaquetas: volumen, recuento, pH; plasma: factor VIII; crioprecipitado: fibrinógeno y factor VIII; controles microbiológicos) contra rangos configurables; marca cada muestra como conforme o no conforme.
+  - **Qué se espera:** un % de cumplimiento mensual por producto frente a la meta configurada (p. ej. ≥ 90%), alertas y **no conformidades** cuando no se cumple, y el historial disponible en Explotación de datos para auditorías.
 
 ### 5. Stock
 - Tablero de inventario por grupo y componente (cantidad, días para vencer).
@@ -335,6 +338,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Gestión de unidades | Catálogo de productos configurable (código, descripción, características y procesos de modificación permitidos). |
 | 08-12-2026 | Gestión de unidades | Cada modificación crea un producto nuevo con nuevo código, conservando la traza del origen; toda modificación obliga a reetiquetar. |
 | 08-12-2026 | Gestión de unidades | Liberación automática al validar. Permisos por usuario; toda acción trazada con fecha, hora y usuario. |
+| 08-12-2026 | Gestión de unidades | Control de calidad de componentes como acción opcional habilitable, con función y resultados esperados documentados. **Gestión de unidades cerrada.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
