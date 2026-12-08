@@ -118,13 +118,22 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Cálculo automático de la próxima fecha en que puede donar, según **sexo y clase/tipo de donación**. Los intervalos (y máximos anuales) parten con los valores de la normativa vigente del país (Chile: MINSAL) y son editables en Administración.
 
 ### 3. Analítica
-- Recepción de muestras por número de donación.
-- Ingreso de resultados manual o por interfaz con equipos: ABO/Rh, anticuerpos irregulares, fenotipo; serologías (VIH, VHB, VHC, sífilis, Chagas, HTLV).
-- Listas de trabajo por técnica y por equipo.
-- Repetición de pruebas reactivas y pruebas confirmatorias.
-- Comparación con el grupo histórico del donante (alerta si no coincide).
-- Validación técnica y validación final por profesional responsable.
-- Resultado reactivo: bloqueo automático de la donación y sus componentes, diferimiento del donante y aviso a Contacto.
+- **Tres pilares de pruebas** (catálogo configurable por entidad):
+  1. **Inmunohematología:** grupo ABO (directo e inverso) y Rh(D), **grupo confirmatorio**, anticuerpos irregulares y fenotipo.
+  2. **Serologías:** VIH, hepatitis B, hepatitis C, sífilis, Chagas y HTLV I/II.
+  3. **NAT** (biología molecular), opcional según la entidad, incluido el manejo de *pools* y la resolución individual.
+- **Origen de resultados:** registro manual o desde analizadores del mercado (ver *Conexiones*, punto aparte).
+- Recepción de muestras por número de donación y listas de trabajo por técnica y equipo.
+- **Algoritmos de repetición configurables por prueba**: un test inicial genera automáticamente nuevas pruebas según su resultado. Algoritmo base (estándar internacional, Guía del Consejo de Europa):
+  1. **Reactivo inicial** → la donación queda bloqueada y se generan **2 repeticiones (duplicado)** con la misma técnica (muestra del tubo piloto y de la bolsa).
+  2. Si **ambas** repeticiones son no reactivas → la prueba se informa como no reactiva.
+  3. Si **alguna** repetición es reactiva → **repetidamente reactiva**: la donación y todos sus componentes se descartan (no se usan) y se genera la **prueba confirmatoria** (interna o externa, p. ej. envío al ISP), con seguimiento del envío.
+  4. **Confirmado positivo** → diferimiento del donante, aviso y consejería en su ficha, y ***lookback*** de donaciones anteriores (bloqueo de unidades en stock y aviso a la UMT u hospital de los receptores).
+  5. Confirmado negativo o indeterminado → según la regla configurada (p. ej. diferimiento temporal y control).
+  El número de repeticiones, las pruebas confirmatorias y las acciones de cada paso son parametrizables, para ajustarlos a la normativa vigente.
+- **Grupo confirmatorio:** el grupo ABO/Rh se determina dos veces (grupo y grupo confirmatorio) y debe coincidir entre sí y con el grupo histórico del donante. **Cualquier discrepancia detiene el proceso** de la donación hasta resolverse.
+- **Validación:** un nivel por defecto; opción de **doble validación** configurable por entidad o por prueba.
+- Las pruebas pretransfusionales de **pacientes** no están aquí: se registran en Pacientes (UMT).
 
 ### 4. Gestión de unidades
 - Fraccionamiento por donación o en bloque (glóbulos rojos, plasma, plaquetas, crioprecipitado), con incidencias.
@@ -284,6 +293,10 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 2. ¿Quiénes lo usarán? (solo personal del banco, también hospitales, también donantes)
 3. ¿Te parece bien Django + PostgreSQL?
 
+## 10b. Temas pendientes para puntos aparte
+
+- **Conexiones:** integración con analizadores y otros sistemas: ficheros, ASTM, HL7 y socket (TCP/IP).
+
 ## 11. Decisiones acordadas
 
 Registro de lo que se va acordando en la revisión, módulo por módulo.
@@ -312,12 +325,17 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | El número de donación se asigna solo al quedar apto en el examen médico, nunca antes. |
 | 08-12-2026 | Donantes | En la extracción se registra lote de bolsa y kit (y lo que exige NGT 212 / Guía de Colecta 2024). No se imprimen etiquetas de producto; solo el identificador de donación que exige la norma, y opcionalmente una etiqueta de cuarentena. |
 | 08-12-2026 | Gestión de unidades | Las etiquetas de producto se imprimen al fraccionar (cada producto generado), no en la extracción ni en la validación. La extracción hereda el número de donación. **Donantes cerrado.** |
+| 08-12-2026 | Analítica | Tres pilares: inmunohematología, serologías y NAT (opcional). Resultados manuales o por analizador (detalle en *Conexiones*). |
+| 08-12-2026 | Analítica | Algoritmos de repetición configurables: inicial → duplicado → confirmatoria, generando pruebas según resultados. |
+| 08-12-2026 | Analítica | Validación de un nivel, con opción de doble validación. Grupo + grupo confirmatorio; toda discrepancia detiene el proceso. |
+| 08-12-2026 | Analítica / Pacientes | Las pruebas pretransfusionales de pacientes se registran en Pacientes (UMT). |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
 
 - [NGT N°212/2021: Atención y selección de donantes de sangre en sitio fijo y móvil, MINSAL](https://www.minsal.cl/wp-content/uploads/2021/06/NORMA-TECNICA-Atencion-y-seleccion-de-donante-de-sangre-en-sitio-fijo-y-movil-final-02.06.21.pdf)
 - [Guía de Buenas Prácticas para la Colecta de Sangre 2024, MINSAL](https://www.minsal.cl/wp-content/uploads/2024/06/GUIA-BUENAS-PRACTICAS-COLECTA-ORD-C21-N814-21.03.24-version-final.pdf)
+- [Criterios de interpretación de pruebas de detección en donantes, Ministerio de Sanidad de España](https://www.sanidad.gob.es/profesionales/saludPublica/medicinaTransfusional/acuerdos/docs/Criterios_interpretacion_pruebas_deteccion.pdf)
 - [RPE N°31: Donación de sangre y terapia transfusional, MINSAL 2026](https://www.minsal.cl/wp-content/uploads/2026/09/31-RPE-Donacion-de-sangre-y-terapia-transfusional.pdf)
 
 - [Manual de uso Delphyn v7.2.1, Secretaría de Salud de Bogotá](https://www.saludcapital.gov.co/Biblioteca%20Manuales/Provisión%20de%20Servicios/MANUAL%20DE%20USO%20Y%20FUNCIONALIDAD%20APLICATIVO%20DELPHYN%20V.7.2.1.pdf)
