@@ -97,6 +97,13 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Cuestionario dinámico** (configurable en Administración): crear y versionar preguntas; definir tipos de respuesta (sí/no, opciones, número, texto, fecha); asociar respuestas a un **rechazo** (temporal con duración, o permanente, con su causa); y usar **preguntas condicionales** que se abren según la respuesta anterior. Cada encuesta respondida queda guardada con la versión del cuestionario usada.
 - Ficha del donante: datos, historial de ofrecimientos y donaciones, diferimientos, resultados anteriores, contactos.
 - Atención del día: ingreso, cuestionario dinámico (dentro del examen médico), examen médico, decisión apto / diferido temporal / diferido permanente con causa.
+- **Clase de donación** (define qué productos se obtienen):
+  - **Sangre total:** se fracciona en Gestión de unidades (glóbulos rojos, plasma, plaquetas, crioprecipitado).
+  - **Aféresis**, catálogo configurable de tipos y de los productos que genera cada uno. Tipos iniciales: plaquetoféresis (simple, doble o triple), plasmaféresis, eritroaféresis (doble glóbulos rojos), aféresis multicomponente (p. ej. plaquetas + plasma o plaquetas + glóbulos rojos) y granulocitoféresis. Las células progenitoras hematopoyéticas quedan fuera del alcance inicial.
+- **Tipo de donación** (define el destino de los productos):
+  - **Altruista / voluntaria:** una vez validados, los productos pasan al almacén de la entidad que registró la donación.
+  - **Reposición:** se registra el **paciente** por el que viene a donar; los productos quedan **reservados** para ese paciente en el almacén desde la validación, a la espera de la transfusión.
+  - **Autóloga:** los productos quedan reservados para el mismo donante.
 - **Examen médico parametrizable:** incluye todo lo que exija la normativa y la seguridad de los profesionales: como mínimo peso, presión **sistólica y diastólica**, pulso, hemoglobina (o hematocrito) y temperatura. Desde Administración se pueden agregar parámetros y configurar para cada uno los **rangos de aceptación o rechazo** (y la duración del rechazo temporal). El sistema sugiere la decisión según esos rangos y el profesional la confirma.
 - Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
 - Reacciones adversas del donante e incidencias de extracción.
@@ -291,6 +298,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | Identificación por RUT, permitiendo también pasaporte u otros tipos de documento. |
 | 08-12-2026 | Donantes | Cuestionario dinámico: crear preguntas, asociar respuestas a rechazos y abrir preguntas nuevas según la respuesta. |
 | 08-12-2026 | Donantes | Examen médico con todo lo que exija la normativa y la seguridad (incl. presión sistólica y diastólica); parámetros y rangos de aceptación/rechazo configurables. |
+| 08-12-2026 | Donantes | Clase: sangre total o aféresis (catálogo configurable de tipos y productos). Tipo: altruista (al almacén de la entidad), reposición (reservada al paciente registrado), autóloga (reservada al mismo donante). |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
