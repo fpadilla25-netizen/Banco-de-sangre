@@ -329,6 +329,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Analítica | Algoritmos de repetición configurables: inicial → duplicado → confirmatoria, generando pruebas según resultados. |
 | 08-12-2026 | Analítica | Validación de un nivel, con opción de doble validación. Grupo + grupo confirmatorio; toda discrepancia detiene el proceso. |
 | 08-12-2026 | Analítica / Pacientes | Las pruebas pretransfusionales de pacientes se registran en Pacientes (UMT). |
+| 08-12-2026 | Analítica | Algoritmo base de reactivos aprobado (inicial → duplicado → repetidamente reactiva → confirmatoria → lookback), configurable. **Analítica cerrada.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
