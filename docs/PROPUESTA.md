@@ -166,7 +166,13 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - **Hora de salida** del centro y **hora de llegada** al destino (UMT).
   - **Responsable del envío**, **responsable del transporte** y **responsable de la recepción**.
   - Control de temperatura del transporte, con rangos configurables por familia de producto, y registro de **fallas de transporte** con su plan de acción.
-- **Devoluciones entre centros** _(propuesta, por confirmar)_: se registran como un **despacho inverso** (origen = centro que devuelve, destino = centro que recibe), con los mismos registros de transporte. El centro que devuelve declara las condiciones en que tuvo la unidad (si es del sistema, sus registros de temperatura ya están disponibles). Al recibir, el sistema **evalúa reglas configurables** (temperaturas de almacenamiento y transporte dentro de rango, tiempo fuera de rango, vigencia, integridad de la bolsa) y **sugiere** reingreso o descarte; un usuario con permiso **confirma** la decisión. La unidad conserva toda su traza.
+- **Devoluciones entre centros:**
+  - Se hacen **sobre la misma guía o reporte de despacho compartido** entre los centros, referenciándolo. Se contemplan los dos casos: el pedido vino de un centro **dentro del sistema**, o se creó un pedido para un hospital **fuera de la red** para trazar la salida y la entrada.
+  - Siempre con **motivo**. Devolución **total o parcial**: opción "devolver todas" o marcar la(s) unidad(es) a devolver (p. ej. de un pedido de 4 se devuelve 1).
+  - Mismos registros de transporte (temperaturas, horas, responsables).
+  - **Al recibir**, el sistema revisa con reglas configurables (temperaturas, tiempo fuera de rango, vigencia, integridad) y permite **ingresar** al stock o **rechazar/devolver**. Si las reglas no se cumplen, no permite el ingreso.
+  - **Confirmación al ingresar** _(opcional, habilitable)_: repetir grupo ABO y Rh, ampliable a anticuerpos.
+  - La unidad conserva toda su traza.
 - **Guías de despacho configurables por entidad** (hospital o centro que envía): datos, cabeceras, firmas y logos propios.
 - Historial de despachos por origen y destino.
 
@@ -293,6 +299,8 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 
 ## 9. Consideraciones
 
+- **Principio de diseño: las reglas deciden, no los permisos.** Evitar delegar decisiones críticas en usuarios con "permisos especiales": el sistema evalúa reglas configurables y solo permite las acciones que las cumplen; el usuario ejecuta y queda registrado. Los permisos definen quién puede ejecutar cada acción, no quién puede saltarse una regla.
+- **Conservación de registros:** al menos 10 años (Dto. 161/82).
 - Datos de salud sensibles: acceso por roles, cifrado, respaldos y auditoría desde el primer día (Ley 19.628 y Ley 20.584 en Chile).
 - Si se usa en un banco de sangre real, el equipo clínico responsable debe validar reglas y procesos.
 
@@ -351,6 +359,9 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Stock | Inventario físico como opción: pantalla que toma cada número leído y lo compara con el stock. **Stock cerrado.** |
 | 08-12-2026 | Distribución | Todo movimiento con origen y destino (del sistema o externos). Recepción confirmada por el destino; unidad en tránsito mientras tanto. |
 | 08-12-2026 | Distribución | Transporte con los registros obligatorios de la normativa (temperaturas y horas de salida y llegada, responsables). Guías de despacho configurables por entidad. |
+| 08-12-2026 | Distribución | Devoluciones sobre la misma guía compartida, para centros dentro o fuera de la red; con motivo; totales o parciales (marcar unidades). |
+| 08-12-2026 | Distribución | Al recibir, ingresar o rechazar según reglas; confirmación opcional de grupo y Rh (ampliable a anticuerpos). **Distribución cerrada.** |
+| 08-12-2026 | General | Principio: las reglas del sistema deciden; evitar delegar decisiones en usuarios con permisos. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
