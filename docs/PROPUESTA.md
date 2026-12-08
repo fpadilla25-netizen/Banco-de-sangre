@@ -56,7 +56,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 | **Disponible** | Analítica validada y etiqueta final; se puede despachar o reservar. | Reservada / Despachada / Bloqueada / Descartada |
 | **Bloqueada** | Unidad retenida por un motivo puntual que se debe investigar: el donante resultó reactivo en una donación posterior (*lookback*), falla de temperatura del equipo donde estaba, alerta de un lote de bolsas, reacción en un paciente con otro componente del mismo donante. | Disponible (si se aclara) / Descartada |
 | **Reservada** | Asignada a un paciente por la UMT tras el estudio de compatibilidad. | Transfundida / Disponible (si se libera la reserva) |
-| **Despachada** | Enviada a otra entidad o servicio clínico. | Devuelta / Transfundida |
+| **Despachada** | Enviada a otra entidad o servicio (en tránsito). Si el destino es una entidad del sistema, al confirmar la recepción entra a su stock. | Disponible (en la entidad de destino) / Devuelta / Transfundida |
 | **Devuelta** | Unidad despachada que vuelve sin usarse. Se evalúa (tiempo fuera, temperatura, integridad) antes de decidir. | Disponible / Descartada |
 | **Transfundida** | Administrada a un paciente. Estado final. | — |
 | **Descartada** | Eliminada con causa registrada (vencimiento, analítica reactiva, rotura, etc.). Estado final. | — |
@@ -158,12 +158,17 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Inventario físico** _(opción habilitable)_: pantalla con dos elementos: (1) selector de **familia de producto** que se va a contar (glóbulos rojos, plaquetas, plasma, etc.) y (2) una **franja de lectura** donde se pega o lee el número de unidad; **al instante** se compara contra el almacén y muestra **OK** si la encuentra (en esa familia y en stock) o un **error/mensaje** si no la encuentra o no corresponde. Al cerrar muestra **coincidentes, faltantes** (en sistema pero no leídas) y **sobrantes** (leídas pero no en stock o en otro estado), para conciliar. Lectura con pistola USB/Bluetooth (actúa como teclado), terminal Android usando la aplicación web, o lector con memoria que sube un archivo.
 
 ### 6. Distribución
-- Pedidos de hospitales y servicios clínicos (componente, grupo, cantidad, urgencia).
-- Preparación del despacho con lectura de códigos de barras y verificación automática (vigencia, estado, grupo).
-- Guía de despacho imprimible y registro de transporte y temperatura.
-- Recepción conforme por el destino.
-- Devoluciones, con decisión de reingreso a stock o descarte.
-- Historial de despachos por institución.
+- **Todo movimiento tiene origen y destino**, que pueden ser entidades del sistema o **externas** (hospitales o centros no conectados, registrados como destino/origen).
+- Pedidos (componente, grupo, cantidad, urgencia) y preparación del despacho con lectura de códigos de barras; el sistema verifica que cada unidad esté Disponible, vigente y corresponda a lo pedido.
+- **Recepción confirmada** entre entidades del sistema: la entidad de destino lee las bolsas al recibirlas y recién entonces entran a su stock; mientras tanto la unidad queda **en tránsito**.
+- **Transporte y cadena de frío**, con lo que exige la normativa como obligatorio (estándares MINSAL usados en Chile):
+  - Temperatura de **salida, transporte y llegada**.
+  - **Hora de salida** del centro y **hora de llegada** al destino (UMT).
+  - **Responsable del envío**, **responsable del transporte** y **responsable de la recepción**.
+  - Control de temperatura del transporte, con rangos configurables por familia de producto, y registro de **fallas de transporte** con su plan de acción.
+- **Devoluciones** _(pendiente de definir quién decide reingreso o descarte)_.
+- **Guías de despacho configurables por entidad** (hospital o centro que envía): datos, cabeceras, firmas y logos propios.
+- Historial de despachos por origen y destino.
 
 ### 7. Pacientes
 - Buscar o registrar paciente (RUT, ficha clínica, hospital, servicio).
@@ -344,6 +349,8 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Stock | Mínimos y máximos con niveles óptimo, bajo y crítico, con alertas. Aviso de vencimiento configurable por familia de producto (heredado por sus productos). |
 | 08-12-2026 | Stock | Temperaturas por registro manual y por sensores (integración en *Conexiones*). |
 | 08-12-2026 | Stock | Inventario físico como opción: pantalla que toma cada número leído y lo compara con el stock. **Stock cerrado.** |
+| 08-12-2026 | Distribución | Todo movimiento con origen y destino (del sistema o externos). Recepción confirmada por el destino; unidad en tránsito mientras tanto. |
+| 08-12-2026 | Distribución | Transporte con los registros obligatorios de la normativa (temperaturas y horas de salida y llegada, responsables). Guías de despacho configurables por entidad. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
@@ -351,6 +358,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 - [NGT N°212/2021: Atención y selección de donantes de sangre en sitio fijo y móvil, MINSAL](https://www.minsal.cl/wp-content/uploads/2021/06/NORMA-TECNICA-Atencion-y-seleccion-de-donante-de-sangre-en-sitio-fijo-y-movil-final-02.06.21.pdf)
 - [Guía de Buenas Prácticas para la Colecta de Sangre 2024, MINSAL](https://www.minsal.cl/wp-content/uploads/2024/06/GUIA-BUENAS-PRACTICAS-COLECTA-ORD-C21-N814-21.03.24-version-final.pdf)
 - [Criterios de interpretación de pruebas de detección en donantes, Ministerio de Sanidad de España](https://www.sanidad.gob.es/profesionales/saludPublica/medicinaTransfusional/acuerdos/docs/Criterios_interpretacion_pruebas_deteccion.pdf)
+- [Producción de componentes sanguíneos, Sanidad Naval (basado en norma MINSAL)](https://www.sanidadnaval.cl/wp-content/uploads/2025/06/PRODUCCION-COMPONENTES-SANGUINEOS.pdf)
 - [RPE N°31: Donación de sangre y terapia transfusional, MINSAL 2026](https://www.minsal.cl/wp-content/uploads/2026/09/31-RPE-Donacion-de-sangre-y-terapia-transfusional.pdf)
 
 - [Manual de uso Delphyn v7.2.1, Secretaría de Salud de Bogotá](https://www.saludcapital.gov.co/Biblioteca%20Manuales/Provisión%20de%20Servicios/MANUAL%20DE%20USO%20Y%20FUNCIONALIDAD%20APLICATIVO%20DELPHYN%20V.7.2.1.pdf)
