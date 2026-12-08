@@ -105,7 +105,15 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - **Reposición:** se registra el **paciente** por el que viene a donar; los productos quedan **reservados** para ese paciente en el almacén desde la validación, a la espera de la transfusión. Si el paciente no los usa o no los usará, la reserva se puede quitar desde la solicitud de componentes (Pacientes) o con una utilidad en Stock; el producto vuelve a Disponible **sin perder la trazabilidad ni la marca de que viene de una donación de reposición** (y para qué paciente).
   - **Autóloga:** los productos quedan reservados para el mismo donante.
 - **Examen médico parametrizable:** incluye todo lo que exija la normativa y la seguridad de los profesionales: como mínimo peso, presión **sistólica y diastólica**, pulso, hemoglobina (o hematocrito) y temperatura. Desde Administración se pueden agregar parámetros y configurar para cada uno los **rangos de aceptación o rechazo** (y la duración del rechazo temporal). El sistema sugiere la decisión según esos rangos y el profesional la confirma.
-- Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
+- **Número de donación:** se asigna **solo cuando el donante aprueba el examen médico** (queda apto), nunca antes. Los diferidos no generan número de donación; su atención queda registrada en la ficha del donante.
+- **Extracción**, con los datos que exige la normativa chilena (NGT N°212/2021 y Guía de Buenas Prácticas de Colecta 2024) más los operativos:
+  - Número de donación, que se vincula al donante antes de la punción y se verifica después de ella.
+  - **Lote de la bolsa** (obligatorio, en sistema y ficha) y tipo y marca de bolsa.
+  - Aféresis: **equipo, kit descartable y lote**, soluciones y anticoagulante utilizados (tipo, lote y volumen), y volúmenes procesado y colectado.
+  - Flebotomista u operador de aféresis, hora de extracción y duración, volumen o peso (con mínimos y máximos por marca de bolsa) y agitador utilizado.
+  - Donaciones no terminadas y su causa, reacciones adversas y su manejo, incidentes de la colecta, fallas de equipos y defectos de bolsas (no conformidad).
+  - Registro de la sesión: lugar, fecha, donantes atendidos, diferidos y motivos.
+- **Etiquetas en la extracción:** no se imprimen etiquetas de producto. Solo se usa el **identificador del número de donación** (código de barras) en la bolsa madre, las satélites y los tubos, que la norma exige durante la donación. Nunca se reetiqueta, y los números no usados se controlan. La etiqueta de producto se emite recién en Validación. Opcional por entidad: etiqueta de **cuarentena** que diferencie el estado de la unidad.
 - Reacciones adversas del donante e incidencias de extracción.
 - Cálculo automático de la próxima fecha en que puede donar, según **sexo y clase/tipo de donación**. Los intervalos (y máximos anuales) parten con los valores de la normativa vigente del país (Chile: MINSAL) y son editables en Administración.
 
@@ -301,9 +309,15 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | Clase: sangre total o aféresis (catálogo configurable de tipos y productos). Tipo: altruista (al almacén de la entidad), reposición (reservada al paciente registrado), autóloga (reservada al mismo donante). |
 | 08-12-2026 | Donantes / Stock | Reserva de reposición liberable desde la solicitud de componentes o desde Stock, conservando trazabilidad y origen de reposición. |
 | 08-12-2026 | Donantes | Intervalos entre donaciones por sexo y tipo de donación, precargados según la normativa vigente del país y editables. |
+| 08-12-2026 | Donantes | El número de donación se asigna solo al quedar apto en el examen médico, nunca antes. |
+| 08-12-2026 | Donantes | En la extracción se registra lote de bolsa y kit (y lo que exige NGT 212 / Guía de Colecta 2024). No se imprimen etiquetas de producto; solo el identificador de donación que exige la norma, y opcionalmente una etiqueta de cuarentena. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
+
+- [NGT N°212/2021: Atención y selección de donantes de sangre en sitio fijo y móvil, MINSAL](https://www.minsal.cl/wp-content/uploads/2021/06/NORMA-TECNICA-Atencion-y-seleccion-de-donante-de-sangre-en-sitio-fijo-y-movil-final-02.06.21.pdf)
+- [Guía de Buenas Prácticas para la Colecta de Sangre 2024, MINSAL](https://www.minsal.cl/wp-content/uploads/2024/06/GUIA-BUENAS-PRACTICAS-COLECTA-ORD-C21-N814-21.03.24-version-final.pdf)
+- [RPE N°31: Donación de sangre y terapia transfusional, MINSAL 2026](https://www.minsal.cl/wp-content/uploads/2026/09/31-RPE-Donacion-de-sangre-y-terapia-transfusional.pdf)
 
 - [Manual de uso Delphyn v7.2.1, Secretaría de Salud de Bogotá](https://www.saludcapital.gov.co/Biblioteca%20Manuales/Provisión%20de%20Servicios/MANUAL%20DE%20USO%20Y%20FUNCIONALIDAD%20APLICATIVO%20DELPHYN%20V.7.2.1.pdf)
 - [Resumen 510(k) FDA, e-Delphyn Donor](https://fda.gov/media/169859/download)
