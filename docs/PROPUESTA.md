@@ -1,0 +1,244 @@
+# Sistema de gestión de banco de sangre: propuesta inicial
+
+_Borrador v4 para revisar con Felipe (8 de diciembre de 2026)._
+
+## 1. Objetivo
+
+Registrar y seguir cada unidad de sangre "de vena a vena": desde que el donante llega hasta que el componente se transfunde a un paciente (o se descarta), con control de inventario por grupo, componente y vencimiento.
+
+## 2. Referencia: cómo organiza e-Delphyn sus módulos
+
+Usamos e-Delphyn (GPI / Hemasoft) solo como referencia de **cómo se reparten los procesos**, a partir de su información pública. El diseño, los nombres internos y el código de este sistema son propios.
+
+Lo que muestran las fuentes públicas:
+
+- **Dos grandes bloques**: *Gestión de donantes y donaciones* (banco de sangre) y *Gestión transfusional* (servicio de transfusión del hospital).
+- **Banco de sangre** (manual Delphyn 7.2, Bogotá): menú **Donantes** con Consulta por donante (historial de ofrecimientos: aceptado, diferido o rechazado y su causa), Registro de donantes recibidos (encuesta, examen médico, extracción), Resultados por donación, **Fraccionamiento** (por donación, en bloque, incidencias, terminar), **Laboratorio** (resultados de serología e inmunohematología, listas de trabajo manuales, **Validación** por rango de unidades), **Impresión de etiquetas** por producto, y menú **Distribución** (envíos a otras instituciones).
+- **Resumen FDA (e-Delphyn Donor v11.2)**: módulo Banco de Sangre (donantes, diferimientos, fusión de duplicados, cuestionario, flebotomía, búsqueda por fenotipo, pruebas con reglas de decisión, procesamiento, inventario, cuarentena, *lookback*, distribución, donaciones autólogas y dirigidas), módulo **Usuarios** (perfiles, centros, bitácora por usuario) y módulo **Configuración** (adaptar términos y listas).
+- **Folleto 2024**: módulos Donation Management, Transfusion Management, BedSide, Stock Manager, Quality Records, DonorPortal y BI; y un módulo de **Administración** con usuarios y permisos por función, reglas de selección de componentes (ABO, fenotipo, anticuerpos), umbrales mínimos y máximos de stock, y hemovigilancia.
+
+## 3. Principio central: un solo universo, de vena a vena
+
+A diferencia de e-Delphyn, que separa *Donación* y *Transfusión* en productos distintos, aquí **todo es un único sistema con una sola base de datos**. La bolsa de sangre es el eje: desde que se genera hasta que llega al paciente, cada acción queda registrada sobre la misma unidad. Así, desde cualquier pantalla se puede ver toda su historia:
+
+> **Donante → ofrecimiento y examen → extracción (bolsa) → componentes → resultados de laboratorio → validación y etiqueta → stock → despacho → asignación al paciente → transfusión → reacciones**
+
+Y en sentido inverso: desde un paciente se llega a cada bolsa que recibió y a su donante (necesario para hemovigilancia y *lookback*).
+
+## 4. Módulos
+
+Siete módulos definidos por Felipe, más dos transversales. Todos trabajan sobre la misma base de datos y la misma unidad. Los permisos por rol definen quién puede hacer cada acción.
+
+| # | Módulo | Qué cubre | Estado que deja en la unidad |
+|---|--------|-----------|------------------------------|
+| 1 | **Contacto** | Captación y relación con donantes: campañas, citas, llamados, recordatorios, avisos de resultados. | — |
+| 2 | **Donantes** | Ficha del donante, atención del día, encuesta, examen médico, diferimientos y extracción de la bolsa. | Extraída |
+| 3 | **Analítica** | Pruebas de laboratorio de cada donación y validación de resultados. | En cuarentena → Apta / No apta |
+| 4 | **Gestión de unidades** | Fraccionamiento, etiquetado, liberación, descarte y ficha de trazabilidad de cada bolsa y componente. | Disponible / Descartada |
+| 5 | **Stock** | Inventario por grupo, componente, estado, ubicación y vencimiento; alertas. | Disponible / Reservada |
+| 6 | **Distribución** | Pedidos de hospitales y servicios, despachos, devoluciones y cadena de frío. | Despachada |
+| 7 | **Pacientes** | Ficha del paciente, solicitudes de transfusión, compatibilidad, reserva, transfusión y reacciones. | Reservada → Transfundida |
+| T1 | **Administración** | Usuarios, roles, sedes, reglas, umbrales y listas configurables. | — |
+| T2 | **Reportes y auditoría** | Indicadores, informes y bitácora de todas las acciones. | — |
+
+> Interpreté **Analítica** como el laboratorio (las pruebas de la sangre donada) y **Contacto** como la captación y comunicación con donantes. Los indicadores y estadísticas quedan en Reportes. Si querías decir otra cosa, lo ajusto.
+
+### Modelo de datos (resumen)
+
+`Donante` → `Atención` → `Donación (bolsa)` → `Componente` ← `ResultadoAnalítica`
+`Componente` → `Reserva` ← `Solicitud` ← `Paciente`
+`Componente` → `Despacho` / `Transfusión` → `ReacciónTransfusional`
+`Campaña`, `Cita`, `Contacto` → `Donante`
+`EventoUnidad` (cada cambio de estado, con usuario y fecha) alimenta la trazabilidad y la auditoría.
+
+## 5. Funcionalidades por módulo
+
+### 1. Contacto
+- Campañas de donación (fecha, lugar, meta de donantes, resultado).
+- Agenda de citas por sede y horario; confirmación y cancelación.
+- Listas de llamado: donantes que ya pueden volver a donar, por grupo sanguíneo (p. ej. "O negativo, stock bajo").
+- Envío de recordatorios y mensajes (correo, SMS o WhatsApp) y registro de cada contacto (fecha, canal, respuesta).
+- Aviso al donante de resultados alterados y citación a consejería.
+- Preferencias de contacto y consentimiento del donante.
+
+### 2. Donantes
+- Buscar o registrar donante (RUT, nombre, fecha de nacimiento, contacto, grupo ABO/Rh conocido).
+- Detectar y fusionar fichas duplicadas.
+- Ficha del donante: datos, historial de ofrecimientos y donaciones, diferimientos, resultados anteriores, contactos.
+- Atención del día: ingreso, encuesta de autoexclusión, examen médico (peso, presión, pulso, hemoglobina, temperatura), decisión apto / diferido temporal / diferido permanente con causa.
+- Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
+- Reacciones adversas del donante e incidencias de extracción.
+- Cálculo automático de la próxima fecha en que puede donar.
+
+### 3. Analítica
+- Recepción de muestras por número de donación.
+- Ingreso de resultados manual o por interfaz con equipos: ABO/Rh, anticuerpos irregulares, fenotipo; serologías (VIH, VHB, VHC, sífilis, Chagas, HTLV).
+- Listas de trabajo por técnica y por equipo.
+- Repetición de pruebas reactivas y pruebas confirmatorias.
+- Comparación con el grupo histórico del donante (alerta si no coincide).
+- Validación técnica y validación final por profesional responsable.
+- Resultado reactivo: bloqueo automático de la donación y sus componentes, diferimiento del donante y aviso a Contacto.
+
+### 4. Gestión de unidades
+- Fraccionamiento por donación o en bloque (glóbulos rojos, plasma, plaquetas, crioprecipitado), con incidencias.
+- Cada componente hereda el vínculo con la bolsa y el donante, con código y vencimiento propios.
+- Liberación: solo pasan a Disponible las unidades con analítica validada y sin incidencias.
+- Impresión de etiquetas (formato tipo ISBT 128).
+- Modificaciones: irradiación, leucorreducción, división en alícuotas pediátricas, *pool* de plaquetas.
+- Descarte con causa (vencimiento, serología reactiva, rotura, volumen insuficiente, etc.).
+- **Ficha de trazabilidad**: línea de tiempo completa de la bolsa y sus componentes, desde el donante hasta el paciente, con usuario y fecha de cada paso.
+- Cuarentena y retiro de unidades (*lookback*).
+
+### 5. Stock
+- Tablero de inventario por grupo y componente (cantidad, días para vencer).
+- Ubicación física (refrigerador, congelador, agitador de plaquetas, estante).
+- Alertas de vencimiento próximo, stock bajo el mínimo o sobre el máximo.
+- Movimientos entre ubicaciones y sedes.
+- Control de temperatura de equipos de almacenamiento (registro manual o automático).
+- Inventario físico y conciliación.
+
+### 6. Distribución
+- Pedidos de hospitales y servicios clínicos (componente, grupo, cantidad, urgencia).
+- Preparación del despacho con lectura de códigos de barras y verificación automática (vigencia, estado, grupo).
+- Guía de despacho imprimible y registro de transporte y temperatura.
+- Recepción conforme por el destino.
+- Devoluciones, con decisión de reingreso a stock o descarte.
+- Historial de despachos por institución.
+
+### 7. Pacientes
+- Buscar o registrar paciente (RUT, ficha clínica, hospital, servicio).
+- Muestra pretransfusional: grupo, Rh, anticuerpos irregulares, fenotipo.
+- Historial transfusional y anticuerpos conocidos.
+- Solicitud de transfusión (médico, diagnóstico, componente, cantidad, urgencia).
+- Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
+- Reserva de unidades y liberación de reservas vencidas.
+- Verificación al lado de la cama (pulsera del paciente ↔ etiqueta de la bolsa) y registro de la transfusión (inicio, término, volumen, signos vitales).
+- Reacciones transfusionales, investigación y notificación (hemovigilancia).
+
+### T1. Administración
+- Usuarios, roles y permisos por acción; sedes, hospitales y servicios.
+- Reglas de aptitud del donante, de validación y de compatibilidad.
+- Umbrales de stock, vencimientos por componente y listas configurables (causas de diferimiento y descarte, tipos de bolsa, etc.).
+
+### T2. Reportes y auditoría
+- Donaciones por período, sede y campaña; tasa de diferimiento.
+- Descartes y causas; stock diario; unidades por vencer.
+- Transfusiones por servicio; reacciones; tiempos de respuesta.
+- Bitácora inmutable de todas las acciones y exportación a Excel/PDF.
+
+## 6. Diseño de menús y pantallas
+
+### Estructura general
+
+Barra lateral con los módulos, buscador global arriba y área de trabajo al centro. El buscador acepta RUT, código de bolsa, código de componente o nombre, y lleva directo a la ficha que corresponda.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ 🩸 Banco de Sangre   [ Buscar RUT, bolsa, componente, paciente ] │  Usuario ▾
+├───────────────────┬──────────────────────────────────────────────┤
+│ Inicio            │                                              │
+│ Contacto        ▸ │                                              │
+│ Donantes        ▸ │               Área de trabajo                │
+│ Analítica       ▸ │                                              │
+│ Gestión unidades▸ │                                              │
+│ Stock           ▸ │                                              │
+│ Distribución    ▸ │                                              │
+│ Pacientes       ▸ │                                              │
+│ ───────────────── │                                              │
+│ Reportes        ▸ │                                              │
+│ Administración  ▸ │                                              │
+└───────────────────┴──────────────────────────────────────────────┘
+```
+
+Cada usuario ve solo los módulos y acciones de su rol.
+
+### Menú por módulo
+
+| Módulo | Opciones del menú |
+|--------|-------------------|
+| **Inicio** | Tablero: stock por grupo, unidades por vencer, solicitudes pendientes, donaciones del día, alertas |
+| **Contacto** | Campañas · Agenda de citas · Listas de llamado · Mensajes enviados · Avisos de resultados |
+| **Donantes** | Buscar donante · Nuevo donante · Atención del día · Extracción · Diferimientos · Reacciones adversas |
+| **Analítica** | Recepción de muestras · Listas de trabajo · Ingreso de resultados · Repeticiones · Validación · Reactivos y confirmatorias |
+| **Gestión de unidades** | Fraccionamiento · Liberación · Etiquetas · Modificaciones · Descartes · Ficha de trazabilidad · Retiros |
+| **Stock** | Tablero de inventario · Ubicaciones · Movimientos · Alertas · Temperaturas · Inventario físico |
+| **Distribución** | Pedidos · Preparar despacho · Guías de despacho · Recepciones · Devoluciones |
+| **Pacientes** | Buscar paciente · Solicitudes · Pruebas pretransfusionales · Compatibilidad y reserva · Transfusión · Reacciones |
+| **Reportes** | Donación · Analítica · Unidades y descartes · Stock · Distribución · Transfusión · Auditoría |
+| **Administración** | Usuarios y roles · Sedes y hospitales · Reglas · Umbrales · Listas · Configuración |
+
+### Pantallas clave
+
+**Inicio (tablero)**
+```
+┌ Stock disponible por grupo ───────────────────────────────┐
+│  O-  12  │  O+  85  │  A-   6  │  A+  60  │  B- 3 ⚠ │ ... │
+├ Por vencer (72 h) ─────────┬ Solicitudes pendientes ──────┤
+│ 8 plaquetas · 4 GR         │ 3 urgentes · 5 rutina        │
+├ Donaciones hoy ────────────┼ Alertas ─────────────────────┤
+│ 24 atendidos · 19 extraídas│ 2 resultados reactivos       │
+└────────────────────────────┴──────────────────────────────┘
+```
+
+**Ficha del donante**: encabezado con nombre, RUT, edad, grupo ABO/Rh y estado (apto / diferido hasta tal fecha). Pestañas: *Datos · Donaciones · Resultados · Diferimientos · Contactos*. Botón principal "Nueva atención".
+
+**Atención del día (asistente paso a paso)**: 1 Identificación → 2 Encuesta → 3 Examen médico → 4 Decisión → 5 Extracción. Si la decisión es "diferido", el asistente termina y registra la causa.
+
+**Ingreso y validación de resultados (Analítica)**: tabla por lista de trabajo con una fila por donación y una columna por prueba; reactivos en rojo; casillas para validar en bloque. Solo se pueden validar las filas completas.
+
+**Ficha de trazabilidad de la unidad (pantalla central del sistema)**
+```
+Bolsa 2026-000123  ·  Donante: J. Pérez (O+)  ·  Estado: TRANSFUNDIDA
+──────────────────────────────────────────────────────────────────────
+08/12 09:10  Atención y examen médico      Apto          T. Rojas
+08/12 09:25  Extracción 450 ml             Bolsa triple  T. Rojas
+08/12 13:40  Fraccionamiento               GR + PFC + PQ M. Soto
+09/12 11:05  Analítica validada            Negativa      Dra. Lagos
+09/12 11:30  Liberación y etiqueta GR      Disponible    M. Soto
+10/12 16:00  Despacho a Hospital Regional  Guía 5521     C. Díaz
+10/12 18:20  Reserva para paciente P-778   Cruzada OK    C. Díaz
+10/12 19:05  Transfusión                   Sin reacción  Enf. Vera
+──────────────────────────────────────────────────────────────────────
+Componentes: GR (transfundido) · PFC (en stock, cong. B2) · PQ (vencido, descartado)
+```
+
+**Tablero de stock**: matriz grupo × componente con cantidad y semáforo según mínimos; al hacer clic se ve la lista de unidades ordenadas por vencimiento.
+
+**Preparar despacho**: se elige el pedido, se leen las bolsas con el lector de códigos y el sistema marca en verde las válidas y en rojo las que no corresponden (grupo, vencida, no liberada). Al confirmar se imprime la guía.
+
+**Ficha del paciente**: grupo, anticuerpos conocidos, solicitudes activas, unidades reservadas e historial transfusional, cada una con enlace a la ficha de trazabilidad de la bolsa.
+
+## 7. Stack recomendado (simple)
+
+- **Django** (Python) con su panel de administración: usuarios, permisos y auditoría casi de inmediato.
+- **PostgreSQL** como base de datos.
+- **HTML + HTMX** para la interfaz, sin aplicación JavaScript aparte al comienzo.
+- Despliegue con Docker en Railway, Render o un VPS, con respaldos automáticos. Pruebas con pytest y GitHub Actions.
+
+## 8. Plan por etapas (propuesta)
+
+Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de la bolsa. Desde el día 1 existe un solo modelo de datos y la ficha de trazabilidad, que se completa con cada etapa.
+
+1. **Base:** Administración, Donantes y ficha de trazabilidad.
+2. Analítica y Gestión de unidades.
+3. Stock y Distribución.
+4. Pacientes (compatibilidad y transfusión).
+5. Contacto y Reportes.
+
+## 9. Consideraciones
+
+- Datos de salud sensibles: acceso por roles, cifrado, respaldos y auditoría desde el primer día (Ley 19.628 y Ley 20.584 en Chile).
+- Si se usa en un banco de sangre real, el equipo clínico responsable debe validar reglas y procesos.
+
+## 10. Preguntas abiertas
+
+1. ¿Para quién es? (un banco de sangre real, un hospital, un proyecto de estudio)
+2. ¿Quiénes lo usarán? (solo personal del banco, también hospitales, también donantes)
+3. ¿Te parece bien Django + PostgreSQL?
+
+## Fuentes
+
+- [Manual de uso Delphyn v7.2.1, Secretaría de Salud de Bogotá](https://www.saludcapital.gov.co/Biblioteca%20Manuales/Provisión%20de%20Servicios/MANUAL%20DE%20USO%20Y%20FUNCIONALIDAD%20APLICATIVO%20DELPHYN%20V.7.2.1.pdf)
+- [Resumen 510(k) FDA, e-Delphyn Donor](https://fda.gov/media/169859/download)
+- [Folleto e-Delphyn 2024, GPI](https://gpigroup.com/app/uploads/2025/03/e-Delphyn_2_2024_ENG_web.pdf)
+- [Catálogo e-Delphyn, Grupo Bios](https://grupobios.cl/catalogos/software-y-servicios-informaticos/e-Delphyn.pdf)
