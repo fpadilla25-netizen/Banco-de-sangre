@@ -41,7 +41,7 @@ Siete módulos definidos por Felipe, más dos transversales. Todos trabajan sobr
 | T1 | **Administración** | Usuarios, roles, sedes, reglas, umbrales y listas configurables. | — |
 | T2 | **Reportes y auditoría** | Indicadores, informes y bitácora de todas las acciones. | — |
 
-> Interpreté **Analítica** como el laboratorio (las pruebas de la sangre donada) y **Contacto** como la captación y comunicación con donantes. Los indicadores y estadísticas quedan en Reportes. Si querías decir otra cosa, lo ajusto.
+> **Analítica** = laboratorio (pruebas de la sangre donada). **Contacto** = captación y comunicación con donantes. Los indicadores y estadísticas quedan en Reportes. _(Confirmado por Felipe, 8-dic-2026.)_
 
 ### Modelo de datos (resumen)
 
@@ -235,6 +235,17 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 1. ¿Para quién es? (un banco de sangre real, un hospital, un proyecto de estudio)
 2. ¿Quiénes lo usarán? (solo personal del banco, también hospitales, también donantes)
 3. ¿Te parece bien Django + PostgreSQL?
+
+## 11. Decisiones acordadas
+
+Registro de lo que se va acordando en la revisión, módulo por módulo.
+
+| Fecha | Tema | Decisión |
+|-------|------|----------|
+| 08-12-2026 | Alcance | Un solo sistema y una sola base de datos, desde la donación hasta la transfusión; la bolsa es el eje de la trazabilidad. |
+| 08-12-2026 | Módulos | Contacto, Donantes, Analítica, Gestión de unidades, Stock, Distribución y Pacientes, más Administración y Reportes. |
+| 08-12-2026 | Definiciones | Analítica = laboratorio; Contacto = captación y comunicación con donantes. |
+| 08-12-2026 | Proceso | Se revisa la propuesta módulo por módulo antes de programar. |
 
 ## Fuentes
 
