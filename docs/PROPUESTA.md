@@ -180,7 +180,10 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Buscar o registrar paciente (RUT, ficha clínica, hospital, servicio).
 - Muestra pretransfusional: grupo, Rh, anticuerpos irregulares, fenotipo.
 - Historial transfusional y anticuerpos conocidos.
-- Solicitud de transfusión (médico, diagnóstico, componente, cantidad, urgencia).
+- **Solicitud de componentes o productos** (diseño propio, campos según la referencia enviada por Felipe; **obligatorios en negrita**):
+  - *Paciente:* **historia clínica**, **tipo y número de documento**, **apellidos**, **nombre**, **fecha de nacimiento** y **edad** (calculada), **sexo**, **nombre social**, foto (opcional).
+  - *Solicitud:* **número de petición** (automático), **fecha** y **hora**, **episodio**, **previsión**, **origen** (entidad), **servicio**, **sala/cama**, **médico**, **diagnóstico** (catálogo), **motivo** (catálogo), tipo de cirugía, **prioridad**, **componente o producto**, **número de unidades**, previstas para (fecha y hora), transfusiones previas, embarazos, observaciones y muestra asociada.
+  - *Acciones desde la solicitud:* grabar, registrar muestra, imprimir, documentos, resultados, reservar, enviar y condiciones especiales del producto (p. ej. irradiado, filtrado).
 - Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
 - Reserva de unidades y liberación de reservas vencidas.
 - Verificación al lado de la cama (pulsera del paciente ↔ etiqueta de la bolsa) y registro de la transfusión (inicio, término, volumen, signos vitales).
