@@ -136,14 +136,15 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - Las pruebas pretransfusionales de **pacientes** no están aquí: se registran en Pacientes (UMT).
 
 ### 4. Gestión de unidades
-- Fraccionamiento por donación o en bloque (glóbulos rojos, plasma, plaquetas, crioprecipitado), con incidencias.
-- Cada componente hereda el vínculo con la bolsa y el donante, con código y vencimiento propios.
-- **Etiquetado de productos en el fraccionamiento:** al fraccionar la sangre total (o recibir los productos de una aféresis) se etiqueta cada producto generado (formato tipo ISBT 128), vinculado al número de donación. Opcional por entidad: etiqueta de **cuarentena** que diferencie el estado.
-- Liberación: solo pasan a Disponible las unidades con analítica validada y sin incidencias.
-- Modificaciones: irradiación, leucorreducción, división en alícuotas pediátricas, *pool* de plaquetas.
-- Descarte con causa (vencimiento, serología reactiva, rotura, volumen insuficiente, etc.).
-- **Ficha de trazabilidad**: línea de tiempo completa de la bolsa y sus componentes, desde el donante hasta el paciente, con usuario y fecha de cada paso.
+- **Catálogo de productos configurable** (se crean según las necesidades de cada entidad): código, descripción, características (volumen, temperatura de almacenamiento, regla de vencimiento, etc.), de qué productos o bolsas puede obtenerse y **en qué procesos de modificación se puede usar** (cuáles sí y cuáles no).
+- **Fraccionamiento** por donación o en bloque: registro del equipo (centrífuga, extractor), programa usado y **tiempo entre extracción y fraccionamiento**. El sistema **controla que cada producto se pueda obtener desde el tipo de bolsa registrado en la extracción** (y dentro del tiempo permitido). Incidencias de fraccionamiento.
+- **Etiquetado de productos en el fraccionamiento:** se etiqueta cada producto generado (formato tipo ISBT 128), vinculado al número de donación. Opcional por entidad: etiqueta de **cuarentena** que diferencie el estado.
+- **Modificaciones** (irradiación, leucorreducción/filtrado, lavado, alícuotas, *pool*, etc.): cada proceso **crea un producto nuevo**, con nuevo código y descripción que indican sus nuevas características o condiciones, **sin perder nunca la traza del producto de origen**. Toda modificación de información o del producto (p. ej. filtrar) obliga a **volver a etiquetar**.
+- **Liberación automática:** al validarse la analítica (y sin incidencias ni discrepancias), la unidad pasa sola a Disponible.
+- **Bloqueo, desbloqueo y descarte** con causa; registro de la destrucción física. Quién puede hacer cada acción se define con los permisos de cada usuario.
+- **Ficha de trazabilidad**: línea de tiempo completa de la bolsa y sus productos, desde el donante hasta el paciente. **Toda acción queda trazada con fecha, hora y usuario.**
 - Cuarentena y retiro de unidades (*lookback*).
+- **Control de calidad de componentes** _(por confirmar)_: selección de muestras según la frecuencia configurada, registro de parámetros por producto, porcentaje de cumplimiento y no conformidades.
 
 ### 5. Stock
 - Tablero de inventario por grupo y componente (cantidad, días para vencer).
@@ -330,6 +331,10 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Analítica | Validación de un nivel, con opción de doble validación. Grupo + grupo confirmatorio; toda discrepancia detiene el proceso. |
 | 08-12-2026 | Analítica / Pacientes | Las pruebas pretransfusionales de pacientes se registran en Pacientes (UMT). |
 | 08-12-2026 | Analítica | Algoritmo base de reactivos aprobado (inicial → duplicado → repetidamente reactiva → confirmatoria → lookback), configurable. **Analítica cerrada.** |
+| 08-12-2026 | Gestión de unidades | Fraccionamiento registra equipo, programa y tiempos, y valida que el producto se pueda obtener de la bolsa registrada. |
+| 08-12-2026 | Gestión de unidades | Catálogo de productos configurable (código, descripción, características y procesos de modificación permitidos). |
+| 08-12-2026 | Gestión de unidades | Cada modificación crea un producto nuevo con nuevo código, conservando la traza del origen; toda modificación obliga a reetiquetar. |
+| 08-12-2026 | Gestión de unidades | Liberación automática al validar. Permisos por usuario; toda acción trazada con fecha, hora y usuario. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
