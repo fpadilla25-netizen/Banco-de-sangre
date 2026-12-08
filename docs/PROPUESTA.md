@@ -184,6 +184,15 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - *Paciente:* **historia clínica**, **tipo y número de documento**, **apellidos**, **nombre**, **fecha de nacimiento** y **edad** (calculada), **sexo**, **nombre social**, foto (opcional).
   - *Solicitud:* **número de petición** (automático), **fecha** y **hora**, **episodio**, **previsión**, **origen** (entidad), **servicio**, **sala/cama**, **médico**, **diagnóstico** (catálogo), **motivo** (catálogo), tipo de cirugía, **prioridad**, **componente o producto**, **número de unidades**, previstas para (fecha y hora), transfusiones previas, embarazos, observaciones y muestra asociada.
   - *Acciones desde la solicitud:* grabar, registrar muestra, imprimir, documentos, resultados, reservar, enviar y condiciones especiales del producto (p. ej. irradiado, filtrado).
+- **Brechas detectadas frente a normativa e integración con HIS** _(propuesta, por confirmar)_. Revisado contra el perfil de Paciente del Núcleo de Interoperabilidad de Datos del MINSAL (NID, HL7 FHIR), la guía HL7 Chile *CL Core*, los estándares de acreditación de bancos de sangre (Superintendencia de Salud) y la Ley 20.584:
+  - *Identificación:* identificador con tipo, **dígito verificador** y **país emisor**; pasaporte con fecha de vencimiento; además **NIP** (identificador provisorio FONASA), **IPE** y **RUN materno** (recién nacidos sin RUN).
+  - *Datos del paciente:* **sexo registral** y **sexo biológico** por separado (el biológico importa para reglas transfusionales, p. ej. RhD y Kell en mujeres en edad fértil); identidad de género (opcional); **nacionalidad**; **teléfono móvil y correo**; **fallecido** (fecha); **peso** (dosis pediátricas); pueblo originario (opcional).
+  - *Médico solicitante:* identificado con **RUT** y **registro en la Superintendencia de Salud**.
+  - *Indicación clínica:* diagnóstico codificado con **CIE-10**; **valores de laboratorio que justifican la indicación** (hemoglobina, plaquetas, TP/INR, fibrinógeno) y su fecha.
+  - *Antecedentes transfusionales:* reacciones previas, anticuerpos conocidos, trasplantes; **requerimientos especiales** del producto (irradiado, leucorreducido, CMV negativo, fenotipado).
+  - ***Consentimiento informado*** (Ley 20.584 y estándar de acreditación DP-1.2): acepta/rechaza, fecha, médico, **representante legal** (menores o pacientes sin capacidad), autorización de emergencia sin consentimiento y revocación.
+  - *Muestra:* quién la extrajo, fecha y hora, e identificación verificada.
+  - *Integración con HIS:* recibir pacientes y episodios por **HL7 v2 (ADT)** o **FHIR (Patient, Encounter, Coverage)**; recibir solicitudes (**HL7 v2 OML/ORM** o **FHIR ServiceRequest**) y devolver resultados y estado (**ORU** / **FHIR Observation**). Los campos se mapean a los perfiles CL Core / NID (episodio → Encounter, previsión → Coverage, médico → Practitioner).
 - **Solicitud de laboratorio / analítica del paciente** (p. ej. grupo y Rh, anticuerpos irregulares, Coombs): mismos campos que la solicitud de componentes, **sin prioridad, componente ni número de unidades**; se indican las pruebas solicitadas y la muestra.
 - Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
 - Reserva de unidades y liberación de reservas vencidas.
@@ -375,6 +384,9 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 - [Guía de Buenas Prácticas para la Colecta de Sangre 2024, MINSAL](https://www.minsal.cl/wp-content/uploads/2024/06/GUIA-BUENAS-PRACTICAS-COLECTA-ORD-C21-N814-21.03.24-version-final.pdf)
 - [Criterios de interpretación de pruebas de detección en donantes, Ministerio de Sanidad de España](https://www.sanidad.gob.es/profesionales/saludPublica/medicinaTransfusional/acuerdos/docs/Criterios_interpretacion_pruebas_deteccion.pdf)
 - [Producción de componentes sanguíneos, Sanidad Naval (basado en norma MINSAL)](https://www.sanidadnaval.cl/wp-content/uploads/2025/06/PRODUCCION-COMPONENTES-SANGUINEOS.pdf)
+- [Perfil Paciente MINSAL, Núcleo de Interoperabilidad de Datos (FHIR)](https://build.fhir.org/ig/Minsal-CL/NID/StructureDefinition-MINSALPaciente.html)
+- [Guía de implementación CL Core, HL7 Chile](https://build.fhir.org/ig/HL7Chile/clcore_ig/StructureDefinition-CorePacienteCl.html)
+- [Estándares de acreditación para bancos de sangre, Superintendencia de Salud](https://www.superdesalud.gob.cl/difusion/572/articles-3314_recurso_8.pdf)
 - [RPE N°31: Donación de sangre y terapia transfusional, MINSAL 2026](https://www.minsal.cl/wp-content/uploads/2026/09/31-RPE-Donacion-de-sangre-y-terapia-transfusional.pdf)
 
 - [Manual de uso Delphyn v7.2.1, Secretaría de Salud de Bogotá](https://www.saludcapital.gov.co/Biblioteca%20Manuales/Provisión%20de%20Servicios/MANUAL%20DE%20USO%20Y%20FUNCIONALIDAD%20APLICATIVO%20DELPHYN%20V.7.2.1.pdf)
