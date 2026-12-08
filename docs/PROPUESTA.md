@@ -102,7 +102,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - **Aféresis**, catálogo configurable de tipos y de los productos que genera cada uno. Tipos iniciales: plaquetoféresis (simple, doble o triple), plasmaféresis, eritroaféresis (doble glóbulos rojos), aféresis multicomponente (p. ej. plaquetas + plasma o plaquetas + glóbulos rojos) y granulocitoféresis. Las células progenitoras hematopoyéticas quedan fuera del alcance inicial.
 - **Tipo de donación** (define el destino de los productos):
   - **Altruista / voluntaria:** una vez validados, los productos pasan al almacén de la entidad que registró la donación.
-  - **Reposición:** se registra el **paciente** por el que viene a donar; los productos quedan **reservados** para ese paciente en el almacén desde la validación, a la espera de la transfusión.
+  - **Reposición:** se registra el **paciente** por el que viene a donar; los productos quedan **reservados** para ese paciente en el almacén desde la validación, a la espera de la transfusión. Si el paciente no los usa o no los usará, la reserva se puede quitar desde la solicitud de componentes (Pacientes) o con una utilidad en Stock; el producto vuelve a Disponible **sin perder la trazabilidad ni la marca de que viene de una donación de reposición** (y para qué paciente).
   - **Autóloga:** los productos quedan reservados para el mismo donante.
 - **Examen médico parametrizable:** incluye todo lo que exija la normativa y la seguridad de los profesionales: como mínimo peso, presión **sistólica y diastólica**, pulso, hemoglobina (o hematocrito) y temperatura. Desde Administración se pueden agregar parámetros y configurar para cada uno los **rangos de aceptación o rechazo** (y la duración del rechazo temporal). El sistema sugiere la decisión según esos rangos y el profesional la confirma.
 - Extracción: código de bolsa (lectura con código de barras), tipo de bolsa, volumen, hora de inicio y término, operador, tubos de muestra.
@@ -299,6 +299,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | Cuestionario dinámico: crear preguntas, asociar respuestas a rechazos y abrir preguntas nuevas según la respuesta. |
 | 08-12-2026 | Donantes | Examen médico con todo lo que exija la normativa y la seguridad (incl. presión sistólica y diastólica); parámetros y rangos de aceptación/rechazo configurables. |
 | 08-12-2026 | Donantes | Clase: sangre total o aféresis (catálogo configurable de tipos y productos). Tipo: altruista (al almacén de la entidad), reposición (reservada al paciente registrado), autóloga (reservada al mismo donante). |
+| 08-12-2026 | Donantes / Stock | Reserva de reposición liberable desde la solicitud de componentes o desde Stock, conservando trazabilidad y origen de reposición. |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
