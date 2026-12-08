@@ -184,6 +184,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - *Paciente:* **historia clínica**, **tipo y número de documento**, **apellidos**, **nombre**, **fecha de nacimiento** y **edad** (calculada), **sexo**, **nombre social**, foto (opcional).
   - *Solicitud:* **número de petición** (automático), **fecha** y **hora**, **episodio**, **previsión**, **origen** (entidad), **servicio**, **sala/cama**, **médico**, **diagnóstico** (catálogo), **motivo** (catálogo), tipo de cirugía, **prioridad**, **componente o producto**, **número de unidades**, previstas para (fecha y hora), transfusiones previas, embarazos, observaciones y muestra asociada.
   - *Acciones desde la solicitud:* grabar, registrar muestra, imprimir, documentos, resultados, reservar, enviar y condiciones especiales del producto (p. ej. irradiado, filtrado).
+- **Solicitud de laboratorio / analítica del paciente** (p. ej. grupo y Rh, anticuerpos irregulares, Coombs): mismos campos que la solicitud de componentes, **sin prioridad, componente ni número de unidades**; se indican las pruebas solicitadas y la muestra.
 - Sugerencia de unidades compatibles según reglas (ABO, Rh, fenotipo, anticuerpos) y prueba cruzada.
 - Reserva de unidades y liberación de reservas vencidas.
 - Verificación al lado de la cama (pulsera del paciente ↔ etiqueta de la bolsa) y registro de la transfusión (inicio, término, volumen, signos vitales).
@@ -365,6 +366,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Distribución | Devoluciones sobre la misma guía compartida, para centros dentro o fuera de la red; con motivo; totales o parciales (marcar unidades). |
 | 08-12-2026 | Distribución | Al recibir, ingresar o rechazar según reglas; confirmación opcional de grupo y Rh (ampliable a anticuerpos). **Distribución cerrada.** |
 | 08-12-2026 | General | Principio: las reglas del sistema deciden; evitar delegar decisiones en usuarios con permisos. |
+| 08-12-2026 | Pacientes | Dos tipos de solicitud: de componentes/productos (campos obligatorios según referencia de Felipe) y de laboratorio/analítica (mismos campos sin prioridad, componente ni número de unidades). |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
