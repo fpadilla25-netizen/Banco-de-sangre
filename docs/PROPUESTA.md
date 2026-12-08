@@ -155,7 +155,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Niveles de stock** por grupo y producto: valores **mínimo y máximo** configurables, con tres niveles de semáforo: **óptimo, bajo y crítico**. Al llegar a bajo o crítico se genera una alerta (y se puede sugerir una convocatoria en Contacto).
 - **Alertas de vencimiento** configurables **por familia de producto** (glóbulos rojos, plasma, plaquetas, crioprecipitado…): cada familia define con cuánta anticipación se avisa, y los productos creados dentro de esa familia heredan la regla.
 - **Temperaturas de equipos**, de dos maneras: **registro manual** (lecturas periódicas del operador) y **sensores automáticos** a través de la integración con sistemas de monitoreo del mercado (ver *Conexiones*). Alarmas por fuera de rango.
-- Inventario físico y conciliación _(por confirmar)_.
+- **Inventario físico** _(opción habilitable)_: una pantalla va recibiendo el número de cada unidad a medida que se lee y lo compara contra el stock del sistema. Al cerrar muestra **coincidentes, faltantes** (en sistema pero no leídas) y **sobrantes** (leídas pero no en stock o en otro estado), para conciliar. Lectura con pistola USB/Bluetooth (actúa como teclado), terminal Android usando la aplicación web, o lector con memoria que sube un archivo.
 
 ### 6. Distribución
 - Pedidos de hospitales y servicios clínicos (componente, grupo, cantidad, urgencia).
@@ -343,6 +343,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Stock | Un solo stock por entidad. Ubicación física opcional, previa configuración de equipos y posiciones. |
 | 08-12-2026 | Stock | Mínimos y máximos con niveles óptimo, bajo y crítico, con alertas. Aviso de vencimiento configurable por familia de producto (heredado por sus productos). |
 | 08-12-2026 | Stock | Temperaturas por registro manual y por sensores (integración en *Conexiones*). |
+| 08-12-2026 | Stock | Inventario físico como opción: pantalla que toma cada número leído y lo compara con el stock. **Stock cerrado.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
