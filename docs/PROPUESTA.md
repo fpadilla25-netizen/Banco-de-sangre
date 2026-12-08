@@ -113,7 +113,7 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - Flebotomista u operador de aféresis, hora de extracción y duración, volumen o peso (con mínimos y máximos por marca de bolsa) y agitador utilizado.
   - Donaciones no terminadas y su causa, reacciones adversas y su manejo, incidentes de la colecta, fallas de equipos y defectos de bolsas (no conformidad).
   - Registro de la sesión: lugar, fecha, donantes atendidos, diferidos y motivos.
-- **Etiquetas en la extracción:** no se imprimen etiquetas de producto. Solo se usa el **identificador del número de donación** (código de barras) en la bolsa madre, las satélites y los tubos, que la norma exige durante la donación. Nunca se reetiqueta, y los números no usados se controlan. La etiqueta de producto se emite recién en Validación. Opcional por entidad: etiqueta de **cuarentena** que diferencie el estado de la unidad.
+- **Extracción hereda el número de donación** asignado al quedar apto en el examen médico (identificador en bolsa madre, satélites y tubos, como exige la norma). En la extracción **no** hay etiquetas de producto. Nunca se reetiqueta, y los números no usados se controlan.
 - Reacciones adversas del donante e incidencias de extracción.
 - Cálculo automático de la próxima fecha en que puede donar, según **sexo y clase/tipo de donación**. Los intervalos (y máximos anuales) parten con los valores de la normativa vigente del país (Chile: MINSAL) y son editables en Administración.
 
@@ -129,8 +129,8 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 ### 4. Gestión de unidades
 - Fraccionamiento por donación o en bloque (glóbulos rojos, plasma, plaquetas, crioprecipitado), con incidencias.
 - Cada componente hereda el vínculo con la bolsa y el donante, con código y vencimiento propios.
+- **Etiquetado de productos en el fraccionamiento:** al fraccionar la sangre total (o recibir los productos de una aféresis) se etiqueta cada producto generado (formato tipo ISBT 128), vinculado al número de donación. Opcional por entidad: etiqueta de **cuarentena** que diferencie el estado.
 - Liberación: solo pasan a Disponible las unidades con analítica validada y sin incidencias.
-- Impresión de etiquetas (formato tipo ISBT 128).
 - Modificaciones: irradiación, leucorreducción, división en alícuotas pediátricas, *pool* de plaquetas.
 - Descarte con causa (vencimiento, serología reactiva, rotura, volumen insuficiente, etc.).
 - **Ficha de trazabilidad**: línea de tiempo completa de la bolsa y sus componentes, desde el donante hasta el paciente, con usuario y fecha de cada paso.
@@ -240,9 +240,9 @@ Bolsa 2026-000123  ·  Donante: J. Pérez (O+)  ·  Estado: TRANSFUNDIDA
 ──────────────────────────────────────────────────────────────────────
 08/12 09:10  Atención y examen médico      Apto          T. Rojas
 08/12 09:25  Extracción 450 ml             Bolsa triple  T. Rojas
-08/12 13:40  Fraccionamiento               GR + PFC + PQ M. Soto
+08/12 13:40  Fraccionamiento y etiquetas   GR + PFC + PQ M. Soto
 09/12 11:05  Analítica validada            Negativa      Dra. Lagos
-09/12 11:30  Liberación y etiqueta GR      Disponible    M. Soto
+09/12 11:30  Liberación GR                 Disponible    M. Soto
 10/12 16:00  Despacho a Hospital Regional  Guía 5521     C. Díaz
 10/12 18:20  Reserva para paciente P-778   Cruzada OK    C. Díaz
 10/12 19:05  Transfusión                   Sin reacción  Enf. Vera
@@ -311,6 +311,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Donantes | Intervalos entre donaciones por sexo y tipo de donación, precargados según la normativa vigente del país y editables. |
 | 08-12-2026 | Donantes | El número de donación se asigna solo al quedar apto en el examen médico, nunca antes. |
 | 08-12-2026 | Donantes | En la extracción se registra lote de bolsa y kit (y lo que exige NGT 212 / Guía de Colecta 2024). No se imprimen etiquetas de producto; solo el identificador de donación que exige la norma, y opcionalmente una etiqueta de cuarentena. |
+| 08-12-2026 | Gestión de unidades | Las etiquetas de producto se imprimen al fraccionar (cada producto generado), no en la extracción ni en la validación. La extracción hereda el número de donación. **Donantes cerrado.** |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
