@@ -150,12 +150,12 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
   - **Qué se espera:** un % de cumplimiento mensual por producto frente a la meta configurada (p. ej. ≥ 90%), alertas y **no conformidades** cuando no se cumple, y el historial disponible en Explotación de datos para auditorías.
 
 ### 5. Stock
-- Tablero de inventario por grupo y componente (cantidad, días para vencer).
-- Ubicación física (refrigerador, congelador, agitador de plaquetas, estante).
-- Alertas de vencimiento próximo, stock bajo el mínimo o sobre el máximo.
-- Movimientos entre ubicaciones y sedes.
-- Control de temperatura de equipos de almacenamiento (registro manual o automático).
-- Inventario físico y conciliación.
+- **Un solo stock por entidad**: tablero de inventario por grupo y producto (cantidad, días para vencer, estado).
+- **Ubicación física** _(opcional, previa configuración)_: se registran los equipos (refrigerador, congelador, agitador) y se parametrizan sus posiciones posibles (estante, bandeja, etc.); luego cada unidad puede ubicarse en una posición.
+- **Niveles de stock** por grupo y producto: valores **mínimo y máximo** configurables, con tres niveles de semáforo: **óptimo, bajo y crítico**. Al llegar a bajo o crítico se genera una alerta (y se puede sugerir una convocatoria en Contacto).
+- **Alertas de vencimiento** configurables **por familia de producto** (glóbulos rojos, plasma, plaquetas, crioprecipitado…): cada familia define con cuánta anticipación se avisa, y los productos creados dentro de esa familia heredan la regla.
+- **Temperaturas de equipos**, de dos maneras: **registro manual** (lecturas periódicas del operador) y **sensores automáticos** a través de la integración con sistemas de monitoreo del mercado (ver *Conexiones*). Alarmas por fuera de rango.
+- Inventario físico y conciliación _(por confirmar)_.
 
 ### 6. Distribución
 - Pedidos de hospitales y servicios clínicos (componente, grupo, cantidad, urgencia).
@@ -300,6 +300,7 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 ## 10b. Temas pendientes para puntos aparte
 
 - **Conexiones:** integración con analizadores y otros sistemas: ficheros, ASTM, HL7 y socket (TCP/IP).
+  - **Sensores de temperatura:** los sistemas de monitoreo del mercado (p. ej. ELPRO, Testo Saveris, Dickson, SensoScientific, Kelsius) usan sensores inalámbricos (radio, LoRaWAN o celular) que envían a un *gateway* y a una plataforma propia (local o en la nube). Para recibir sus datos se necesita que la plataforma ofrezca **API (REST/webhooks)**, **MQTT** o exportación de archivos; el sistema guarda las lecturas por equipo y genera alarmas y bloqueos. Al elegir proveedor hay que exigir API abierta y cumplimiento GxP / 21 CFR Part 11.
 
 ## 11. Decisiones acordadas
 
@@ -339,6 +340,9 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Gestión de unidades | Cada modificación crea un producto nuevo con nuevo código, conservando la traza del origen; toda modificación obliga a reetiquetar. |
 | 08-12-2026 | Gestión de unidades | Liberación automática al validar. Permisos por usuario; toda acción trazada con fecha, hora y usuario. |
 | 08-12-2026 | Gestión de unidades | Control de calidad de componentes como acción opcional habilitable, con función y resultados esperados documentados. **Gestión de unidades cerrada.** |
+| 08-12-2026 | Stock | Un solo stock por entidad. Ubicación física opcional, previa configuración de equipos y posiciones. |
+| 08-12-2026 | Stock | Mínimos y máximos con niveles óptimo, bajo y crítico, con alertas. Aviso de vencimiento configurable por familia de producto (heredado por sus productos). |
+| 08-12-2026 | Stock | Temperaturas por registro manual y por sensores (integración en *Conexiones*). |
 | 08-12-2026 | Explotación de datos | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
