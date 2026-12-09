@@ -329,11 +329,12 @@ Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de
 - Datos de salud sensibles: acceso por roles, cifrado, respaldos y auditoría desde el primer día (Ley 19.628 y Ley 20.584 en Chile).
 - Si se usa en un banco de sangre real, el equipo clínico responsable debe validar reglas y procesos.
 
-## 10. Preguntas abiertas
+## 10. Preguntas abiertas (respondidas 09-12-2026)
 
-1. ¿Para quién es? (un banco de sangre real, un hospital, un proyecto de estudio)
-2. ¿Quiénes lo usarán? (solo personal del banco, también hospitales, también donantes)
-3. ¿Te parece bien Django + PostgreSQL?
+1. **¿Para quién es?** Por ahora, un proyecto propio de Felipe, basado en su conocimiento y su experiencia como usuario.
+2. **¿Quiénes lo usarán?** Los tres grupos: personal del banco y la UMT; personal clínico de los servicios (toma de muestra, transfusión); donantes (portal). Qué hace cada uno y cómo se detalla más adelante.
+3. **¿Dónde se instala?** Debe soportar ambas: nube central e instalación en servidores de cada hospital.
+4. **Tamaño inicial:** 2 centros (uno como centro de sangre y gestión, otro como UMT) y 2 usuarios (uno por centro), para validar flujos y construir ejemplos de cada escenario.
 
 ## 10b. Temas pendientes para puntos aparte
 
@@ -423,6 +424,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Conexiones (6) ISP | No se encontró una integración pública del ISP: desde 2025 usa un sistema de formularios electrónicos web (virología: VIH, hepatitis B y C). Hay que consultar al ISP si ofrece integración y qué datos exige. Mientras tanto: el sistema prepara los datos para su formulario y traza cada envío (muestras, fecha, hora, usuario, número de envío) y su vuelta (fecha, hora, usuario, número de registro ISP, resultado, PDF adjunto); alerta por resultados pendientes más allá de un plazo configurable; el resultado alimenta el algoritmo de reactivos y el lookback. Conector de integración habilitable si el ISP lo ofrece. |
 | 09-12-2026 | Conexiones (6) MINSAL y centros externos | REM exportado en el formato exigido, listo para subir; informe de hemovigilancia exportable. Centros fuera del sistema: archivo electrónico de despacho además de la guía impresa. Gestor de importación de unidades recibidas desde afuera, en lugar de digitar: archivo plano (CSV/XLSX/XML), lectura de las etiquetas (ISBT 128 o local), foto o PDF de la guía o de la etiqueta del producto con extracción automática de datos (OCR). Datos mínimos por unidad: número, producto, grupo ABO/Rh, fecha de extracción, vencimiento, volumen, centro de origen, pruebas realizadas y modificaciones (irradiado, leucorreducido, etc.). Todo lo importado entra como "pendiente de confirmación" y se verifica unidad por unidad (lectura) antes de ingresar a stock. |
 | 09-12-2026 | Conexiones (6) Trazabilidad de envíos | Centros dentro del sistema no requieren envío (misma base de datos). Todo envío queda registrado en ambos extremos: qué se envió, a quién, cuándo y quién lo envió; y quién lo recibió y cuándo (confirmación de recepción, o registro manual de la recepción si el destino está fuera del sistema). Bloque Conexiones cerrado. |
+| 09-12-2026 | Preguntas abiertas | Proyecto propio; usuarios: banco/UMT, personal clínico y donantes; instalación en nube y local; inicio con 2 centros (centro de sangre + UMT) y 2 usuarios para validar flujos. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
