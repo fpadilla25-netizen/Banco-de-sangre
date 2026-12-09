@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ titulo_modulo }} <span class="sutil">› {{ sub.titulo }}</span></h1>
+<section class="tarjeta">
+  <h2>Procesos, en orden <span class="chip">Se construye en la etapa {{ sub.etapa }}</span></h2>
+  <ol class="procesos">
+    {% for nombre, descripcion in sub.procesos %}
+      <li><b>{{ nombre }}</b><span class="sutil">{{ descripcion }}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

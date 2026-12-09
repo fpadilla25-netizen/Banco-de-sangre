@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if puede_crear %}<p><a class="boton" href="{% url nombre_url|add:'_nuevo' %}">+ Agregar</a></p>{% endif %}
+<table class="tarjeta">
+  <thead><tr>{% for e in encabezados %}<th>{{ e }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>{% for v in f.valores %}<td>{{ v }}</td>{% endfor %}<td><a href="{% url nombre_url|add:'_editar' f.pk %}">Editar</a>{% if nombre_url == "configuracion:catalogos" %} · <a href="{% url 'configuracion:elementos' f.pk %}">Elementos</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="{{ encabezados|length|add:1 }}">Sin registros.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

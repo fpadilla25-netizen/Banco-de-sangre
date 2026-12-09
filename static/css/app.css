@@ -2,11 +2,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); }
 a { color: var(--rojo); }
-.barra { display: flex; align-items: center; gap: 24px; background: #fff; border-bottom: 1px solid var(--borde); padding: 0 20px; height: 56px; }
+.barra { display: flex; align-items: center; gap: 16px; background: #fff; border-bottom: 1px solid var(--borde); padding: 0 20px; height: 56px; }
 .marca { font-weight: 700; text-decoration: none; color: var(--texto); white-space: nowrap; }
 .gota { color: var(--rojo); }
 .modulos { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
-.modulos a { padding: 8px 12px; border-radius: 6px; text-decoration: none; color: var(--texto); white-space: nowrap; }
+.modulos a { padding: 7px 9px; font-size: 15px; border-radius: 6px; text-decoration: none; color: var(--texto); white-space: nowrap; }
 .modulos a.activo { background: var(--rojo); color: #fff; }
 .usuario { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; }
 .usuario small { color: var(--sutil); }
@@ -32,3 +32,20 @@ input, select { padding: 6px 8px; border: 1px solid var(--borde); border-radius:
 .login-caja { display: flex; flex-direction: column; gap: 12px; width: 320px; }
 .login-caja small { color: var(--sutil); }
 .paginas { font-size: 14px; display: flex; gap: 12px; }
+.mapa { list-style: none; padding: 0; margin: 0; }
+.mapa li { display: flex; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--borde); font-size: 14px; }
+.mapa li > :first-child { flex: 1; }
+.chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f3f4f6; color: var(--sutil); white-space: nowrap; }
+.chip.ok { background: #ecfdf5; color: #047857; }
+.formulario { display: flex; flex-direction: column; gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.campo-check { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.campo-check input { flex: none; }
+.campo-check label { flex: 1; min-width: 0; }
+.campo-check small { flex-basis: 100%; }
+.campo ul { list-style: none; padding: 0; margin: 0; columns: 2; }
+.acciones { display: flex; gap: 12px; align-items: center; }
+a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
+.procesos { margin: 0; padding-left: 22px; }
+.procesos li { padding: 8px 0; border-bottom: 1px solid var(--borde); }
+.procesos li b { display: block; }

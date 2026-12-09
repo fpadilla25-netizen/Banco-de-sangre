@@ -83,10 +83,12 @@ def test_pantallas_requieren_ingreso_y_muestran_menu(demo, client):
     assert client.get(reverse("inicio")).status_code == 302
     client.force_login(demo["u_centro"])
     html = client.get(reverse("inicio")).content.decode()
-    assert "Donantes" in html and "Administración" in html
+    assert "Donantes" in html
+    assert ">Administración</a>" not in html  # el menú solo aparece a administradores
     assert client.get(reverse("auditoria:lista")).status_code == 200
-    sub = client.get(reverse("en_construccion", args=["donantes"])).content.decode()
+    sub = client.get(reverse("submenu", args=["donantes", 0])).content.decode()
     assert 'aria-label="Submenú de Donantes"' in sub
+    assert "Identificar al donante" in sub
 
 
 def test_auditoria_filtra_por_htmx(demo, client):

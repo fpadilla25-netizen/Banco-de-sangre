@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "apps.core",
     "apps.auditoria",
+    "apps.configuracion",
 ]
 
 MIDDLEWARE = [
@@ -80,4 +81,4 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-AUDITORIA_APPS = ["core"]  # cada módulo nuevo se agrega aquí
+AUDITORIA_APPS = ["core", "configuracion"]  # cada módulo nuevo se agrega aquí

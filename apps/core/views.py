@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import render
 
 from apps.auditoria.models import RegistroAuditoria
@@ -13,6 +14,10 @@ def inicio(request):
 
 
 @login_required
-def en_construccion(request, modulo):
-    titulo = next((m["titulo"] for m in MODULOS if m["clave"] == modulo), modulo)
-    return render(request, "core/en_construccion.html", {"modulo": modulo, "titulo": titulo})
+def submenu(request, modulo, indice):
+    """Muestra los procesos de un submenú, en orden, mientras se construye."""
+    m = next((x for x in MODULOS if x["clave"] == modulo), None)
+    if m is None or indice >= len(m["sub"]):
+        raise Http404
+    sub = m["sub"][indice]
+    return render(request, "core/submenu.html", {"modulo": modulo, "titulo_modulo": m["titulo"], "sub": sub})

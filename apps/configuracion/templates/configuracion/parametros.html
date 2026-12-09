@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Parámetros <span class="sutil">› {{ entidad }}</span></h1>
+{% if entidades|length > 1 %}
+<form method="get" class="filtros tarjeta">
+  <label>Entidad
+    <select name="entidad" onchange="this.form.submit()">
+      {% for e in entidades %}<option value="{{ e.pk }}" {% if e.pk == entidad.pk %}selected{% endif %}>{{ e }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="entidad" value="{{ entidad.pk }}">
+  <div class="grilla">
+  {% for grupo, campos in form.grupos_de_campos %}
+    <section class="tarjeta formulario">
+      <h2>{{ grupo }}</h2>
+      {% for campo in campos %}
+        <div class="campo {% if campo.widget_type == 'checkbox' %}campo-check{% endif %}">
+          {% if campo.widget_type == 'checkbox' %}{{ campo }} <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {% else %}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label> {{ campo }}{% endif %}
+          {% if campo.help_text %}<small class="sutil">{{ campo.help_text }}</small>{% endif %}
+          {% for e in campo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+        </div>
+      {% endfor %}
+    </section>
+  {% endfor %}
+  </div>
+  <p><button class="boton">Guardar parámetros</button></p>
+</form>
+{% endblock %}
