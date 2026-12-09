@@ -432,7 +432,9 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Conexiones (6) Trazabilidad de envíos | Centros dentro del sistema no requieren envío (misma base de datos). Todo envío queda registrado en ambos extremos: qué se envió, a quién, cuándo y quién lo envió; y quién lo recibió y cuándo (confirmación de recepción, o registro manual de la recepción si el destino está fuera del sistema). Bloque Conexiones cerrado. |
 | 09-12-2026 | Preguntas abiertas | Proyecto propio; usuarios: banco/UMT, personal clínico y donantes; instalación en nube y local; inicio con 2 centros (centro de sangre + UMT) y 2 usuarios para validar flujos. |
 | 09-12-2026 | Stack | Confirmado: Django + PostgreSQL + HTMX, Docker (nube y local), servicios aparte para conexiones, pruebas automáticas. Primera instalación en un PC de Felipe. |
+| 09-12-2026 | Inicio |  Dashboard configurable: panel por defecto según tipo de centro (centro de sangre: donantes y unidades; UMT: peticiones y stock) y cada usuario elige y ordena sus indicadores; cambios auditados. |
 | 09-12-2026 | Plan | Plan por etapas 0 a 8 aprobado, con escenario de prueba por etapa, sobre 2 centros y 2 usuarios en el PC Windows de Felipe. |
+| 09-12-2026 | Contacto | Una sola opción "Convocatoria": filtros combinables (motivo, grupo/Rh, sexo, edad, última donación, tipo de donante, lugar, canal con consentimiento), reglas automáticas de exclusión, vista previa de quienes cumplen, opción de crearla como colecta en el lugar convocado (dirección, fecha, horario, meta, responsable), invitación por canal y seguimiento (respuestas, citas, asistencia). |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes

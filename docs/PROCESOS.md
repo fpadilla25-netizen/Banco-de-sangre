@@ -4,28 +4,14 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 
 ## Contacto
 
-### Campañas y colectas _(etapa 6)_
+### Convocatoria _(etapa 6)_
 
-1. **Planificar la colecta:** Lugar (fijo o móvil), fecha, horario, meta de donantes y responsable.
-2. **Asociar campaña (opcional):** Una colecta puede existir sin campaña.
-3. **Cerrar la colecta:** Donantes atendidos, aptos y rechazados; alimenta el REM (colectas móviles realizadas).
-
-### Convocatorias _(etapa 6)_
-
-1. **Seleccionar donantes:** Filtros por motivo y grupo sanguíneo (p. ej. O− por stock bajo).
-2. **Aplicar reglas:** Excluye rechazados permanentes y temporales cuyo plazo no se ha cumplido, y sin consentimiento del canal.
-3. **Enviar:** SMS, WhatsApp o correo con plantilla; queda trazado quién, a quién y con qué filtro.
-
-### Citas _(etapa 6)_
-
-1. **Agendar:** Por cualquier medio: teléfono, mensaje, portal del donante.
-2. **Recordar:** Recordatorio automático; el donante confirma o cancela respondiendo.
-3. **Recibir:** La cita confirmada aparece en la recepción de Donantes.
-
-### Mensajes _(etapa 6)_
-
-1. **Bandeja:** Estado de cada mensaje: enviado, entregado, leído, fallido.
-2. **Respuestas:** Confirmaciones y cancelaciones que actualizan la agenda.
+1. **Definir filtros:** Motivo, grupo y Rh, sexo, edad, fecha de última donación, tipo de donante, comuna o lugar, y canal con consentimiento. Se combinan todos.
+2. **Reglas automáticas:** El sistema excluye a quienes no pueden donar: rechazos permanentes, rechazos temporales no cumplidos, intervalo desde la última donación y sin consentimiento del canal.
+3. **Revisar donantes que cumplen:** Vista previa con el total y la lista; se puede quitar a alguien con motivo.
+4. **¿Crear como colecta?:** Si se marca sí, se crea la colecta en el lugar convocado: dirección, fecha, horario, meta de donantes y responsable.
+5. **Invitar:** SMS, WhatsApp o correo con plantilla; nunca se envían resultados. Queda trazado quién, a quién y con qué filtros.
+6. **Seguimiento:** Respuestas, confirmaciones y cancelaciones, citas agendadas y asistencia real; al cerrar la colecta, aptos y rechazados (REM).
 
 ## Donantes
 

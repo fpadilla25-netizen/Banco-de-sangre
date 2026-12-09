@@ -13,7 +13,8 @@ PROCESOS = [
     ]),
     ("Contacto", [
         ("Plantillas de mensajes por canal (SMS, WhatsApp, correo)", "plantilla", 6, None),
-        ("Reglas de convocatoria (motivo, grupo, rechazo temporal cumplido)", "regla", 6, None),
+        ("Filtros disponibles y reglas de exclusión de la convocatoria", "regla", 6, None),
+        ("Lugares de colecta (fijos y móviles)", "catalogo", 6, None),
     ]),
     ("Donantes", [
         ("Tipos de documento (RUN, pasaporte, NIP, IPE…)", "catalogo", 0, "configuracion:catalogos"),

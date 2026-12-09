@@ -13,24 +13,13 @@ def s(titulo, etapa, procesos, url=None):
 MODULOS = [
     {"clave": "inicio", "titulo": "Inicio", "url": "inicio", "sub": []},
     {"clave": "contacto", "titulo": "Contacto", "sub": [
-        s("Campañas y colectas", 6, [
-            ("Planificar la colecta", "Lugar (fijo o móvil), fecha, horario, meta de donantes y responsable."),
-            ("Asociar campaña (opcional)", "Una colecta puede existir sin campaña."),
-            ("Cerrar la colecta", "Donantes atendidos, aptos y rechazados; alimenta el REM (colectas móviles realizadas)."),
-        ]),
-        s("Convocatorias", 6, [
-            ("Seleccionar donantes", "Filtros por motivo y grupo sanguíneo (p. ej. O− por stock bajo)."),
-            ("Aplicar reglas", "Excluye rechazados permanentes y temporales cuyo plazo no se ha cumplido, y sin consentimiento del canal."),
-            ("Enviar", "SMS, WhatsApp o correo con plantilla; queda trazado quién, a quién y con qué filtro."),
-        ]),
-        s("Citas", 6, [
-            ("Agendar", "Por cualquier medio: teléfono, mensaje, portal del donante."),
-            ("Recordar", "Recordatorio automático; el donante confirma o cancela respondiendo."),
-            ("Recibir", "La cita confirmada aparece en la recepción de Donantes."),
-        ]),
-        s("Mensajes", 6, [
-            ("Bandeja", "Estado de cada mensaje: enviado, entregado, leído, fallido."),
-            ("Respuestas", "Confirmaciones y cancelaciones que actualizan la agenda."),
+        s("Convocatoria", 6, [
+            ("Definir filtros", "Motivo, grupo y Rh, sexo, edad, fecha de última donación, tipo de donante, comuna o lugar, y canal con consentimiento. Se combinan todos."),
+            ("Reglas automáticas", "El sistema excluye a quienes no pueden donar: rechazos permanentes, rechazos temporales no cumplidos, intervalo desde la última donación y sin consentimiento del canal."),
+            ("Revisar donantes que cumplen", "Vista previa con el total y la lista; se puede quitar a alguien con motivo."),
+            ("¿Crear como colecta?", "Si se marca sí, se crea la colecta en el lugar convocado: dirección, fecha, horario, meta de donantes y responsable."),
+            ("Invitar", "SMS, WhatsApp o correo con plantilla; nunca se envían resultados. Queda trazado quién, a quién y con qué filtros."),
+            ("Seguimiento", "Respuestas, confirmaciones y cancelaciones, citas agendadas y asistencia real; al cerrar la colecta, aptos y rechazados (REM)."),
         ]),
     ]},
     {"clave": "donantes", "titulo": "Donantes", "sub": [
