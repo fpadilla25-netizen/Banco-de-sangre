@@ -305,12 +305,14 @@ Componentes: GR (transfundido) · PFC (en stock, cong. B2) · PQ (vencido, desca
 
 **Ficha del paciente**: grupo, anticuerpos conocidos, solicitudes activas, unidades reservadas e historial transfusional, cada una con enlace a la ficha de trazabilidad de la bolsa.
 
-## 7. Stack recomendado (simple)
+## 7. Stack (confirmado 09-12-2026)
 
-- **Django** (Python) con su panel de administración: usuarios, permisos y auditoría casi de inmediato.
+- **Django** (Python) con su panel de administración: usuarios, permisos y auditoría.
 - **PostgreSQL** como base de datos.
-- **HTML + HTMX** para la interfaz, sin aplicación JavaScript aparte al comienzo.
-- Despliegue con Docker en Railway, Render o un VPS, con respaldos automáticos. Pruebas con pytest y GitHub Actions.
+- **HTML + HTMX** para la interfaz (Estilo B con submenús), sin aplicación JavaScript aparte.
+- **Docker**: el mismo paquete se instala en la nube o en un servidor local. Primera instalación en el PC de Felipe.
+- **Servicios aparte** para conexiones (analizadores, sensores, HIS, mensajería), para aislar fallas.
+- **Pruebas automáticas** (pytest) de cada regla crítica, en cada cambio (GitHub Actions).
 
 ## 8. Plan por etapas (propuesta)
 
@@ -425,6 +427,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Conexiones (6) MINSAL y centros externos | REM exportado en el formato exigido, listo para subir; informe de hemovigilancia exportable. Centros fuera del sistema: archivo electrónico de despacho además de la guía impresa. Gestor de importación de unidades recibidas desde afuera, en lugar de digitar: archivo plano (CSV/XLSX/XML), lectura de las etiquetas (ISBT 128 o local), foto o PDF de la guía o de la etiqueta del producto con extracción automática de datos (OCR). Datos mínimos por unidad: número, producto, grupo ABO/Rh, fecha de extracción, vencimiento, volumen, centro de origen, pruebas realizadas y modificaciones (irradiado, leucorreducido, etc.). Todo lo importado entra como "pendiente de confirmación" y se verifica unidad por unidad (lectura) antes de ingresar a stock. |
 | 09-12-2026 | Conexiones (6) Trazabilidad de envíos | Centros dentro del sistema no requieren envío (misma base de datos). Todo envío queda registrado en ambos extremos: qué se envió, a quién, cuándo y quién lo envió; y quién lo recibió y cuándo (confirmación de recepción, o registro manual de la recepción si el destino está fuera del sistema). Bloque Conexiones cerrado. |
 | 09-12-2026 | Preguntas abiertas | Proyecto propio; usuarios: banco/UMT, personal clínico y donantes; instalación en nube y local; inicio con 2 centros (centro de sangre + UMT) y 2 usuarios para validar flujos. |
+| 09-12-2026 | Stack | Confirmado: Django + PostgreSQL + HTMX, Docker (nube y local), servicios aparte para conexiones, pruebas automáticas. Primera instalación en un PC de Felipe. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
