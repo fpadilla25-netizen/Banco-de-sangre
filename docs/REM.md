@@ -71,3 +71,8 @@ Los **REM** (Registros Estadísticos Mensuales) son los informes que el MINSAL e
 **3. Reportes predefinidos.** A11, A17, A19a y A25 como reportes del catálogo "Oficiales", exportables en el formato de la plantilla del ministerio, programables para envío mensual.
 
 **4. Reglas de conteo** a respetar: no contar dos veces el plasma que pasa a crioprecipitado; en transformaciones contar solo la modificación inicial; en B solo donaciones con volumen suficiente; A11 incluye muestras sin bolsa.
+
+
+## Decisiones sobre los datos requeridos (09-12-2026)
+
+Los 8 datos que exige el REM fueron aprobados e incorporados. El detalle está en la sección 11 de PROPUESTA.md (filas "REM 1" a "REM 8").
