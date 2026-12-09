@@ -212,6 +212,15 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 - **Perfiles asociados a la función** (p. ej. administrativo, técnico, profesional, administrador) con **nombres configurables** y **permisos configurables** por acción.
 - Reglas de aptitud del donante, de validación y de compatibilidad; umbrales de stock; vencimientos por familia; listas configurables (causas de diferimiento y descarte, tipos de bolsa, etc.).
 
+### 8. Explotación de datos
+- **Forma de construir listados** _(por decidir con [maqueta](https://claude.ai/artifact/QPM6oJhvGNNLNiyEkaFPkG))_: (A) constructor libre de listados (eliges datos, columnas, filtros combinables, agrupación y gráfico) y/o (B) catálogo de reportes predefinidos con filtros. Recomendación: ambos; un listado útil armado en A se puede "promover" a reporte de B.
+- **Informes oficiales REM** (MINSAL: A11, A17, A19a y A25) como reportes predefinidos, con **mapeo REM configurable** de cada catálogo a sus líneas. Detalle y datos que exigen: [REM.md](REM.md).
+- **Envíos programados:** cualquier listado o reporte se puede programar para envío periódico (p. ej. listado de validaciones diario o semanal).
+- **Exportación flexible** en distintas extensiones (Excel, CSV, PDF, etc.) **sin perder el formato**.
+- **Visibilidad:** cada entidad ve solo sus datos.
+- Indicadores habituales: donaciones por período, sede y campaña; diferimientos; descartes y causas; stock diario; transfusiones por servicio; reacciones; tiempos de respuesta.
+- Bitácora inmutable de todas las acciones (auditoría), consultable aquí.
+
 ## 6. Diseño de menús y pantallas
 
 ### Estructura general
