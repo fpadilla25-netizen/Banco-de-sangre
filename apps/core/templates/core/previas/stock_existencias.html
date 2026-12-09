@@ -1,7 +1,11 @@
 {# Vista previa con datos de ejemplo; se reemplaza por la función real en su etapa. #}
 <h1>Existencias <span class='sutil'>› Centro de Sangre Demo</span></h1>
 <section class="tarjeta"><div class="chips"><span class="sutil">Estado:</span><span class="chipf on">Disponible</span><span class="chipf">En cuarentena</span><span class="chipf">Pendiente de validar</span><span class="chipf">Pendiente de etiqueta</span><span class="chipf">Reservada</span><span class="chipf">Entregada para transfundir</span><span class="chipf">Vencida</span><span class="chipf">Bloqueada</span>
-<span class="sutil" style="margin-left:10px">Familia:</span><span class="chipf on">Glóbulos rojos</span><span class="chipf">Plaquetas</span><span class="chipf">Plasma</span></div></section>
+</div>
+<div class="fila" style="margin-top:10px"><label>Familia<select>
+<option>Todas</option><option selected>Glóbulos rojos</option><option>Plaquetas</option><option>Plasma</option><option>Crioprecipitado</option><option>Sangre total</option><option>Granulocitos</option>
+</select></label><label>Grupo<select><option>Todos</option><option>O+</option><option selected>O−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></label>
+<small class="sutil" style="align-self:center">Las familias salen del catálogo de productos que maneje cada centro.</small></div></section>
 <div class="dos" style="margin-top:12px"><div><table class="tarjeta semaforo"><thead><tr><th>Producto</th><th>O+</th><th>O−</th><th>A+</th><th>A−</th><th>B+</th><th>B−</th><th>AB+</th><th>AB−</th></tr></thead><tbody>
 <tr><td>GR leucorreducido SAG-M</td><td class="o">42</td><td class="c">3</td><td class="o">25</td><td class="b">4</td><td class="o">9</td><td class="b">1</td><td class="o">3</td><td class="b">0</td></tr>
 <tr><td>GR irradiado</td><td class="b">5</td><td class="c">0</td><td class="b">3</td><td class="b">0</td><td class="b">1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
@@ -9,7 +13,13 @@
 <tr style="background:#fff7ed"><td><b>D0000998-01</b></td><td>GR leucorreducido</td><td>O−</td><td>14-12-2026</td><td>Refrigerador 2 · B3</td><td><span class="est e-disp">Disponible</span></td></tr>
 <tr><td>D0001002-01</td><td>GR leucorreducido</td><td>O−</td><td>21-12-2026</td><td>Refrigerador 2 · B4</td><td><span class="est e-disp">Disponible</span></td></tr>
 <tr><td>D0001010-01</td><td>GR leucorreducido</td><td>O−</td><td>30-12-2026</td><td>Refrigerador 1 · A1</td><td><span class="est e-disp">Disponible</span></td></tr></tbody></table></div>
-<section class="tarjeta"><h2>Ficha de la unidad D0000998-01</h2><div class="cab" style="grid-template-columns:1fr 1fr">
-<div>Producto<b>GR leucorreducido SAG-M</b></div><div>Grupo<b>O−</b></div><div>Volumen<b>285 mL</b></div><div>Vence<b class="mal">14-12-2026 (5 días)</b></div>
-<div>Ubicación<b>Refrigerador 2 · bandeja B3</b></div><div>Temperatura del equipo<b class="ok">4,1 °C (rango 2–6)</b></div><div>Donación<b>D0000998 · 28-11-2026</b></div><div>Estado<b><span class="est e-disp">Disponible</span></b></div></div>
-<h2 style="margin-top:14px">Historial</h2><ul><li>28-11 10:15 Extracción · TM A. Silva</li><li>28-11 14:02 Fraccionamiento · T. P. Vega</li><li>29-11 09:40 Analítica validada · TM L. Díaz</li><li>29-11 10:05 Etiquetada · Disponible · T. P. Vega</li><li>29-11 10:07 Ubicada en Refrigerador 2 · B3</li></ul></section></div>
+<section class="tarjeta"><h2>Ficha de la unidad D0000998-01</h2>
+<div style="display:flex;gap:16px;align-items:center;margin-bottom:12px">
+  <div class="grupo-grande">O−</div>
+  <div><b style="font-size:17px">GR leucorreducido SAG-M</b><br><span class="est e-disp">Disponible</span></div>
+</div>
+<div class="cab" style="grid-template-columns:1fr 1fr">
+<div>Volumen<b>285 mL</b></div><div>Vence<b class="mal">14-12-2026 (5 días)</b></div>
+<div>Ubicación<b>Refrigerador 2 · bandeja B3</b></div><div>Temperatura del equipo<b class="ok">4,1 °C (rango 2–6)</b></div>
+<div>Donación<b>D0000998 · 28-11-2026</b></div><div>Fenotipo<b>CcDee K−</b></div></div>
+<p style="margin-top:14px"><a href="/modulo/datos/3/">Ver trazabilidad de esta unidad ›</a></p></section></div>

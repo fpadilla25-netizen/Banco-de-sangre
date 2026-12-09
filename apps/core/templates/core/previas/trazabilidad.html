@@ -1,0 +1,32 @@
+{# Vista previa con datos de ejemplo; se reemplaza por la función real en su etapa. #}
+<h1>Trazabilidad <span class="sutil">› producto</span></h1>
+<section class="tarjeta"><div class="fila">
+  <label>Buscar por<select><option>Unidad</option><option>Donación</option><option>Paciente</option><option>Donante</option></select></label>
+  <label style="flex:1">Lee la unidad<input class="lectura" value="D0000998-01"></label></div></section>
+<div class="dos" style="margin-top:12px">
+<section class="tarjeta"><h2>De dónde viene y qué procesos ha pasado</h2>
+<ol class="linea">
+  <li><b>Donación D0000998 · Sangre total 450 mL</b><span>28-11-2026 10:15 · Extracción · TM A. Silva · bolsa cuádruple top-bottom, lote 24K118 · donante DN-004512 (O−)</span></li>
+  <li><b>Fraccionamiento</b><span>28-11-2026 14:02 · T. P. Vega · centrífuga 2, programa GR/PFC/BC · genera GR -01, plasma -02 y capa leucoplaquetaria -03</span></li>
+  <li class="actual"><b>Glóbulos rojos D0000998-01</b><span>Producto obtenido · 300 mL en SAG-M</span></li>
+  <li><b>Filtrado (leucorreducción)</b><span>28-11-2026 15:10 · T. P. Vega · filtro lote F-5521 · pasa a GR leucorreducido, 285 mL</span></li>
+  <li><b>Analítica validada</b><span>29-11-2026 09:40 · TM L. Díaz · IH, serología y NAT negativos · sale de cuarentena</span></li>
+  <li><b>Etiquetado</b><span>29-11-2026 10:05 · T. P. Vega · etiqueta de producto · Disponible</span></li>
+  <li><b>Ubicación</b><span>29-11-2026 10:07 · Refrigerador 2 · bandeja B3</span></li>
+  <li class="pendiente"><b>Despacho, transfusión o descarte</b><span>Aún en stock</span></li>
+</ol></section>
+<section class="tarjeta"><h2>Productos de la misma donación</h2>
+<table class="hermanos"><thead><tr><th>Unidad</th><th>Producto</th><th>Procesos</th><th>Destino</th></tr></thead><tbody>
+<tr style="background:#fff7ed"><td><b>D0000998-01</b></td><td>GR leucorreducido</td><td>Filtrado, etiquetado</td><td>En stock</td></tr>
+<tr><td>D0000998-02</td><td>Plasma fresco congelado</td><td>Congelado, etiquetado</td><td>Despachado a UMT Hospital Demo</td></tr>
+<tr><td>D0000998-03</td><td>Capa leucoplaquetaria</td><td>Pool de plaquetas P-0091</td><td>Transfundido</td></tr>
+</tbody></table></section></div>
+<style>
+.linea { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--borde); }
+.linea li { position: relative; padding: 0 0 14px 14px; }
+.linea li::before { content: ""; position: absolute; left: -26px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 3px solid var(--rojo); }
+.linea li.actual::before { background: var(--rojo); }
+.linea li.pendiente { color: var(--sutil); } .linea li.pendiente::before { border-color: var(--borde); }
+.hermanos td:first-child { white-space: nowrap; }
+.linea span { display: block; font-size: 13px; color: var(--sutil); }
+</style>

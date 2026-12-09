@@ -160,8 +160,9 @@ MODULOS = [
             ("Generar", "A11, A17, A19a y A25 por período y centro."),
             ("Exportar", "En el formato exigido, listo para subir."),
         ]),
-        s("Trazabilidad", 8, [
+        s(vista="core/previas/trazabilidad.html", titulo="Trazabilidad", etapa=8, procesos=[
             ("Consultar cadena", "Desde una unidad, paciente o donante: donación → pruebas → productos → movimientos → transfusión."),
+            ("Trazabilidad de producto", "Origen (p. ej. de qué sangre total viene un glóbulo) y cada proceso por el que pasó: fraccionado, filtrado, irradiado, alicuotado, etiquetado, ubicado, despachado; con fecha, hora, usuario, equipo y lote de insumos. Muestra también los productos hermanos de la misma donación."),
             ("Lookback y trazabilidad inversa", "Expedientes con seguimiento."),
         ]),
     ]},
