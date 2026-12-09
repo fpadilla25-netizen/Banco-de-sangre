@@ -1,0 +1,34 @@
+:root { --rojo: #b3261e; --texto: #1f2328; --sutil: #6b7280; --borde: #e5e7eb; --fondo: #f6f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); }
+a { color: var(--rojo); }
+.barra { display: flex; align-items: center; gap: 24px; background: #fff; border-bottom: 1px solid var(--borde); padding: 0 20px; height: 56px; }
+.marca { font-weight: 700; text-decoration: none; color: var(--texto); white-space: nowrap; }
+.gota { color: var(--rojo); }
+.modulos { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
+.modulos a { padding: 8px 12px; border-radius: 6px; text-decoration: none; color: var(--texto); white-space: nowrap; }
+.modulos a.activo { background: var(--rojo); color: #fff; }
+.usuario { display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; }
+.usuario small { color: var(--sutil); }
+.enlace { background: none; border: 0; color: var(--rojo); cursor: pointer; font: inherit; }
+.submenu { display: flex; gap: 4px; background: #fff; border-bottom: 1px solid var(--borde); padding: 0 20px; height: 44px; align-items: stretch; }
+.submenu a { display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: var(--texto); border-bottom: 3px solid transparent; }
+.submenu a.activo { border-bottom-color: var(--rojo); font-weight: 600; }
+.contenido { padding: 20px; max-width: 1400px; }
+h1 { font-size: 22px; margin: 4px 0 16px; }
+.sutil { color: var(--sutil); font-weight: 400; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 16px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.filtros { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros label, .login-caja label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+input, select { padding: 6px 8px; border: 1px solid var(--borde); border-radius: 6px; font: inherit; }
+.boton { background: var(--rojo); color: #fff; border: 0; border-radius: 6px; padding: 10px; font: inherit; cursor: pointer; }
+.aviso { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+.error { color: var(--rojo); }
+.login { display: grid; place-items: center; min-height: 100vh; }
+.login-caja { display: flex; flex-direction: column; gap: 12px; width: 320px; }
+.login-caja small { color: var(--sutil); }
+.paginas { font-size: 14px; display: flex; gap: 12px; }

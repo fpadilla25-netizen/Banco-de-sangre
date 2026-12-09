@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · Banco de sangre</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="login">
+  <form method="post" class="tarjeta login-caja">
+    {% csrf_token %}
+    <h1><span class="gota">●</span> Banco de sangre</h1>
+    {% if form.errors %}<p class="error">Usuario o contraseña incorrectos.</p>{% endif %}
+    <label>Usuario {{ form.username }}</label>
+    <label>Contraseña {{ form.password }}</label>
+    <button class="boton">Ingresar</button>
+    <small>Cada ingreso queda registrado con fecha, hora y usuario.</small>
+  </form>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Banco de sangre{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'django_htmx/htmx-2.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="barra">
+    <a class="marca" href="{% url 'inicio' %}"><span class="gota">●</span> Banco de sangre</a>
+    <nav class="modulos" aria-label="Módulos">
+      {% for m in modulos_menu %}
+        <a href="{{ m.url }}" class="{% if m.clave == modulo %}activo{% endif %}">{{ m.titulo }}</a>
+      {% endfor %}
+    </nav>
+    <div class="usuario">
+      {{ user.get_full_name|default:user.username }}
+      <small>{{ user.entidad|default:"Todas las entidades" }}</small>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="enlace">Salir</button></form>
+    </div>
+  </header>
+  {% for m in modulos_menu %}{% if m.clave == modulo and m.sub %}
+    <nav class="submenu" aria-label="Submenú de {{ m.titulo }}">
+      {% for s in m.sub %}<a href="{{ s.url }}" class="{% if s.url == request.path %}activo{% endif %}">{{ s.titulo }}</a>{% endfor %}
+    </nav>
+  {% endif %}{% endfor %}
+  <main class="contenido">
+    {% if messages %}{% for msg in messages %}<div class="aviso">{{ msg }}</div>{% endfor %}{% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

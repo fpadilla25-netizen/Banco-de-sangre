@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Auditoría <span class="sutil">› {{ user.entidad|default:"Todas las entidades" }}</span></h1>
+<form class="filtros tarjeta" hx-get="{% url 'auditoria:lista' %}" hx-target="#tabla" hx-trigger="change, keyup delay:400ms from:input[name=usuario]">
+  <label>Usuario <input name="usuario" value="{{ f.usuario|default:'' }}"></label>
+  <label>Acción
+    <select name="accion"><option value="">Todas</option>
+      {% for v, t in acciones %}<option value="{{ v }}" {% if f.accion == v %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Desde <input type="date" name="desde" value="{{ f.desde|default:'' }}"></label>
+  <label>Hasta <input type="date" name="hasta" value="{{ f.hasta|default:'' }}"></label>
+</form>
+<div id="tabla">{% include "auditoria/_tabla.html" %}</div>
+{% endblock %}
