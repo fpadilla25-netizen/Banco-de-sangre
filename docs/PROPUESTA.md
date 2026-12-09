@@ -400,6 +400,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Explotación de datos | Envíos programados; exportación flexible sin perder formato; cada entidad ve sus datos; REM como reportes predefinidos (Felipe enviará formatos). Constructor libre vs. predefinidos: se decide con maqueta. |
 | 08-12-2026 | Administración | Entidades autónomas, salvo estandarizaciones comunes (códigos y descripciones de productos); considerar instalación de una entidad o en red. Perfiles por función con nombres y permisos configurables. |
 | 09-12-2026 | Pantallas | Se elige el Estilo B (barra superior + tarjetas) con submenús horizontales por módulo que no tapan la pantalla. |
+| 09-12-2026 | Pantallas | Maquetas Estilo B aprobadas como base. Pendiente para el diseño detallado: reubicar elementos, sumar datos en pantalla y agruparlos (pestañas/secciones plegables) para no saturar. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
