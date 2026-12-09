@@ -82,3 +82,4 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 .chipf{border:1px solid var(--borde);border-radius:999px;padding:4px 10px;font-size:13px;background:#fff}
 .chipf.on{background:var(--rojo);color:#fff;border-color:var(--rojo)}
 .grande{font-size:28px;font-weight:700;color:var(--rojo)}
+[hidden] { display: none !important; }

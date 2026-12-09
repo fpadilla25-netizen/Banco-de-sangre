@@ -1,10 +1,129 @@
-{# Vista previa con datos de ejemplo; se reemplaza por la función real en su etapa. #}
-<h1>Analítica <span class='sutil'>› bandeja de trabajo</span></h1>
-<section class="tarjeta"><div class="chips"><span class="chipf">Todas</span><span class="chipf on">Inmunohematología</span><span class="chipf">Serología</span><span class="chipf">NAT</span><span class="sutil" style="margin-left:12px">Estado:</span><span class="chipf on">Por validar</span><span class="chipf">Sin resultado</span><span class="chipf">Repeticiones</span></div></section>
-<table class="tarjeta" style="margin-top:12px"><thead><tr><th><input type="checkbox"></th><th>N° donación</th><th>Muestra</th><th>ABO/Rh</th><th>Escrutinio Ac</th><th>Grupo confirmatorio</th><th>Origen</th><th>Estado</th></tr></thead><tbody>
-<tr><td><input type="checkbox" checked></td><td>D0001240</td><td>09-12 08:55</td><td>A+</td><td>Negativo</td><td>A+ ✓</td><td>Erytra</td><td><span class="est e-pend">Por validar</span></td></tr>
-<tr><td><input type="checkbox" checked></td><td>D0001241</td><td>09-12 09:03</td><td>O+</td><td>Negativo</td><td>O+ ✓</td><td>Erytra</td><td><span class="est e-pend">Por validar</span></td></tr>
-<tr><td><input type="checkbox"></td><td>D0001242</td><td>09-12 09:10</td><td>B+</td><td>Positivo</td><td>—</td><td>Erytra</td><td><span class="est e-bloq">Identificación Ac</span></td></tr>
-<tr><td><input type="checkbox"></td><td>D0001243</td><td>09-12 09:18</td><td>A−</td><td>Negativo</td><td class="mal">O− ✗</td><td>Manual</td><td><span class="est e-bloq">Discrepancia</span></td></tr>
-<tr><td><input type="checkbox" checked></td><td>D0001244</td><td>09-12 09:31</td><td>O+</td><td>Negativo</td><td>O+ ✓</td><td>Erytra</td><td><span class="est e-pend">Por validar</span></td></tr></tbody></table>
-<p><span class="boton">Validar seleccionados (3)</span> <span class="sutil">Doble validación: deshabilitada · Recepción de tubos: deshabilitada</span></p>
+{# Vista previa con datos de ejemplo; se reemplaza por la función real en su etapa. Los cambios no se guardan. #}
+<h1>Analítica <span class="sutil">› bandeja de trabajo</span></h1>
+<section class="tarjeta" id="bandeja" data-usuario="{{ request.user.get_full_name|default:request.user.username }}">
+  <div class="chips"><span class="sutil">Sección:</span><span id="f-sec"></span></div>
+  <div class="chips" style="margin-top:8px"><span class="sutil">Estado:</span><span id="f-est"></span></div>
+</section>
+<table class="tarjeta" style="margin-top:12px">
+  <thead><tr><th><input type="checkbox" id="todos" title="Seleccionar todas las que están por validar"></th><th>N° donación</th><th>Muestra</th><th>Sección</th><th>Resultados</th><th>Origen</th><th>Estado</th><th>Acción</th></tr></thead>
+  <tbody id="filas"></tbody>
+</table>
+<p><button type="button" class="boton" id="validar-sel">Validar seleccionadas</button>
+  <span class="sutil">Doble validación: deshabilitada · Recepción de tubos: deshabilitada · En esta vista previa los cambios no se guardan.</span></p>
+<style>
+  .acc { font-size: 13px; padding: 4px 10px; }
+  tr.form td { background: #fffbeb; }
+  .resul { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .resul label { display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
+  .chipf { cursor: pointer; }
+</style>
+<script>
+(function () {
+  var PRUEBAS = {
+    IH: { nombre: "Inmunohematología", pruebas: { "ABO/Rh": ["O+","O−","A+","A−","B+","B−","AB+","AB−"], "Escrutinio Ac": ["Negativo","Positivo"], "Grupo confirmatorio": ["O+","O−","A+","A−","B+","B−","AB+","AB−"] } },
+    SER: { nombre: "Serología", pruebas: { "VIH": ["No reactivo","Reactivo"], "HBsAg": ["No reactivo","Reactivo"], "VHC": ["No reactivo","Reactivo"], "Sífilis": ["No reactivo","Reactivo"], "Chagas": ["No reactivo","Reactivo"], "HTLV": ["No reactivo","Reactivo"] } },
+    NAT: { nombre: "NAT", pruebas: { "Pool VIH/VHB/VHC": ["No reactivo","Reactivo"] } }
+  };
+  var filas = [
+    { n: "D0001240", hora: "09-12 08:55", sec: "IH", origen: "Erytra", est: "validar", res: { "ABO/Rh": "A+", "Escrutinio Ac": "Negativo", "Grupo confirmatorio": "A+" } },
+    { n: "D0001241", hora: "09-12 09:03", sec: "IH", origen: "Erytra", est: "validar", res: { "ABO/Rh": "O+", "Escrutinio Ac": "Negativo", "Grupo confirmatorio": "O+" } },
+    { n: "D0001242", hora: "09-12 09:10", sec: "IH", origen: "Erytra", est: "alerta", alerta: "Escrutinio positivo: identificar anticuerpo", res: { "ABO/Rh": "B+", "Escrutinio Ac": "Positivo" } },
+    { n: "D0001243", hora: "09-12 09:18", sec: "IH", origen: "Manual", est: "alerta", alerta: "Discrepancia: ABO/Rh A− y confirmatorio O−", res: { "ABO/Rh": "A−", "Escrutinio Ac": "Negativo", "Grupo confirmatorio": "O−" } },
+    { n: "D0001244", hora: "09-12 09:31", sec: "IH", origen: "", est: "sin", res: {} },
+    { n: "D0001245", hora: "09-12 10:42", sec: "IH", origen: "", est: "sin", res: {} },
+    { n: "D0001240", hora: "09-12 08:55", sec: "SER", origen: "ARCHITECT", est: "validar", res: { "VIH": "No reactivo", "HBsAg": "No reactivo", "VHC": "No reactivo", "Sífilis": "No reactivo", "Chagas": "No reactivo", "HTLV": "No reactivo" } },
+    { n: "D0001241", hora: "09-12 09:03", sec: "SER", origen: "ARCHITECT", est: "alerta", alerta: "HBsAg reactivo inicial: se generan 2 duplicados", res: { "VIH": "No reactivo", "HBsAg": "Reactivo", "VHC": "No reactivo", "Sífilis": "No reactivo", "Chagas": "No reactivo", "HTLV": "No reactivo" } },
+    { n: "D0001244", hora: "09-12 09:31", sec: "SER", origen: "", est: "sin", res: {} },
+    { n: "D0001238", hora: "08-12 16:20", sec: "NAT", origen: "Panther", est: "validado", por: "TM L. Díaz · 09-12 09:15", res: { "Pool VIH/VHB/VHC": "No reactivo" } },
+    { n: "D0001244", hora: "09-12 09:31", sec: "NAT", origen: "", est: "sin", res: {} }
+  ];
+  var ESTADOS = { sin: ["Sin resultado", "e-cuar"], validar: ["Por validar", "e-pend"], alerta: ["Con alerta", "e-bloq"], validado: ["Validado", "e-disp"] };
+  var fSec = "IH", fEst = "todos", abierta = null;
+  var usuario = document.getElementById("bandeja").dataset.usuario;
+
+  function ahora() { var d = new Date(); function p(x) { return (x < 10 ? "0" : "") + x; } return p(d.getDate()) + "-" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function visibles() { return filas.filter(function (f) { return (fSec === "todas" || f.sec === fSec) && (fEst === "todos" || f.est === fEst); }); }
+  function chip(txt, on, attr) { return '<span class="chipf' + (on ? ' on' : '') + '" ' + attr + '>' + txt + '</span>'; }
+
+  function pintarFiltros() {
+    var porSec = function (s) { return filas.filter(function (f) { return s === "todas" || f.sec === s; }).length; };
+    var h = chip("Todas (" + porSec("todas") + ")", fSec === "todas", 'data-sec="todas"');
+    Object.keys(PRUEBAS).forEach(function (k) { h += chip(PRUEBAS[k].nombre + " (" + porSec(k) + ")", fSec === k, 'data-sec="' + k + '"'); });
+    document.getElementById("f-sec").innerHTML = h;
+    var enSec = filas.filter(function (f) { return fSec === "todas" || f.sec === fSec; });
+    var e = chip("Todos", fEst === "todos", 'data-est="todos"');
+    Object.keys(ESTADOS).forEach(function (k) { e += chip(ESTADOS[k][0] + " (" + enSec.filter(function (f) { return f.est === k; }).length + ")", fEst === k, 'data-est="' + k + '"'); });
+    document.getElementById("f-est").innerHTML = e;
+  }
+
+  function resumen(f) {
+    var ks = Object.keys(f.res);
+    if (!ks.length) return '<span class="sutil">—</span>';
+    return ks.map(function (k) { var v = f.res[k], mal = /Reactivo$|Positivo/.test(v) && v !== "No reactivo"; return k + ": <b" + (mal ? ' class="mal"' : '') + ">" + v + "</b>"; }).join(" · ");
+  }
+
+  function accion(f, i) {
+    if (f.est === "sin") return '<button type="button" class="boton acc" data-ingresar="' + i + '">Ingresar resultados</button>';
+    if (f.est === "validar") return '<button type="button" class="boton acc" data-validar="' + i + '">Validar</button> <button type="button" class="boton secundario acc" data-ingresar="' + i + '">Corregir</button>';
+    if (f.est === "alerta") return '<button type="button" class="boton secundario acc" data-resolver="' + i + '">Resolver</button>';
+    return '<span class="ok" style="font-size:13px">✓ ' + f.por + '</span>';
+  }
+
+  function formulario(f, i) {
+    var h = '<tr class="form"><td></td><td colspan="7"><div class="resul">';
+    Object.keys(PRUEBAS[f.sec].pruebas).forEach(function (p) {
+      h += '<label>' + p + '<select data-prueba="' + p + '"><option value="">—</option>' + PRUEBAS[f.sec].pruebas[p].map(function (o) { return '<option' + (f.res[p] === o ? ' selected' : '') + '>' + o + '</option>'; }).join("") + '</select></label>';
+    });
+    h += '<button type="button" class="boton acc" data-guardar="' + i + '">Guardar resultados</button> <button type="button" class="boton secundario acc" data-cerrar>Cancelar</button></div>';
+    h += '<small class="sutil">También pueden llegar solos desde el analizador o por archivo. Un resultado reactivo o positivo deja la muestra con alerta.</small></td></tr>';
+    return h;
+  }
+
+  function resolver(f, i) {
+    return '<tr class="form"><td></td><td colspan="7"><b class="mal">' + f.alerta + '</b><div class="resul" style="margin-top:8px">' +
+      '<button type="button" class="boton secundario acc" data-repetir="' + i + '">Repetir prueba</button>' +
+      '<button type="button" class="boton secundario acc" data-ingresar="' + i + '">Corregir resultado</button>' +
+      '<button type="button" class="boton secundario acc" data-cerrar>Cerrar</button></div>' +
+      '<small class="sutil">Una alerta no se valida: se resuelve repitiendo, corrigiendo o, si se confirma, siguiendo el algoritmo (duplicados, envío ISP, bloqueo).</small></td></tr>';
+  }
+
+  function pintar() {
+    pintarFiltros();
+    var h = "";
+    visibles().forEach(function (f) {
+      var i = filas.indexOf(f), e = ESTADOS[f.est];
+      h += '<tr><td>' + (f.est === "validar" ? '<input type="checkbox" class="sel" value="' + i + '">' : '') + '</td><td>' + f.n + '</td><td>' + f.hora + '</td><td>' + PRUEBAS[f.sec].nombre +
+        '</td><td style="font-size:13px">' + resumen(f) + '</td><td>' + (f.origen || "—") + '</td><td><span class="est ' + e[1] + '">' + e[0] + '</span></td><td>' + accion(f, i) + '</td></tr>';
+      if (abierta && abierta.i === i) h += abierta.tipo === "resolver" ? resolver(f, i) : formulario(f, i);
+    });
+    document.getElementById("filas").innerHTML = h || '<tr><td colspan="8" class="sutil">No hay muestras con este filtro.</td></tr>';
+  }
+
+  function validar(i) { var f = filas[i]; f.est = "validado"; f.por = usuario + " · " + ahora(); }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target, d = t.dataset;
+    if (d.sec) { fSec = d.sec; abierta = null; }
+    else if (d.est) { fEst = d.est; abierta = null; }
+    else if (d.ingresar) { abierta = { i: +d.ingresar, tipo: "form" }; }
+    else if (d.resolver) { abierta = { i: +d.resolver, tipo: "resolver" }; }
+    else if (t.hasAttribute("data-cerrar")) { abierta = null; }
+    else if (d.validar) { validar(+d.validar); }
+    else if (d.repetir) { var f = filas[+d.repetir]; f.res = {}; f.origen = ""; f.est = "sin"; f.hora = ahora() + " (repetición)"; abierta = null; }
+    else if (d.guardar) {
+      var g = filas[+d.guardar], res = {};
+      t.closest("tr").querySelectorAll("select").forEach(function (s) { if (s.value) res[s.dataset.prueba] = s.value; });
+      g.res = res; g.origen = g.origen || "Manual";
+      var alerta = Object.keys(res).filter(function (k) { return res[k] === "Reactivo" || res[k] === "Positivo"; });
+      if (g.sec === "IH" && res["ABO/Rh"] && res["Grupo confirmatorio"] && res["ABO/Rh"] !== res["Grupo confirmatorio"]) alerta.push("discrepancia de grupo");
+      if (alerta.length) { g.est = "alerta"; g.alerta = "Alerta: " + alerta.join(", "); } else { g.est = "validar"; }
+      abierta = null;
+    }
+    else if (t.id === "validar-sel") { document.querySelectorAll(".sel:checked").forEach(function (c) { validar(+c.value); }); }
+    else if (t.id === "todos") { document.querySelectorAll(".sel").forEach(function (c) { c.checked = t.checked; }); return; }
+    else return;
+    pintar();
+  });
+  pintar();
+})();
+</script>
