@@ -314,15 +314,19 @@ Componentes: GR (transfundido) · PFC (en stock, cong. B2) · PQ (vencido, desca
 - **Servicios aparte** para conexiones (analizadores, sensores, HIS, mensajería), para aislar fallas.
 - **Pruebas automáticas** (pytest) de cada regla crítica, en cada cambio (GitHub Actions).
 
-## 8. Plan por etapas (propuesta)
+## 8. Plan por etapas (acordado 09-12-2026)
 
-Felipe anotó los módulos sin orden de prioridad; este orden sigue el camino de la bolsa. Desde el día 1 existe un solo modelo de datos y la ficha de trazabilidad, que se completa con cada etapa.
+Escenario de validación: 2 centros (centro de sangre y UMT) y 2 usuarios, instalado en el PC Windows de Felipe (Docker Desktop + WSL2). Desde el día 1 existe un solo modelo de datos y la ficha de trazabilidad. Cada etapa termina con un escenario de prueba.
 
-1. **Base:** Administración, Donantes y ficha de trazabilidad.
-2. Analítica y Gestión de unidades.
-3. Stock y Distribución.
-4. Pacientes (compatibilidad y transfusión).
-5. Contacto y Explotación de datos.
+0. **Base:** entidades, usuarios y perfiles, catálogos, auditoría, numeración y etiquetas, ficha de trazabilidad. _Prueba: crear centros y usuarios, ver auditoría._
+1. **Donantes:** registro, cuestionario dinámico, examen, extracción, reacciones. _Prueba: donante apto y rechazado._
+2. **Analítica:** resultados manuales, validación, grupo confirmatorio, algoritmo de reactivos. _Prueba: donación normal y reactiva._
+3. **Gestión de unidades:** fraccionamiento, liberación automática, modificaciones, etiquetas. _Prueba: bolsa → GR, plasma, plaquetas._
+4. **Stock y Distribución:** stock, alertas, despacho a la UMT, recepción, devoluciones. _Prueba: envío entre centros._
+5. **Pacientes (UMT) y Seguridad transfusional:** petición, muestra, compatibilidad, reserva, control junto a la cama, transfusión, reacciones. _Prueba: recorrido completo bolsa → paciente._
+6. **Explotación de datos y Contacto:** listados, REM, foto diaria de stock, citaciones, correo. _Prueba: REM del mes de prueba._
+7. **Conexiones:** analizadores, sensores, HIS, mensajería, ISBT 128, según disponibilidad para probar.
+8. **Lookback, trazabilidad inversa y portal del donante.**
 
 ## 9. Consideraciones
 
@@ -428,6 +432,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Conexiones (6) Trazabilidad de envíos | Centros dentro del sistema no requieren envío (misma base de datos). Todo envío queda registrado en ambos extremos: qué se envió, a quién, cuándo y quién lo envió; y quién lo recibió y cuándo (confirmación de recepción, o registro manual de la recepción si el destino está fuera del sistema). Bloque Conexiones cerrado. |
 | 09-12-2026 | Preguntas abiertas | Proyecto propio; usuarios: banco/UMT, personal clínico y donantes; instalación en nube y local; inicio con 2 centros (centro de sangre + UMT) y 2 usuarios para validar flujos. |
 | 09-12-2026 | Stack | Confirmado: Django + PostgreSQL + HTMX, Docker (nube y local), servicios aparte para conexiones, pruebas automáticas. Primera instalación en un PC de Felipe. |
+| 09-12-2026 | Plan | Plan por etapas 0 a 8 aprobado, con escenario de prueba por etapa, sobre 2 centros y 2 usuarios en el PC Windows de Felipe. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
