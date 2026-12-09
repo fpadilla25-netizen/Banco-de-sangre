@@ -16,6 +16,8 @@ PARAMETROS = [
     # Analítica
     {"clave": "doble_validacion", "grupo": "Analítica", "titulo": "Exigir doble validación de resultados", "tipo": BOOL, "defecto": False,
      "ayuda": "Un segundo usuario distinto debe validar."},
+    {"clave": "recepcion_tubos", "grupo": "Analítica", "titulo": "Exigir recepción de tubos en laboratorio", "tipo": BOOL, "defecto": False,
+     "ayuda": "Controla que lleguen los tubos enviados desde recolección. Si está deshabilitado, los perfiles pasan directo a la bandeja."},
     {"clave": "bloqueo_qc_analizador", "grupo": "Analítica", "titulo": "Bloquear validación si el control del día no está aprobado", "tipo": BOOL, "defecto": False,
      "ayuda": ""},
     {"clave": "dias_alerta_isp", "grupo": "Analítica", "titulo": "Días para alertar un resultado ISP pendiente", "tipo": ENTERO, "defecto": 15,

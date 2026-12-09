@@ -31,7 +31,8 @@ MODULOS = [
             ("Cuestionario", "Encuesta dinámica vigente y consejería VIH pre (REM A19a); una respuesta que rechaza genera el rechazo."),
             ("Examen médico", "Peso, presión sistólica y diastólica, pulso, temperatura y Hb; apto o rechazo con causa y duración."),
             ("Número de donación", "Se asigna recién al quedar apto. Etiqueta de cuarentena opcional."),
-            ("Extracción", "Hereda el número; tipo de bolsa, lote y kit, horas, volumen, brazo, quién extrae y tubos de muestra."),
+            ("Extracción", "Hereda el número; bolsa o kit usado (con lote), horas, volumen, brazo, quién extrae y tubos de muestra."),
+            ("Al grabar la extracción (automático)", "El sistema crea dos cosas con el número de donación: el producto base en stock, en estado En cuarentena, y el perfil analítico con sus pruebas, que llega directo a Analítica. Ambos los define la configuración de la bolsa o el kit."),
             ("Reacciones adversas", "Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza."),
         ]),
         s("Búsqueda de información", 1, [
@@ -42,38 +43,28 @@ MODULOS = [
         ]),
     ]},
     {"clave": "analitica", "titulo": "Analítica", "sub": [
-        s("Recepción de muestras", 2, [
-            ("Leer tubos", "Confirma la llegada de las muestras de cada donación."),
-            ("Generar pruebas", "Según el perfil de pruebas del tipo de donación (IH, serología, NAT)."),
+        s("Analítica", 2, [
+            ("Bandeja de trabajo", "Los perfiles analíticos llegan solos desde la extracción. Se filtra por sección: inmunohematología, serología o NAT (y por estado, fecha o colecta)."),
+            ("Recepción de tubos (habilitable)", "Solo si se quiere controlar que llegaron a laboratorio los tubos enviados desde recolección (p. ej. 5 y no 8). Si no está habilitada, se omite."),
+            ("Ingresar resultados", "Manual, archivo o analizador; grupo ABO/Rh, anticuerpos y fenotipo, serologías y NAT."),
+            ("Algoritmo de reactivos", "Inicial → duplicado → repetidamente reactiva → envío ISP; las repeticiones se generan solas. Resolución de pools NAT."),
+            ("Validación", "Un nivel o doble validación según parámetro; grupo confirmatorio; una discrepancia o alerta del equipo detiene el proceso."),
+            ("Liberación analítica", "Con todo validado y negativo, el producto base sale de cuarentena según las reglas."),
+            ("ISP y confirmatorios", "Envío y vuelta de resultados trazados; descarte, notificación al donante y lookback si corresponde."),
         ]),
-        s("Inmunohematología", 2, [
-            ("Grupo ABO/Rh", "Manual o desde analizador; comparación con grupo histórico."),
-            ("Escrutinio de anticuerpos y fenotipo", "Según configuración."),
-            ("Grupo confirmatorio", "Segunda determinación; una discrepancia detiene el proceso."),
-        ]),
-        s("Serologías y NAT", 2, [
-            ("Resultados iniciales", "Manual, archivo o analizador (ARCHITECT, Panther)."),
-            ("Algoritmo de reactivos", "Inicial → duplicado → repetidamente reactiva → envío ISP; genera las repeticiones solo."),
-            ("Resolución de pools NAT", "Si un pool es reactivo, pruebas individuales hasta encontrar la donación."),
-        ]),
-        s("Validación", 2, [
-            ("Validar resultados", "Un nivel o doble validación según parámetro; las alertas del equipo bloquean."),
-            ("Liberación analítica", "Con todo validado y negativo, la donación queda apta para liberar productos."),
-        ]),
-        s("ISP y confirmatorios", 2, [
-            ("Preparar envío", "Datos para el formulario del ISP; registro de envío con fecha, hora y usuario."),
-            ("Recibir resultado", "Número de registro ISP, resultado y PDF; alerta si se atrasa."),
-            ("Acciones", "Descarte de productos, notificación al donante y lookback si corresponde."),
+        s("Buscar información", 2, [
+            ("Buscar", "Por número de donación o de muestra, o por lote (de reactivos, de pruebas o de trabajo); la forma de búsqueda se configura."),
+            ("Ver el perfil analítico", "Pruebas, resultados, repeticiones, validaciones (quién y cuándo) y su estado."),
         ]),
     ]},
     {"clave": "unidades", "titulo": "Unidades", "sub": [
         s("Fraccionamiento", 3, [
-            ("Seleccionar donación", "El sistema verifica que el producto pueda obtenerse de esa bolsa."),
-            ("Generar productos", "GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento."),
+            ("Seleccionar el producto base", "Creado al grabar la extracción; el sistema verifica que los componentes puedan obtenerse de esa bolsa o kit."),
+            ("Generar componentes", "GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento, heredando la cuarentena y el número de donación."),
             ("Etiquetar", "Etiqueta de producto (local o ISBT 128)."),
         ]),
         s("Cuarentena y liberación", 3, [
-            ("Productos en cuarentena", "Esperan la liberación analítica."),
+            ("Productos en cuarentena", "Desde la extracción, el producto base y sus componentes esperan la liberación analítica."),
             ("Liberación automática", "Al validarse todo, pasan a Disponible sin intervención; queda trazado."),
             ("Bloqueos", "Por resultado reactivo, discrepancia o alerta; solo una regla los levanta."),
         ]),

@@ -24,8 +24,9 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 5. **Cuestionario:** Encuesta dinámica vigente y consejería VIH pre (REM A19a); una respuesta que rechaza genera el rechazo.
 6. **Examen médico:** Peso, presión sistólica y diastólica, pulso, temperatura y Hb; apto o rechazo con causa y duración.
 7. **Número de donación:** Se asigna recién al quedar apto. Etiqueta de cuarentena opcional.
-8. **Extracción:** Hereda el número; tipo de bolsa, lote y kit, horas, volumen, brazo, quién extrae y tubos de muestra.
-9. **Reacciones adversas:** Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza.
+8. **Extracción:** Hereda el número; bolsa o kit usado (con lote), horas, volumen, brazo, quién extrae y tubos de muestra.
+9. **Al grabar la extracción (automático):** El sistema crea dos cosas con el número de donación: el producto base en stock, en estado En cuarentena, y el perfil analítico con sus pruebas, que llega directo a Analítica. Ambos los define la configuración de la bolsa o el kit.
+10. **Reacciones adversas:** Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza.
 
 ### Búsqueda de información _(etapa 1)_
 
@@ -36,45 +37,32 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 
 ## Analítica
 
-### Recepción de muestras _(etapa 2)_
+### Analítica _(etapa 2)_
 
-1. **Leer tubos:** Confirma la llegada de las muestras de cada donación.
-2. **Generar pruebas:** Según el perfil de pruebas del tipo de donación (IH, serología, NAT).
+1. **Bandeja de trabajo:** Los perfiles analíticos llegan solos desde la extracción. Se filtra por sección: inmunohematología, serología o NAT (y por estado, fecha o colecta).
+2. **Recepción de tubos (habilitable):** Solo si se quiere controlar que llegaron a laboratorio los tubos enviados desde recolección (p. ej. 5 y no 8). Si no está habilitada, se omite.
+3. **Ingresar resultados:** Manual, archivo o analizador; grupo ABO/Rh, anticuerpos y fenotipo, serologías y NAT.
+4. **Algoritmo de reactivos:** Inicial → duplicado → repetidamente reactiva → envío ISP; las repeticiones se generan solas. Resolución de pools NAT.
+5. **Validación:** Un nivel o doble validación según parámetro; grupo confirmatorio; una discrepancia o alerta del equipo detiene el proceso.
+6. **Liberación analítica:** Con todo validado y negativo, el producto base sale de cuarentena según las reglas.
+7. **ISP y confirmatorios:** Envío y vuelta de resultados trazados; descarte, notificación al donante y lookback si corresponde.
 
-### Inmunohematología _(etapa 2)_
+### Buscar información _(etapa 2)_
 
-1. **Grupo ABO/Rh:** Manual o desde analizador; comparación con grupo histórico.
-2. **Escrutinio de anticuerpos y fenotipo:** Según configuración.
-3. **Grupo confirmatorio:** Segunda determinación; una discrepancia detiene el proceso.
-
-### Serologías y NAT _(etapa 2)_
-
-1. **Resultados iniciales:** Manual, archivo o analizador (ARCHITECT, Panther).
-2. **Algoritmo de reactivos:** Inicial → duplicado → repetidamente reactiva → envío ISP; genera las repeticiones solo.
-3. **Resolución de pools NAT:** Si un pool es reactivo, pruebas individuales hasta encontrar la donación.
-
-### Validación _(etapa 2)_
-
-1. **Validar resultados:** Un nivel o doble validación según parámetro; las alertas del equipo bloquean.
-2. **Liberación analítica:** Con todo validado y negativo, la donación queda apta para liberar productos.
-
-### ISP y confirmatorios _(etapa 2)_
-
-1. **Preparar envío:** Datos para el formulario del ISP; registro de envío con fecha, hora y usuario.
-2. **Recibir resultado:** Número de registro ISP, resultado y PDF; alerta si se atrasa.
-3. **Acciones:** Descarte de productos, notificación al donante y lookback si corresponde.
+1. **Buscar:** Por número de donación o de muestra, o por lote (de reactivos, de pruebas o de trabajo); la forma de búsqueda se configura.
+2. **Ver el perfil analítico:** Pruebas, resultados, repeticiones, validaciones (quién y cuándo) y su estado.
 
 ## Unidades
 
 ### Fraccionamiento _(etapa 3)_
 
-1. **Seleccionar donación:** El sistema verifica que el producto pueda obtenerse de esa bolsa.
-2. **Generar productos:** GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento.
+1. **Seleccionar el producto base:** Creado al grabar la extracción; el sistema verifica que los componentes puedan obtenerse de esa bolsa o kit.
+2. **Generar componentes:** GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento, heredando la cuarentena y el número de donación.
 3. **Etiquetar:** Etiqueta de producto (local o ISBT 128).
 
 ### Cuarentena y liberación _(etapa 3)_
 
-1. **Productos en cuarentena:** Esperan la liberación analítica.
+1. **Productos en cuarentena:** Desde la extracción, el producto base y sus componentes esperan la liberación analítica.
 2. **Liberación automática:** Al validarse todo, pasan a Disponible sin intervención; queda trazado.
 3. **Bloqueos:** Por resultado reactivo, discrepancia o alerta; solo una regla los levanta.
 
