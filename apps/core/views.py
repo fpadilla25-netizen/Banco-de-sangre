@@ -47,4 +47,8 @@ def submenu(request, modulo, indice):
     if m is None or indice >= len(m["sub"]):
         raise Http404
     sub = m["sub"][indice]
+    from .context_processors import _habilitado
+
+    if not _habilitado(request, sub.get("requiere")):
+        raise Http404
     return render(request, "core/submenu.html", {"modulo": modulo, "titulo_modulo": m["titulo"], "sub": sub})

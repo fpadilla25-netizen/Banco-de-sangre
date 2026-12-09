@@ -7,6 +7,19 @@ def _url_sub(modulo, indice, sub):
     return reverse(sub["url"]) if sub.get("url") else reverse("submenu", args=[modulo["clave"], indice])
 
 
+def _habilitado(request, clave):
+    if not clave:
+        return True
+    usuario = getattr(request, "user", None)
+    if usuario is None or not usuario.is_authenticated:
+        return False
+    if usuario.is_superuser and not usuario.entidad_id:
+        return True
+    from apps.configuracion.models import Parametro
+
+    return bool(Parametro.obtener(usuario.entidad, clave))
+
+
 def menu(request):
     from apps.configuracion.permisos import es_administrador
 
@@ -15,7 +28,11 @@ def menu(request):
     for m in MODULOS:
         if m["clave"] == "admin" and not admin:
             continue
-        sub = [{"titulo": x["titulo"], "url": _url_sub(m, i, x)} for i, x in enumerate(m["sub"])]
+        sub = [
+            {"titulo": x["titulo"], "url": _url_sub(m, i, x)}
+            for i, x in enumerate(m["sub"])
+            if _habilitado(request, x.get("requiere"))
+        ]
         url = reverse(m["url"]) if m.get("url") else (sub[0]["url"] if sub else "#")
         modulos.append({"clave": m["clave"], "titulo": m["titulo"], "url": url, "sub": sub})
     return {"modulos_menu": modulos}

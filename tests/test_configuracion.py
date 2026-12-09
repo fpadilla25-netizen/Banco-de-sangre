@@ -91,8 +91,22 @@ def test_cada_submenu_muestra_sus_procesos(demo, client):
     client.force_login(demo["u_centro"])
     for m in MODULOS:
         for i, sub in enumerate(m["sub"]):
-            if sub["url"]:
+            if sub["url"] or sub.get("requiere"):
                 continue
             r = client.get(reverse("submenu", args=[m["clave"], i]))
             assert r.status_code == 200
             assert sub["procesos"][0][0] in r.content.decode()
+
+
+def test_control_de_calidad_solo_aparece_si_esta_habilitado(demo, client):
+    from apps.core.menu import MODULOS
+
+    unidades = next(m for m in MODULOS if m["clave"] == "unidades")
+    idx = next(i for i, x in enumerate(unidades["sub"]) if x["titulo"] == "Control de calidad")
+    url = reverse("submenu", args=["unidades", idx])
+    client.force_login(demo["u_centro"])
+    assert "Control de calidad" not in client.get(reverse("submenu", args=["unidades", 0])).content.decode()
+    assert client.get(url).status_code == 404
+    Parametro.objects.create(entidad=demo["centro"], clave="control_calidad", valor=True)
+    assert "Control de calidad" in client.get(reverse("submenu", args=["unidades", 0])).content.decode()
+    assert client.get(url).status_code == 200

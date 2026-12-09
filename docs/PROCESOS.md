@@ -63,21 +63,16 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 2. **Generar componentes:** GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento, heredando la cuarentena y el número de donación.
 3. **Etiquetar:** Etiqueta de producto (local o ISBT 128).
 
-### Cuarentena y liberación _(etapa 3)_
-
-1. **Productos en cuarentena:** Desde la extracción, el producto base y sus componentes esperan la liberación analítica.
-2. **Liberación automática:** Al validarse todo, pasan a Disponible sin intervención; queda trazado.
-3. **Bloqueos:** Por resultado reactivo, discrepancia o alerta; solo una regla los levanta.
-
 ### Modificaciones _(etapa 3)_
 
 1. **Elegir proceso permitido:** Irradiar, leucorreducir, lavar, alicuotar, pool… según el catálogo del producto.
 2. **Crear producto nuevo:** Nuevo código, sin perder la trazabilidad del origen; se reetiqueta.
 
-### Control de calidad _(etapa 3)_
+### Control de calidad _(etapa 3 — habilitable)_
 
-1. **Seleccionar muestra:** Según frecuencia configurada por producto (habilitable).
-2. **Registrar parámetros:** Resultado frente a lo esperado; desviaciones con plan de acción.
+1. **Seleccionar muestra:** El sistema elige componentes según la frecuencia configurada por producto (p. ej. 1% de la producción, con un mínimo mensual).
+2. **Registrar parámetros:** Volumen, hemoglobina, leucocitos residuales, recuento de plaquetas, factor VIII, esterilidad, etc., según el producto.
+3. **Evaluar:** Cumple o no cumple frente a lo esperado; una desviación abre un plan de acción. Indicadores para acreditación.
 
 ### Descartes _(etapa 3)_
 

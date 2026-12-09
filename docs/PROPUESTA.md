@@ -52,7 +52,8 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 | Estado | Qué significa | Puede pasar a |
 |--------|---------------|---------------|
 | **Extraída** | Bolsa recién obtenida del donante, aún sin fraccionar. | En cuarentena |
-| **En cuarentena** | Estado normal de toda unidad nueva mientras espera que la analítica esté completa y validada. Existe físicamente, pero no se puede usar. | Disponible / Descartada |
+| **En cuarentena** | Estado normal de toda unidad nueva mientras espera que la analítica esté completa y validada. Existe físicamente, pero no se puede usar. | Pendiente de validar / Bloqueada / Descartada |
+| **Pendiente de validar** | Ya tiene resultados, pero aún no están todos validados. Sigue sin poder usarse. _(agregado 09-12-2026)_ | Disponible / Bloqueada / Descartada |
 | **Disponible** | Analítica validada y etiqueta final; se puede despachar o reservar. | Reservada / Despachada / Bloqueada / Descartada |
 | **Bloqueada** | Unidad retenida por un motivo puntual que se debe investigar: el donante resultó reactivo en una donación posterior (*lookback*), falla de temperatura del equipo donde estaba, alerta de un lote de bolsas, reacción en un paciente con otro componente del mismo donante. | Disponible (si se aclara) / Descartada |
 | **Reservada** | Asignada a un paciente por la UMT tras el estudio de compatibilidad. | Transfundida / Disponible (si se libera la reserva) |
@@ -363,7 +364,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Gestión de unidades | Fraccionamiento y etiquetado quedan en Gestión de unidades. |
 | 08-12-2026 | Pacientes | La reserva y el estudio de compatibilidad se hacen en la UMT (módulo Pacientes); Stock solo muestra el estado. |
 | 08-12-2026 | Multi-entidad | Una única base para muchas entidades, que se agregan de forma dinámica (mínimo 1, máximo según recursos). |
-| 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
+| 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Pendiente de validar (agregado 09-12-2026), Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
 | 08-12-2026 | Contacto | Convocatorias con filtros por motivo (p. ej. bajo stock) y grupo; citas por todos los medios; canales correo, SMS, WhatsApp y llamada. |
 | 08-12-2026 | Contacto | No se convoca a rechazados, salvo rechazo temporal ya cumplido a la fecha de la invitación. |
 | 08-12-2026 | Contacto | Se hacen colectas extramuros: se gestionan como campañas. Cada canal tiene requisitos de activación documentados. |
@@ -437,6 +438,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Contacto | Una sola opción "Convocatoria": filtros combinables (motivo, grupo/Rh, sexo, edad, última donación, tipo de donante, lugar, canal con consentimiento), reglas automáticas de exclusión, vista previa de quienes cumplen, opción de crearla como colecta en el lugar convocado (dirección, fecha, horario, meta, responsable), invitación por canal y seguimiento (respuestas, citas, asistencia). |
 | 09-12-2026 | Donantes | Dos opciones. Registro de donación: buscar por documento (RUN, pasaporte, NIP, IPE…) o crear ficha; fecha y hora de asistencia y motivo (clase y tipo de donación, asociación a convocatoria/colecta); luego elegibilidad, cuestionario, examen, número, extracción y reacciones. Búsqueda de información: por documento, nombre, número de donante o de donación, con ficha e historial completo. |
 | 09-12-2026 | Extracción / Analítica | Al grabar la extracción se crean automáticamente, con el número de donación: (1) el producto base en stock en estado En cuarentena y (2) el perfil analítico con sus pruebas, que llega directo a Analítica; ambos definidos en la configuración de cada bolsa o kit. La recepción de tubos es habilitable (control de cantidad entre recolección y laboratorio). Analítica tiene dos opciones: una bandeja única filtrable por sección (inmunohematología, serología, NAT) y Buscar información: por unidad (se lee el tubo y aparece el perfil completo con cabecera: donación, clasificación, estado; y cada prueba con resultado, validación y repeticiones) o por lote (rango de fechas de muestra o rango de correlativos). |
+| 09-12-2026 | Unidades | Se quita el submenú "Cuarentena y liberación": el estado de la unidad cambia solo con cada acción registrada (En cuarentena desde la extracción → Pendiente de validar al haber resultados sin validar → Disponible con todo validado y sin reactivos; Bloqueada por reactivo, discrepancia o alerta). Control de calidad queda como habilitable y su submenú solo aparece si la entidad lo habilita. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes

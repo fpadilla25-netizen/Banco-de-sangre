@@ -6,8 +6,9 @@ Un submenú con "url" ya está construido; los demás muestran sus procesos y la
 del plan en que se construyen."""
 
 
-def s(titulo, etapa, procesos, url=None):
-    return {"titulo": titulo, "etapa": etapa, "procesos": procesos, "url": url}
+def s(titulo, etapa, procesos, url=None, requiere=None):
+    """requiere: clave de un parámetro habilitable; si está apagado, el submenú no aparece."""
+    return {"titulo": titulo, "etapa": etapa, "procesos": procesos, "url": url, "requiere": requiere}
 
 
 MODULOS = [
@@ -66,18 +67,14 @@ MODULOS = [
             ("Generar componentes", "GR, plasma, plaquetas, crio… cada uno con su código, volumen y vencimiento, heredando la cuarentena y el número de donación."),
             ("Etiquetar", "Etiqueta de producto (local o ISBT 128)."),
         ]),
-        s("Cuarentena y liberación", 3, [
-            ("Productos en cuarentena", "Desde la extracción, el producto base y sus componentes esperan la liberación analítica."),
-            ("Liberación automática", "Al validarse todo, pasan a Disponible sin intervención; queda trazado."),
-            ("Bloqueos", "Por resultado reactivo, discrepancia o alerta; solo una regla los levanta."),
-        ]),
         s("Modificaciones", 3, [
             ("Elegir proceso permitido", "Irradiar, leucorreducir, lavar, alicuotar, pool… según el catálogo del producto."),
             ("Crear producto nuevo", "Nuevo código, sin perder la trazabilidad del origen; se reetiqueta."),
         ]),
-        s("Control de calidad", 3, [
-            ("Seleccionar muestra", "Según frecuencia configurada por producto (habilitable)."),
-            ("Registrar parámetros", "Resultado frente a lo esperado; desviaciones con plan de acción."),
+        s("Control de calidad", 3, requiere="control_calidad", procesos=[
+            ("Seleccionar muestra", "El sistema elige componentes según la frecuencia configurada por producto (p. ej. 1% de la producción, con un mínimo mensual)."),
+            ("Registrar parámetros", "Volumen, hemoglobina, leucocitos residuales, recuento de plaquetas, factor VIII, esterilidad, etc., según el producto."),
+            ("Evaluar", "Cumple o no cumple frente a lo esperado; una desviación abre un plan de acción. Indicadores para acreditación."),
         ]),
         s("Descartes", 3, [
             ("Descartar producto", "Causa del catálogo (reactiva, vencimiento, cadena de frío, etc.; REM C.1/C.2)."),

@@ -12,7 +12,7 @@ PARAMETROS = [
     {"clave": "integracion_his", "grupo": "Funciones habilitables", "titulo": "Integración con HIS", "tipo": BOOL, "defecto": False,
      "ayuda": "Recibe pacientes y peticiones, y envía resultados (HL7 / FHIR)."},
     {"clave": "control_calidad", "grupo": "Funciones habilitables", "titulo": "Control de calidad de componentes", "tipo": BOOL, "defecto": False,
-     "ayuda": "Acción opcional de control de calidad sobre los productos."},
+     "ayuda": "Muestreo periódico de componentes para comprobar que el proceso cumple los estándares (volumen, Hb, leucocitos residuales, plaquetas…). Si está apagado, la opción no aparece en Unidades."},
     # Analítica
     {"clave": "doble_validacion", "grupo": "Analítica", "titulo": "Exigir doble validación de resultados", "tipo": BOOL, "defecto": False,
      "ayuda": "Un segundo usuario distinto debe validar."},
