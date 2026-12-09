@@ -53,8 +53,11 @@ MODULOS = [
             ("ISP y confirmatorios", "Envío y vuelta de resultados trazados; descarte, notificación al donante y lookback si corresponde."),
         ]),
         s("Buscar información", 2, [
-            ("Buscar", "Por número de donación o de muestra, o por lote (de reactivos, de pruebas o de trabajo); la forma de búsqueda se configura."),
-            ("Ver el perfil analítico", "Pruebas, resultados, repeticiones, validaciones (quién y cuándo) y su estado."),
+            ("Elegir modo", "Por unidad o por lote."),
+            ("Por unidad", "Se lee (pistolea) el tubo o se digita el número; aparece el perfil analítico completo."),
+            ("Cabecera", "Número de donación, donante, clase y tipo de donación, fecha de muestra, grupo y si ya está clasificada, y estado general del perfil."),
+            ("Detalle de pruebas", "Cada prueba con su resultado, si está validada o no (quién y cuándo), y las repeticiones generadas por el algoritmo."),
+            ("Por lote", "Rango de fechas de muestra (del día A al día B) o rango de correlativos (p. ej. del 01 al 010); lista con el estado de cada perfil y acceso a su detalle."),
         ]),
     ]},
     {"clave": "unidades", "titulo": "Unidades", "sub": [

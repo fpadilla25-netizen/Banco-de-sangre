@@ -31,7 +31,7 @@ PROCESOS = [
     ("Analítica", [
         ("Pruebas por sección (inmunohematología, serología, NAT) y perfiles analíticos", "catalogo", 2, None),
         ("Recepción de tubos en laboratorio", "habilitable", 0, "configuracion:parametros"),
-        ("Búsqueda por muestra o por lote", "parametro", 2, None),
+        ("Búsqueda por unidad (tubo) o por lote (fechas o correlativos)", "parametro", 2, None),
         ("Algoritmo de repetición de reactivos por prueba", "regla", 2, None),
         ("Doble validación de resultados", "habilitable", 0, "configuracion:parametros"),
         ("Bloqueo por control de calidad del analizador", "habilitable", 0, "configuracion:parametros"),

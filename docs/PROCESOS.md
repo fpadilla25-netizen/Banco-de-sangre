@@ -49,8 +49,11 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 
 ### Buscar información _(etapa 2)_
 
-1. **Buscar:** Por número de donación o de muestra, o por lote (de reactivos, de pruebas o de trabajo); la forma de búsqueda se configura.
-2. **Ver el perfil analítico:** Pruebas, resultados, repeticiones, validaciones (quién y cuándo) y su estado.
+1. **Elegir modo:** Por unidad o por lote.
+2. **Por unidad:** Se lee (pistolea) el tubo o se digita el número; aparece el perfil analítico completo.
+3. **Cabecera:** Número de donación, donante, clase y tipo de donación, fecha de muestra, grupo y si ya está clasificada, y estado general del perfil.
+4. **Detalle de pruebas:** Cada prueba con su resultado, si está validada o no (quién y cuándo), y las repeticiones generadas por el algoritmo.
+5. **Por lote:** Rango de fechas de muestra (del día A al día B) o rango de correlativos (p. ej. del 01 al 010); lista con el estado de cada perfil y acceso a su detalle.
 
 ## Unidades
 
