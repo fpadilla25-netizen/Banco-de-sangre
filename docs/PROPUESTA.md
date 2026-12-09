@@ -406,6 +406,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 09-12-2026 | Donantes (REM 2) | Consejería VIH: la pre se marca en la atención del donante y la post se registra en el universo donante al entregar un resultado reactivo, ambas con fecha, hora y usuario. Alimentan el REM A19a automáticamente. |
 | 09-12-2026 | Donantes (REM 3) | Reacciones adversas del donante: se registran siempre en la extracción y se pueden editar o agregar después (reacciones post donación), con fecha, hora y usuario en cada cambio. Catálogo editable basado en la clasificación ISBT (locales, generales/vasovagales, de aféresis, otras), con gravedad, si requirió atención y mapeo a líneas del REM A25. |
 | 09-12-2026 | Stock (REM 4) | Foto diaria automática del stock a una hora configurable por centro, de todos los productos y grupos. El REM A25 C.5/C.6 usa solo GR (O+, A+, B+, O−, A−) para contar días bajo óptimo (centro, 7 días) y bajo mínimo (UMT, 3 días); el resto alimenta gráficos de tendencia. |
+| 09-12-2026 | Distribución (REM 5) | Al crear un destino (de la red o externo) se registra obligatoriamente su sector: público, privado o FF.AA. Cada despacho lo hereda y el REM A25 D lo toma automáticamente. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
