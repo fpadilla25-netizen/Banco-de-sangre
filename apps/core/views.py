@@ -42,13 +42,15 @@ def personalizar(request):
 
 @login_required
 def submenu(request, modulo, indice):
-    """Muestra los procesos de un submenú, en orden, mientras se construye."""
+    """Muestra un submenú mientras se construye: su vista previa (si tiene) y sus procesos, en orden."""
     m = next((x for x in MODULOS if x["clave"] == modulo), None)
     if m is None or indice >= len(m["sub"]):
         raise Http404
     sub = m["sub"][indice]
     from .context_processors import _habilitado
 
-    if not _habilitado(request, sub.get("requiere")):
+    from .accesos import puede_opcion
+
+    if not _habilitado(request, sub.get("requiere")) or not puede_opcion(request.user, m, sub):
         raise Http404
     return render(request, "core/submenu.html", {"modulo": modulo, "titulo_modulo": m["titulo"], "sub": sub})

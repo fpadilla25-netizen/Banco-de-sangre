@@ -6,7 +6,7 @@ PROCESOS = [
     ("Administración", [
         ("Entidades (centros) y su sector público/privado/FF.AA.", "catalogo", 0, "configuracion:entidades"),
         ("Usuarios por entidad", "catalogo", 0, "configuracion:usuarios"),
-        ("Perfiles por función con nombre y permisos", "regla", 0, "configuracion:perfiles"),
+        ("Perfiles por centro: módulos que ve y opciones que usa", "regla", 0, "configuracion:perfiles"),
         ("Numeración por entidad y tipo", "parametro", 0, "configuracion:secuencias"),
         ("Catálogos centrales editables", "catalogo", 0, "configuracion:catalogos"),
         ("Cuentas de correo propias por entidad", "parametro", 6, None),

@@ -88,7 +88,7 @@ def test_elemento_de_catalogo_se_agrega(demo, client):
 
 
 def test_cada_submenu_muestra_sus_procesos(demo, client):
-    client.force_login(demo["u_centro"])
+    client.force_login(demo["admin"])
     for m in MODULOS:
         for i, sub in enumerate(m["sub"]):
             if sub["url"] or sub.get("requiere"):

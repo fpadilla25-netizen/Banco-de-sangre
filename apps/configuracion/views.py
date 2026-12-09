@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
 
+from apps.core.menu import modulos_con_acceso
 from apps.core.models import Entidad, Perfil, Secuencia, Usuario
 
 from . import forms
@@ -109,8 +110,54 @@ class Usuarios(Lista):
 
 
 class Perfiles(Lista):
+    """Cada centro u hospital define sus perfiles: qué módulos ven y qué opciones usan."""
+
     modelo, form_class, titulo, nombre_url = Perfil, forms.PerfilForm, "Perfiles", "configuracion:perfiles"
-    columnas = [("name", "Nombre"), ("tipo_funcional", "Función")]
+    columnas = [("nombre", "Nombre"), ("entidad", "Centro u hospital"), ("tipo_funcional", "Función"),
+                ("resumen_modulos", "Módulos que ve"), ("cantidad_usuarios", "Usuarios")]
+    por_entidad = True
+
+    def queryset(self, request):
+        return super().queryset(request).select_related("entidad").order_by("entidad__codigo", "nombre")
+
+    def _matriz(self, marcados):
+        return [
+            {**m, "marcado": m["clave"] in marcados,
+             "opciones": [{**o, "marcado": o["clave"] in marcados} for o in m["opciones"]]}
+            for m in modulos_con_acceso()
+        ]
+
+    def _pantalla(self, request, form, instancia, marcados):
+        usuarios = instancia.user_set.order_by("username") if instancia else []
+        return render(request, "configuracion/perfil.html", _ctx(
+            titulo=self.titulo, form=form, instancia=instancia, matriz=self._matriz(marcados),
+            usuarios=usuarios, volver=reverse(self.nombre_url),
+        ))
+
+    def get(self, request, pk=None, nuevo=False):
+        if not (pk or nuevo):
+            return super().get(request)
+        instancia = get_object_or_404(self.queryset(request), pk=pk) if pk else None
+        return self._pantalla(request, self.form(request, instancia), instancia, set(instancia.accesos if instancia else []))
+
+    def post(self, request, pk=None, nuevo=False):
+        instancia = get_object_or_404(self.queryset(request), pk=pk) if pk else None
+        form = self.form(request, instancia)
+        marcados = set(request.POST.getlist("acceso"))
+        if form.is_valid():
+            # Una opción solo vale si su módulo está visible.
+            accesos = []
+            for m in modulos_con_acceso():
+                if m["clave"] in marcados:
+                    accesos.append(m["clave"])
+                    accesos += [o["clave"] for o in m["opciones"] if o["clave"] in marcados]
+            with transaction.atomic():
+                perfil = form.save(commit=False)
+                perfil.accesos = accesos
+                perfil.save()
+            messages.success(request, "Perfil guardado. El cambio quedó registrado en la auditoría.")
+            return redirect(self.nombre_url)
+        return self._pantalla(request, form, instancia, marcados)
 
 
 class Secuencias(Lista):

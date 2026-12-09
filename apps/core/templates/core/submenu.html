@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 {% block contenido %}
+{% if sub.vista %}
+  <p class="aviso previa">Vista previa con datos de ejemplo. Muestra cómo se verá esta función; se construye con datos reales en la etapa {{ sub.etapa }}.</p>
+  {% include sub.vista %}
+  <details class="tarjeta" style="margin-top:16px">
+    <summary><b>Procesos, en orden</b> <span class="chip">Etapa {{ sub.etapa }}</span></summary>
+    <ol class="procesos">
+      {% for nombre, descripcion in sub.procesos %}<li><b>{{ nombre }}</b><span class="sutil">{{ descripcion }}</span></li>{% endfor %}
+    </ol>
+  </details>
+{% else %}
 <h1>{{ titulo_modulo }} <span class="sutil">› {{ sub.titulo }}</span></h1>
 <section class="tarjeta">
   <h2>Procesos, en orden <span class="chip">Se construye en la etapa {{ sub.etapa }}</span></h2>
@@ -9,4 +19,5 @@
     {% endfor %}
   </ol>
 </section>
+{% endif %}
 {% endblock %}

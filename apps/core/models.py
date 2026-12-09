@@ -44,12 +44,47 @@ class Perfil(Group):
         PROFESIONAL = "profesional", "Profesional"
         ADMINISTRADOR = "administrador", "Administrador"
 
+    entidad = models.ForeignKey(
+        "Entidad", on_delete=models.PROTECT, null=True, blank=True,
+        help_text="Centro u hospital dueño del perfil. Vacío: perfil general, disponible para todos.",
+    )
+    nombre = models.CharField(max_length=120, default="")
     tipo_funcional = models.CharField(max_length=20, choices=TipoFuncional.choices)
     descripcion = models.TextField("descripción", blank=True)
+    accesos = models.JSONField(
+        default=list, blank=True,
+        help_text="Módulos que ve y opciones que puede usar (claves de menu.py).",
+    )
 
     class Meta:
         verbose_name = "perfil"
         verbose_name_plural = "perfiles"
+        constraints = [models.UniqueConstraint(fields=["entidad", "nombre"], name="perfil_unico_por_entidad")]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.entidad.codigo})" if self.entidad_id else self.nombre
+
+    @property
+    def resumen_modulos(self):
+        from .menu import modulos_con_acceso
+
+        if self.tipo_funcional == self.TipoFuncional.ADMINISTRADOR:
+            return "Todos (administrador)"
+        mods = modulos_con_acceso()
+        vistos = sum(1 for m in mods if m["clave"] in (self.accesos or []))
+        return f"{vistos} de {len(mods)}"
+
+    @property
+    def cantidad_usuarios(self):
+        return self.user_set.count()
+
+    def save(self, *args, **kwargs):
+        # El nombre del grupo de Django debe ser único en todo el sistema;
+        # cada hospital puede repetir nombres, así que se antepone su código.
+        if not self.nombre:
+            self.nombre = self.name
+        self.name = f"{self.entidad.codigo} · {self.nombre}" if self.entidad_id else self.nombre
+        super().save(*args, **kwargs)
 
 
 class Usuario(AbstractUser):

@@ -6,15 +6,19 @@ Un submenú con "url" ya está construido; los demás muestran sus procesos y la
 del plan en que se construyen."""
 
 
-def s(titulo, etapa, procesos, url=None, requiere=None):
-    """requiere: clave de un parámetro habilitable; si está apagado, el submenú no aparece."""
-    return {"titulo": titulo, "etapa": etapa, "procesos": procesos, "url": url, "requiere": requiere}
+from django.utils.text import slugify
+
+
+def s(titulo, etapa, procesos, url=None, requiere=None, vista=None):
+    """requiere: clave de un parámetro habilitable; si está apagado, el submenú no aparece.
+    vista: plantilla con la vista previa (datos de ejemplo) mientras se construye la función real."""
+    return {"titulo": titulo, "etapa": etapa, "procesos": procesos, "url": url, "requiere": requiere, "vista": vista}
 
 
 MODULOS = [
     {"clave": "inicio", "titulo": "Inicio", "url": "inicio", "sub": []},
     {"clave": "contacto", "titulo": "Contacto", "sub": [
-        s("Convocatoria", 6, [
+        s(vista="core/previas/convocatoria.html", titulo="Convocatoria", etapa=6, procesos=[
             ("Definir filtros", "Motivo, grupo y Rh, sexo, edad, fecha de última donación, tipo de donante, comuna o lugar, y canal con consentimiento. Se combinan todos."),
             ("Reglas automáticas", "El sistema excluye a quienes no pueden donar: rechazos permanentes, rechazos temporales no cumplidos, intervalo desde la última donación y sin consentimiento del canal."),
             ("Revisar donantes que cumplen", "Vista previa con el total y la lista; se puede quitar a alguien con motivo."),
@@ -24,7 +28,7 @@ MODULOS = [
         ]),
     ]},
     {"clave": "donantes", "titulo": "Donantes", "sub": [
-        s("Registro de donación", 1, [
+        s(vista="core/previas/donantes_registro.html", titulo="Registro de donación", etapa=1, procesos=[
             ("Buscar al donante", "Por tipo y número de documento (RUN, pasaporte, NIP, IPE u otro). Si no existe, se abre su ficha de registro."),
             ("Ficha de registro (si es nuevo o hay que actualizarla)", "Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos por canal."),
             ("Registrar la asistencia", "Fecha y hora de llegada (propuestas por el sistema), y por qué viene: clase (sangre total o aféresis) y tipo (altruista, reposición con su paciente, autóloga, plasma convaleciente). Si vino por una convocatoria o colecta, se asocia."),
@@ -36,7 +40,7 @@ MODULOS = [
             ("Al grabar la extracción (automático)", "El sistema crea dos cosas con el número de donación: el producto base en stock, en estado En cuarentena, y el perfil analítico con sus pruebas, que llega directo a Analítica. Ambos los define la configuración de la bolsa o el kit."),
             ("Reacciones adversas", "Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza."),
         ]),
-        s("Búsqueda de información", 1, [
+        s(vista="core/previas/donantes_busqueda.html", titulo="Búsqueda de información", etapa=1, procesos=[
             ("Buscar", "Por tipo y número de documento, nombre y apellidos, número de donante o número de donación."),
             ("Ficha del donante", "Datos, grupo, estado (apto, rechazo temporal o permanente) y consentimientos."),
             ("Historial", "Cada asistencia y donación con sus resultados, productos generados y destino, rechazos, reacciones y mensajes."),
@@ -44,7 +48,7 @@ MODULOS = [
         ]),
     ]},
     {"clave": "analitica", "titulo": "Analítica", "sub": [
-        s("Analítica", 2, [
+        s(vista="core/previas/analitica_bandeja.html", titulo="Analítica", etapa=2, procesos=[
             ("Bandeja de trabajo", "Los perfiles analíticos llegan solos desde la extracción. Se filtra por sección: inmunohematología, serología o NAT (y por estado, fecha o colecta)."),
             ("Recepción de tubos (habilitable)", "Solo si se quiere controlar que llegaron a laboratorio los tubos enviados desde recolección (p. ej. 5 y no 8). Si no está habilitada, se omite."),
             ("Ingresar resultados", "Manual, archivo o analizador; grupo ABO/Rh, anticuerpos y fenotipo, serologías y NAT."),
@@ -53,7 +57,7 @@ MODULOS = [
             ("Liberación analítica", "Con todo validado y negativo, el producto base sale de cuarentena según las reglas."),
             ("ISP y confirmatorios", "Envío y vuelta de resultados trazados; descarte, notificación al donante y lookback si corresponde."),
         ]),
-        s("Buscar información", 2, [
+        s(vista="core/previas/analitica_buscar.html", titulo="Buscar información", etapa=2, procesos=[
             ("Elegir modo", "Por unidad o por lote."),
             ("Por unidad", "Se lee (pistolea) el tubo o se digita el número; aparece el perfil analítico completo."),
             ("Cabecera", "Número de donación, donante, clase y tipo de donación, fecha de muestra, grupo y si ya está clasificada, y estado general del perfil."),
@@ -81,13 +85,13 @@ MODULOS = [
         ]),
     ]},
     {"clave": "stock", "titulo": "Stock", "sub": [
-        s("Existencias", 4, [
+        s(vista="core/previas/stock_existencias.html", titulo="Existencias", etapa=4, procesos=[
             ("Ver el stock del momento", "Solo lo que está contabilizado en el almacén de tu centro; lo despachado a una UMT o centro externo ya no se cuenta aquí, pero conserva su información y trazabilidad."),
             ("Filtrar", "Por cualquier estado definido (disponible, en cuarentena, pendiente de validar, reservada a un paciente, entregada para transfundir, vencida, bloqueada…), y por producto, familia, grupo y Rh."),
             ("Semáforo y alertas", "Óptimo, bajo o crítico por grupo y producto; vencimientos próximos por familia."),
             ("Ficha de la unidad", "Al abrir una unidad: su estado, producto, grupo, vencimiento, ubicación (equipo y posición) y temperatura del equipo donde está, con su historial completo."),
         ]),
-        s("Inventario físico", 4, [
+        s(vista="core/previas/stock_inventario.html", titulo="Inventario físico", etapa=4, procesos=[
             ("Elegir la familia", "Glóbulos rojos, plaquetas, plasma…"),
             ("Leer cada unidad", "El sistema indica al instante si esa unidad sigue contabilizada en el almacén o si ya se descontó (despachada, transfundida, descartada…)."),
             ("Cerrar", "Resumen de diferencias: unidades leídas que no deberían estar y unidades del almacén que no se leyeron."),
@@ -172,3 +176,28 @@ MODULOS = [
         s("Auditoría", 0, [], url="auditoria:lista"),
     ]},
 ]
+
+
+def clave_opcion(modulo, sub):
+    """Clave estable de una opción, para guardar los accesos de un perfil."""
+    return f"{modulo['clave']}/{slugify(sub['titulo'])}"
+
+
+def modulos_con_acceso():
+    """Módulos y opciones que se pueden permitir o restringir por perfil.
+
+    Inicio lo ve todo usuario. Administración depende de tener un perfil de tipo Administrador.
+    """
+    return [
+        {"clave": m["clave"], "titulo": m["titulo"],
+         "opciones": [{"clave": clave_opcion(m, x), "titulo": x["titulo"]} for x in m["sub"]]}
+        for m in MODULOS if m["clave"] not in ("inicio", "admin")
+    ]
+
+
+def todas_las_claves():
+    claves = []
+    for m in modulos_con_acceso():
+        claves.append(m["clave"])
+        claves += [o["clave"] for o in m["opciones"]]
+    return claves

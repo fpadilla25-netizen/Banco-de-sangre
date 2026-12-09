@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.models import Permission
+from django.db.models import Q
 
 from apps.core.models import Entidad, Perfil, Secuencia, Usuario
 
@@ -30,6 +30,7 @@ class UsuarioForm(forms.ModelForm):
         self.fields["entidad"].required = True
         if editor and not editor.is_superuser:
             self.fields["entidad"].queryset = Entidad.objects.filter(pk=editor.entidad_id)
+            self.fields["perfiles"].queryset = Perfil.objects.filter(Q(entidad__isnull=True) | Q(entidad_id=editor.entidad_id))
         if self.instance.pk:
             self.fields["perfiles"].initial = Perfil.objects.filter(user=self.instance)
 
@@ -37,6 +38,10 @@ class UsuarioForm(forms.ModelForm):
         datos = super().clean()
         if not self.instance.pk and not datos.get("clave"):
             self.add_error("clave", "Indica una contraseña para el nuevo usuario.")
+        entidad = datos.get("entidad")
+        ajenos = [p.nombre for p in datos.get("perfiles", []) if p.entidad_id and p.entidad_id != getattr(entidad, "pk", None)]
+        if ajenos:
+            self.add_error("perfiles", "Estos perfiles son de otro centro: " + ", ".join(ajenos) + ".")
         return datos
 
     def save(self, commit=True):
@@ -49,16 +54,29 @@ class UsuarioForm(forms.ModelForm):
 
 
 class PerfilForm(forms.ModelForm):
-    permissions = forms.ModelMultipleChoiceField(
-        label="Permisos",
-        queryset=Permission.objects.filter(content_type__app_label__in=["core", "configuracion", "auditoria"]).select_related("content_type"),
-        widget=forms.CheckboxSelectMultiple, required=False,
-    )
+    """Datos del perfil. Los accesos (módulos y opciones) se marcan en la matriz de la misma pantalla."""
 
     class Meta:
         model = Perfil
-        fields = ["name", "tipo_funcional", "descripcion", "permissions"]
-        labels = {"name": "Nombre del perfil"}
+        fields = ["nombre", "entidad", "tipo_funcional", "descripcion"]
+        labels = {"nombre": "Nombre del perfil", "entidad": "Centro u hospital", "tipo_funcional": "Función"}
+
+    def __init__(self, *args, editor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.editor = editor
+        if editor and not editor.is_superuser:
+            self.fields["entidad"].queryset = Entidad.objects.filter(pk=editor.entidad_id)
+            self.fields["entidad"].required = True
+            self.fields["entidad"].empty_label = None
+
+    def clean(self):
+        datos = super().clean()
+        nombre, entidad = datos.get("nombre"), datos.get("entidad")
+        if nombre:
+            repetido = Perfil.objects.filter(nombre=nombre, entidad=entidad).exclude(pk=self.instance.pk)
+            if repetido.exists():
+                self.add_error("nombre", "Ya existe un perfil con ese nombre en este centro.")
+        return datos
 
 
 class SecuenciaForm(forms.ModelForm):

@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from apps.core.menu import todas_las_claves
 from apps.core.models import Entidad, Perfil, Secuencia, Usuario
 
 CLAVE_DEMO = "demo1234"
@@ -21,7 +22,19 @@ class Command(BaseCommand):
         )
         perfiles = {}
         for tipo, nombre in Perfil.TipoFuncional.choices:
-            perfiles[tipo], _ = Perfil.objects.get_or_create(name=nombre, defaults={"tipo_funcional": tipo})
+            perfiles[tipo] = Perfil.objects.filter(entidad=None, nombre=nombre).first() or Perfil.objects.create(
+                nombre=nombre, tipo_funcional=tipo, accesos=todas_las_claves())
+
+        # Perfiles propios de cada centro: qué módulos ve y qué opciones usa cada uno.
+        tm_centro, nuevo_centro = Perfil.objects.get_or_create(entidad=centro, nombre="TM Centro de Sangre", defaults={
+            "tipo_funcional": Perfil.TipoFuncional.PROFESIONAL,
+            "accesos": [c for c in todas_las_claves() if not c.startswith("pacientes")],
+        })
+        tm_umt, nuevo_umt = Perfil.objects.get_or_create(entidad=umt, nombre="TM UMT", defaults={
+            "tipo_funcional": Perfil.TipoFuncional.PROFESIONAL,
+            "accesos": [c for c in todas_las_claves() if c.split("/")[0] in ("unidades", "stock", "distribucion", "pacientes", "datos")
+                        and c not in ("unidades/control-de-calidad", "datos/rem")],
+        })
 
         for entidad, tipo, prefijo in [
             (centro, Secuencia.Tipo.DONACION, "D"),
@@ -38,7 +51,11 @@ class Command(BaseCommand):
             if creado:
                 usuario.set_password(CLAVE_DEMO)
                 usuario.save()
-                usuario.groups.add(perfiles[Perfil.TipoFuncional.PROFESIONAL])
+        # Los usuarios demo pasan a su perfil de centro la primera vez que este se crea.
+        for username, perfil, recien in [("centro", tm_centro, nuevo_centro), ("umt", tm_umt, nuevo_umt)]:
+            usuario = Usuario.objects.get(username=username)
+            if recien or not usuario.groups.exists():
+                usuario.groups.set([perfil])
 
         self.stdout.write(self.style.SUCCESS(
             f"Escenario demo listo. Usuarios: admin, centro y umt (contraseña {CLAVE_DEMO}; cámbiala si no es solo para pruebas)."

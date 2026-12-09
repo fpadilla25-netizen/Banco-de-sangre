@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ titulo }} <span class="sutil">› {% if instancia %}{{ instancia.nombre }}{% else %}nuevo{% endif %}</span></h1>
+<form method="post">
+  {% csrf_token %}
+  <div class="dos">
+    <section class="tarjeta">
+      <h2>Qué ve y qué usa este perfil</h2>
+      <p class="sutil">Marca los módulos que ve y, dentro de cada uno, las opciones que puede usar. Lo que el perfil no ve tampoco se abre con un enlace directo. Inicio lo ven todos; Administración solo los perfiles de función Administrador, que ven todo.</p>
+      <table class="matriz">
+        <thead><tr><th>Módulo / opción</th><th>Ver módulo</th><th>Usar opción</th></tr></thead>
+        <tbody>
+        {% for m in matriz %}
+          <tr class="mod"><td><b>{{ m.titulo }}</b></td>
+            <td><label><input type="checkbox" name="acceso" value="{{ m.clave }}" data-modulo="{{ m.clave }}" {% if m.marcado %}checked{% endif %}> Ver</label></td><td></td></tr>
+          {% for o in m.opciones %}
+          <tr data-de="{{ m.clave }}"><td class="sub">{{ o.titulo }}</td><td></td>
+            <td><label><input type="checkbox" name="acceso" value="{{ o.clave }}" {% if o.marcado %}checked{% endif %}> Usar</label></td></tr>
+          {% endfor %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <div>
+      <section class="tarjeta formulario">
+        <h2>Datos del perfil</h2>
+        {{ form.non_field_errors }}
+        {% for campo in form %}
+          <div class="campo">
+            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% if campo.help_text %}<small class="sutil">{{ campo.help_text }}</small>{% endif %}
+            {% for e in campo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="acciones"><button class="boton">Guardar perfil</button> <a href="{{ volver }}">Cancelar</a></div>
+      </section>
+      {% if instancia %}
+      <section class="tarjeta" style="margin-top:12px">
+        <h2>Usuarios con este perfil</h2>
+        <ul>{% for u in usuarios %}<li>{{ u.get_full_name|default:u.username }} <span class="sutil">({{ u.username }})</span></li>{% empty %}<li class="sutil">Nadie todavía. Se asigna desde Usuarios.</li>{% endfor %}</ul>
+        <p class="sutil">Cada cambio queda en Auditoría con fecha, hora y usuario. Las reglas del proceso se aplican igual para todos los perfiles.</p>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</form>
+<script>
+  // Atenúa las opciones de un módulo que no se ve (al guardar, el sistema las descarta).
+  function actualizar(){
+    document.querySelectorAll('[data-modulo]').forEach(function(c){
+      document.querySelectorAll('tr[data-de="'+c.dataset.modulo+'"]').forEach(function(f){ f.style.opacity = c.checked ? 1 : .4; });
+    });
+  }
+  document.addEventListener('change', actualizar); actualizar();
+</script>
+{% endblock %}
