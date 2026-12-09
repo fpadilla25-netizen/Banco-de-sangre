@@ -225,6 +225,8 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 
 ### Estructura general
 
+> **Decisión (09-12-2026): Estilo B.** Barra superior con los módulos y, dentro de cada módulo, una **barra de submenús horizontal** (pestañas) bajo la barra principal, para no tapar la pantalla de trabajo. Maqueta: [menús y pantallas](https://claude.ai/artifact/2W7P8fiHSoPvdpfJU4QUrP#play-B-Inicio). El esquema de menú lateral de abajo queda como referencia descartada.
+
 Barra lateral con los módulos, buscador global arriba y área de trabajo al centro. El buscador acepta RUT, código de bolsa, código de componente o nombre, y lleva directo a la ficha que corresponda.
 
 ```
@@ -397,6 +399,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Seguridad transfusional | Nuevo punto a desarrollar en paralelo. |
 | 08-12-2026 | Explotación de datos | Envíos programados; exportación flexible sin perder formato; cada entidad ve sus datos; REM como reportes predefinidos (Felipe enviará formatos). Constructor libre vs. predefinidos: se decide con maqueta. |
 | 08-12-2026 | Administración | Entidades autónomas, salvo estandarizaciones comunes (códigos y descripciones de productos); considerar instalación de una entidad o en red. Perfiles por función con nombres y permisos configurables. |
+| 09-12-2026 | Pantallas | Se elige el Estilo B (barra superior + tarjetas) con submenús horizontales por módulo que no tapan la pantalla. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
