@@ -44,12 +44,11 @@ PROCESOS = [
         ("ISBT 128", "habilitable", 0, "configuracion:parametros"),
     ]),
     ("Stock", [
-        ("Equipos, posiciones y rangos de temperatura", "catalogo", 4, None),
+        ("Equipos de frío, posiciones, sensores y rangos (se muestran en cada unidad)", "catalogo", 4, None),
         ("Mínimos y máximos por grupo y producto (óptimo, bajo, crítico)", "parametro", 4, None),
         ("Aviso de vencimiento por familia de producto", "parametro", 4, None),
         ("Hora de la foto diaria del stock", "parametro", 0, "configuracion:parametros"),
         ("Tiempos de bloqueo por temperatura y sin señal", "parametro", 0, "configuracion:parametros"),
-        ("Inventario físico", "habilitable", 4, None),
     ]),
     ("Distribución", [
         ("Guías de despacho por entidad (datos, cabeceras, firmas, logos)", "plantilla", 4, None),

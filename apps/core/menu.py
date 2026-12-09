@@ -82,20 +82,15 @@ MODULOS = [
     ]},
     {"clave": "stock", "titulo": "Stock", "sub": [
         s("Existencias", 4, [
-            ("Ver stock", "Por producto, grupo y estado, con semáforo óptimo / bajo / crítico."),
-            ("Alertas", "Stock bajo o crítico y vencimientos próximos por familia."),
-        ]),
-        s("Ubicaciones", 4, [
-            ("Ubicar unidad", "Equipo y posición (opcional)."),
-            ("Mover", "Cambio de posición trazado."),
-        ]),
-        s("Temperaturas", 4, [
-            ("Lecturas", "Desde sensores o registro manual por equipo."),
-            ("Alarmas", "Fuera de rango o sin señal; bloqueo de unidades por regla; cierre con causa y acción."),
+            ("Ver el stock del momento", "Solo lo que está contabilizado en el almacén de tu centro; lo despachado a una UMT o centro externo ya no se cuenta aquí, pero conserva su información y trazabilidad."),
+            ("Filtrar", "Por cualquier estado definido (disponible, en cuarentena, pendiente de validar, reservada a un paciente, entregada para transfundir, vencida, bloqueada…), y por producto, familia, grupo y Rh."),
+            ("Semáforo y alertas", "Óptimo, bajo o crítico por grupo y producto; vencimientos próximos por familia."),
+            ("Ficha de la unidad", "Al abrir una unidad: su estado, producto, grupo, vencimiento, ubicación (equipo y posición) y temperatura del equipo donde está, con su historial completo."),
         ]),
         s("Inventario físico", 4, [
-            ("Elegir familia", "Glóbulos rojos, plaquetas, plasma…"),
-            ("Leer unidades", "Franja de lectura con OK o error al instante; diferencias al cierre."),
+            ("Elegir la familia", "Glóbulos rojos, plaquetas, plasma…"),
+            ("Leer cada unidad", "El sistema indica al instante si esa unidad sigue contabilizada en el almacén o si ya se descontó (despachada, transfundida, descartada…)."),
+            ("Cerrar", "Resumen de diferencias: unidades leídas que no deberían estar y unidades del almacén que no se leyeron."),
         ]),
     ]},
     {"clave": "distribucion", "titulo": "Distribución", "sub": [

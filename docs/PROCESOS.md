@@ -82,23 +82,16 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 
 ### Existencias _(etapa 4)_
 
-1. **Ver stock:** Por producto, grupo y estado, con semáforo óptimo / bajo / crítico.
-2. **Alertas:** Stock bajo o crítico y vencimientos próximos por familia.
-
-### Ubicaciones _(etapa 4)_
-
-1. **Ubicar unidad:** Equipo y posición (opcional).
-2. **Mover:** Cambio de posición trazado.
-
-### Temperaturas _(etapa 4)_
-
-1. **Lecturas:** Desde sensores o registro manual por equipo.
-2. **Alarmas:** Fuera de rango o sin señal; bloqueo de unidades por regla; cierre con causa y acción.
+1. **Ver el stock del momento:** Solo lo que está contabilizado en el almacén de tu centro; lo despachado a una UMT o centro externo ya no se cuenta aquí, pero conserva su información y trazabilidad.
+2. **Filtrar:** Por cualquier estado definido (disponible, en cuarentena, pendiente de validar, reservada a un paciente, entregada para transfundir, vencida, bloqueada…), y por producto, familia, grupo y Rh.
+3. **Semáforo y alertas:** Óptimo, bajo o crítico por grupo y producto; vencimientos próximos por familia.
+4. **Ficha de la unidad:** Al abrir una unidad: su estado, producto, grupo, vencimiento, ubicación (equipo y posición) y temperatura del equipo donde está, con su historial completo.
 
 ### Inventario físico _(etapa 4)_
 
-1. **Elegir familia:** Glóbulos rojos, plaquetas, plasma…
-2. **Leer unidades:** Franja de lectura con OK o error al instante; diferencias al cierre.
+1. **Elegir la familia:** Glóbulos rojos, plaquetas, plasma…
+2. **Leer cada unidad:** El sistema indica al instante si esa unidad sigue contabilizada en el almacén o si ya se descontó (despachada, transfundida, descartada…).
+3. **Cerrar:** Resumen de diferencias: unidades leídas que no deberían estar y unidades del almacén que no se leyeron.
 
 ## Distribución
 
