@@ -23,34 +23,22 @@ MODULOS = [
         ]),
     ]},
     {"clave": "donantes", "titulo": "Donantes", "sub": [
-        s("Recepción", 1, [
-            ("Identificar al donante", "Búsqueda por tipo y número de documento; si es nuevo, ficha de registro."),
-            ("Ficha de registro", "Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos."),
-            ("Verificar elegibilidad previa", "Intervalo desde la última donación y rechazos vigentes; el sistema bloquea si no cumple."),
-            ("Elegir clase y tipo", "Sangre total o aféresis; altruista, reposición (paciente) o autóloga."),
+        s("Registro de donación", 1, [
+            ("Buscar al donante", "Por tipo y número de documento (RUN, pasaporte, NIP, IPE u otro). Si no existe, se abre su ficha de registro."),
+            ("Ficha de registro (si es nuevo o hay que actualizarla)", "Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos por canal."),
+            ("Registrar la asistencia", "Fecha y hora de llegada (propuestas por el sistema), y por qué viene: clase (sangre total o aféresis) y tipo (altruista, reposición con su paciente, autóloga, plasma convaleciente). Si vino por una convocatoria o colecta, se asocia."),
+            ("Verificar elegibilidad", "Intervalo desde su última donación y rechazos vigentes; si no cumple, el sistema no deja continuar y muestra el motivo."),
+            ("Cuestionario", "Encuesta dinámica vigente y consejería VIH pre (REM A19a); una respuesta que rechaza genera el rechazo."),
+            ("Examen médico", "Peso, presión sistólica y diastólica, pulso, temperatura y Hb; apto o rechazo con causa y duración."),
+            ("Número de donación", "Se asigna recién al quedar apto. Etiqueta de cuarentena opcional."),
+            ("Extracción", "Hereda el número; tipo de bolsa, lote y kit, horas, volumen, brazo, quién extrae y tubos de muestra."),
+            ("Reacciones adversas", "Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza."),
         ]),
-        s("Cuestionario", 1, [
-            ("Responder la encuesta", "Cuestionario dinámico vigente; respuestas que rechazan generan rechazo temporal o permanente."),
-            ("Consejería VIH pre", "Se marca con fecha, hora y usuario (REM A19a)."),
-        ]),
-        s("Examen médico", 1, [
-            ("Registrar signos y hemoglobina", "Peso, presión sistólica y diastólica, pulso, temperatura, Hb; rangos según norma y sexo de referencia."),
-            ("Resultado", "Apto, o rechazo con causa y duración. Al quedar apto, el sistema asigna el número de donación."),
-            ("Etiqueta de cuarentena (opcional)", "Única etiqueta permitida antes del fraccionamiento."),
-        ]),
-        s("Extracción", 1, [
-            ("Leer número de donación", "La extracción hereda el número asignado en el examen."),
-            ("Registrar bolsa", "Tipo de bolsa, lote y kit; hora de inicio y término, volumen, brazo, quién extrae."),
-            ("Tubos de muestra", "Se asocian a la donación para Analítica."),
-        ]),
-        s("Reacciones", 1, [
-            ("Registrar reacción", "Durante o después de la donación; catálogo ISBT con gravedad y si requirió atención (REM A25 A.3)."),
-            ("Editar post donación", "Se puede agregar o corregir después; cada cambio queda trazado."),
-        ]),
-        s("Universo donante", 1, [
-            ("Historial", "Todas sus donaciones, resultados, rechazos, reacciones y mensajes."),
-            ("Notificaciones de reactivos", "Citación, consejería post y entrega de resultado; nunca por SMS/WhatsApp."),
-            ("Estudios de lookback y TRALI", "Expedientes abiertos sobre el donante."),
+        s("Búsqueda de información", 1, [
+            ("Buscar", "Por tipo y número de documento, nombre y apellidos, número de donante o número de donación."),
+            ("Ficha del donante", "Datos, grupo, estado (apto, rechazo temporal o permanente) y consentimientos."),
+            ("Historial", "Cada asistencia y donación con sus resultados, productos generados y destino, rechazos, reacciones y mensajes."),
+            ("Notificaciones y estudios", "Resultados reactivos, consejería post, lookback y estudios TRALI abiertos sobre el donante."),
         ]),
     ]},
     {"clave": "analitica", "titulo": "Analítica", "sub": [

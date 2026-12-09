@@ -15,40 +15,24 @@ Orden lógico de cada submenú, según el recorrido de la bolsa y lo acordado en
 
 ## Donantes
 
-### Recepción _(etapa 1)_
+### Registro de donación _(etapa 1)_
 
-1. **Identificar al donante:** Búsqueda por tipo y número de documento; si es nuevo, ficha de registro.
-2. **Ficha de registro:** Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos.
-3. **Verificar elegibilidad previa:** Intervalo desde la última donación y rechazos vigentes; el sistema bloquea si no cumple.
-4. **Elegir clase y tipo:** Sangre total o aféresis; altruista, reposición (paciente) o autóloga.
+1. **Buscar al donante:** Por tipo y número de documento (RUN, pasaporte, NIP, IPE u otro). Si no existe, se abre su ficha de registro.
+2. **Ficha de registro (si es nuevo o hay que actualizarla):** Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos por canal.
+3. **Registrar la asistencia:** Fecha y hora de llegada (propuestas por el sistema), y por qué viene: clase (sangre total o aféresis) y tipo (altruista, reposición con su paciente, autóloga, plasma convaleciente). Si vino por una convocatoria o colecta, se asocia.
+4. **Verificar elegibilidad:** Intervalo desde su última donación y rechazos vigentes; si no cumple, el sistema no deja continuar y muestra el motivo.
+5. **Cuestionario:** Encuesta dinámica vigente y consejería VIH pre (REM A19a); una respuesta que rechaza genera el rechazo.
+6. **Examen médico:** Peso, presión sistólica y diastólica, pulso, temperatura y Hb; apto o rechazo con causa y duración.
+7. **Número de donación:** Se asigna recién al quedar apto. Etiqueta de cuarentena opcional.
+8. **Extracción:** Hereda el número; tipo de bolsa, lote y kit, horas, volumen, brazo, quién extrae y tubos de muestra.
+9. **Reacciones adversas:** Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza.
 
-### Cuestionario _(etapa 1)_
+### Búsqueda de información _(etapa 1)_
 
-1. **Responder la encuesta:** Cuestionario dinámico vigente; respuestas que rechazan generan rechazo temporal o permanente.
-2. **Consejería VIH pre:** Se marca con fecha, hora y usuario (REM A19a).
-
-### Examen médico _(etapa 1)_
-
-1. **Registrar signos y hemoglobina:** Peso, presión sistólica y diastólica, pulso, temperatura, Hb; rangos según norma y sexo de referencia.
-2. **Resultado:** Apto, o rechazo con causa y duración. Al quedar apto, el sistema asigna el número de donación.
-3. **Etiqueta de cuarentena (opcional):** Única etiqueta permitida antes del fraccionamiento.
-
-### Extracción _(etapa 1)_
-
-1. **Leer número de donación:** La extracción hereda el número asignado en el examen.
-2. **Registrar bolsa:** Tipo de bolsa, lote y kit; hora de inicio y término, volumen, brazo, quién extrae.
-3. **Tubos de muestra:** Se asocian a la donación para Analítica.
-
-### Reacciones _(etapa 1)_
-
-1. **Registrar reacción:** Durante o después de la donación; catálogo ISBT con gravedad y si requirió atención (REM A25 A.3).
-2. **Editar post donación:** Se puede agregar o corregir después; cada cambio queda trazado.
-
-### Universo donante _(etapa 1)_
-
-1. **Historial:** Todas sus donaciones, resultados, rechazos, reacciones y mensajes.
-2. **Notificaciones de reactivos:** Citación, consejería post y entrega de resultado; nunca por SMS/WhatsApp.
-3. **Estudios de lookback y TRALI:** Expedientes abiertos sobre el donante.
+1. **Buscar:** Por tipo y número de documento, nombre y apellidos, número de donante o número de donación.
+2. **Ficha del donante:** Datos, grupo, estado (apto, rechazo temporal o permanente) y consentimientos.
+3. **Historial:** Cada asistencia y donación con sus resultados, productos generados y destino, rechazos, reacciones y mensajes.
+4. **Notificaciones y estudios:** Resultados reactivos, consejería post, lookback y estudios TRALI abiertos sobre el donante.
 
 ## Analítica
 
