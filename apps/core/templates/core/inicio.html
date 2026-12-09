@@ -1,23 +1,28 @@
 {% extends "base.html" %}
 {% block contenido %}
-<h1>Inicio <span class="sutil">› {{ user.entidad|default:"Todas las entidades" }}</span></h1>
-<div class="grilla">
-  <section class="tarjeta">
-    <h2>Etapa 0: base</h2>
-    <p>Ya funcionan: entidades, usuarios, perfiles, numeración, parámetros, catálogos y auditoría (menú Administración, solo para administradores).</p>
-    <p>En cada módulo, el submenú muestra sus procesos en orden lógico y la etapa en que se construyen.</p>
+<div class="cabecera">
+  <h1>Inicio <span class="sutil">› {{ user.entidad|default:"Todas las entidades" }}{% if user.entidad %} · {{ user.entidad.get_tipo_display }}{% endif %}</span></h1>
+  <a class="boton" href="{% url 'personalizar' %}">Personalizar panel</a>
+</div>
+<div class="tablero">
+{% for t in tarjetas %}
+  <section class="tarjeta widget widget-{{ t.tipo }}">
+    <header><h2>{{ t.titulo }}</h2><span class="chip">{{ t.proceso }}</span></header>
+    {% if t.datos is None %}
+      <p class="vacio">Se activa con datos reales en la etapa {{ t.etapa }}.</p>
+    {% elif t.tipo == "kpi" %}
+      <p class="kpi">{{ t.datos.valor }}</p>
+    {% elif t.tipo == "lista" %}
+      <ul>{% for i in t.datos.items %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% else %}
+      <table>
+        <thead><tr>{% for e in t.datos.encabezados %}<th>{{ e }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for f in t.datos.filas %}<tr>{% for c in f %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ t.datos.encabezados|length }}">Sin datos.</td></tr>{% endfor %}</tbody>
+      </table>
+    {% endif %}
   </section>
-  <section class="tarjeta">
-    <h2>Actividad reciente</h2>
-    <table>
-      <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Objeto</th></tr></thead>
-      <tbody>
-      {% for r in recientes %}
-        <tr><td>{{ r.fecha|date:"d-m-Y H:i:s" }}</td><td>{{ r.usuario_texto }}</td><td>{{ r.get_accion_display }}</td><td>{{ r.objeto }}</td></tr>
-      {% empty %}<tr><td colspan="4">Sin actividad.</td></tr>{% endfor %}
-      </tbody>
-    </table>
-    <a href="{% url 'auditoria:lista' %}">Ver toda la auditoría</a>
-  </section>
+{% empty %}
+  <section class="tarjeta"><p>No elegiste indicadores. <a href="{% url 'personalizar' %}">Personaliza tu panel</a>.</p></section>
+{% endfor %}
 </div>
 {% endblock %}

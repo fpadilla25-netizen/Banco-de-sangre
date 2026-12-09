@@ -49,3 +49,11 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 .procesos { margin: 0; padding-left: 22px; }
 .procesos li { padding: 8px 0; border-bottom: 1px solid var(--borde); }
 .procesos li b { display: block; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; }
+.tablero { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.widget header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.widget-tabla { grid-column: span 2; }
+.kpi { font-size: 40px; font-weight: 700; margin: 8px 0 0; color: var(--rojo); }
+.vacio { color: var(--sutil); font-size: 14px; border: 1px dashed var(--borde); border-radius: 8px; padding: 18px; text-align: center; }
+.boton.secundario { background: #fff; color: var(--rojo); border: 1px solid var(--rojo); }
+@media (max-width: 700px) { .widget-tabla { grid-column: span 1; } }

@@ -126,3 +126,24 @@ class Secuencia(DeEntidad):
             sec.siguiente += 1
             sec.save(update_fields=["siguiente"])
         return numero
+
+
+class PanelUsuario(models.Model):
+    """Indicadores que cada usuario eligió para su Inicio, en orden."""
+
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name="panel")
+    widgets = models.JSONField(default=list)
+
+    class Meta:
+        verbose_name = "panel de inicio"
+        verbose_name_plural = "paneles de inicio"
+
+    def __str__(self):
+        return f"Panel de {self.usuario}"
+
+    @classmethod
+    def claves_de(cls, usuario):
+        from .panel import por_defecto
+
+        panel = cls.objects.filter(usuario=usuario).first()
+        return panel.widgets if panel else por_defecto(usuario)
