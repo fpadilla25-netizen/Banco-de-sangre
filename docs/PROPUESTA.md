@@ -401,6 +401,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Administración | Entidades autónomas, salvo estandarizaciones comunes (códigos y descripciones de productos); considerar instalación de una entidad o en red. Perfiles por función con nombres y permisos configurables. |
 | 09-12-2026 | Pantallas | Se elige el Estilo B (barra superior + tarjetas) con submenús horizontales por módulo que no tapan la pantalla. |
 | 09-12-2026 | Pantallas | Maquetas Estilo B aprobadas como base. Pendiente para el diseño detallado: reubicar elementos, sumar datos en pantalla y agruparlos (pestañas/secciones plegables) para no saturar. |
+| 09-12-2026 | Explotación de datos | Se usan ambos enfoques. A) Listados: constructor libre pero controlado (campos/filtros de un catálogo definido por el administrador, sin consultas libres; campos visibles según perfil y entidad; cada ejecución y exportación auditada con usuario, fecha, filtros y filas; listados personales que el administrador publica para compartir o programar envíos; límite de filas configurable; marca en exportaciones). B) Reportes: predefinidos y orientados a estadística (REM, indicadores, gráficos), formato fijo y validado, el usuario solo filtra, fórmulas versionadas para reproducibilidad. |
 | 08-12-2026 | Explotación de datos (decisión original) | Módulo propio para listados y estadísticas con múltiples filtros sobre todo lo registrado. Administración queda transversal. |
 
 ## Fuentes
