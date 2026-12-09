@@ -332,7 +332,7 @@ Escenario de validación: 2 centros (centro de sangre y UMT) y 2 usuarios, insta
 
 - **Principio de diseño: las reglas deciden, no los permisos.** Evitar delegar decisiones críticas en usuarios con "permisos especiales": el sistema evalúa reglas configurables y solo permite las acciones que las cumplen; el usuario ejecuta y queda registrado. Los permisos definen quién puede ejecutar cada acción, no quién puede saltarse una regla.
 - **Conservación de registros:** al menos 10 años (Dto. 161/82).
-- Datos de salud sensibles: acceso por roles, cifrado, respaldos y auditoría desde el primer día (Ley 19.628 y Ley 20.584 en Chile).
+- Datos de salud sensibles: acceso por roles, cifrado, respaldos y auditoría desde el primer día (Ley 19.628, Ley 21.719 de protección de datos personales y Ley 20.584 en Chile).
 - Si se usa en un banco de sangre real, el equipo clínico responsable debe validar reglas y procesos.
 
 ## 10. Preguntas abiertas (respondidas 09-12-2026)
