@@ -96,6 +96,10 @@ class Usuario(AbstractUser):
         related_name="usuarios",
         help_text="Cada usuario ve solo los datos de su entidad. Vacío solo para superusuarios.",
     )
+    firma = models.TextField(
+        blank=True, default="",
+        help_text="Imagen de la firma (PNG o JPG) guardada en la base de datos. Sale en los informes de lo que este usuario valida.",
+    )
 
     class Meta:
         verbose_name = "usuario"

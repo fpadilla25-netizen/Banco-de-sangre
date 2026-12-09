@@ -84,3 +84,4 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 .grande{font-size:28px;font-weight:700;color:var(--rojo)}
 [hidden] { display: none !important; }
 .grupo-grande { font-size: 40px; font-weight: 800; color: var(--rojo); border: 3px solid var(--rojo); border-radius: 12px; min-width: 96px; padding: 6px 12px; text-align: center; line-height: 1.1; }
+.firma { display: block; max-width: 260px; max-height: 110px; border: 1px dashed var(--borde); border-radius: 6px; padding: 6px; background: #fff; margin: 4px 0; }

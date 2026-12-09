@@ -1,3 +1,5 @@
+import hashlib
+
 from django.conf import settings
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
@@ -7,6 +9,8 @@ from .contexto import ip_actual, usuario_actual
 from .models import RegistroAuditoria
 
 CAMPOS_OCULTOS = {"password", "last_login"}
+# Imágenes: en la auditoría se guarda su huella (sha256), no la imagen completa.
+CAMPOS_IMAGEN = {"firma"}
 
 
 def _auditable(sender):
@@ -19,6 +23,8 @@ def _valores(instancia):
         if campo.name in CAMPOS_OCULTOS:
             continue
         valor = getattr(instancia, campo.attname)
+        if campo.name in CAMPOS_IMAGEN and valor:
+            valor = "imagen sha256:" + hashlib.sha256(valor.encode()).hexdigest()[:16]
         datos[campo.name] = valor if isinstance(valor, (int, float, bool, type(None))) else str(valor)
     return datos
 

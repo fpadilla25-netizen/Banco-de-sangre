@@ -1,3 +1,5 @@
+import base64
+
 from django import forms
 from django.db.models import Q
 
@@ -5,6 +7,9 @@ from apps.core.models import Entidad, Perfil, Secuencia, Usuario
 
 from .models import Catalogo, ElementoCatalogo
 from .registro import BOOL, ENTERO, HORA, grupos
+
+
+FIRMA_MAX_BYTES = 300 * 1024
 
 
 class EntidadForm(forms.ModelForm):
@@ -19,6 +24,11 @@ class UsuarioForm(forms.ModelForm):
         help_text="Obligatoria al crear. Al editar, déjala vacía para no cambiarla.",
     )
     perfiles = forms.ModelMultipleChoiceField(queryset=Perfil.objects.all(), widget=forms.CheckboxSelectMultiple)
+    firma_archivo = forms.FileField(
+        label="Firma", required=False, widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg"}),
+        help_text="Imagen PNG o JPG de la firma, hasta 300 KB, idealmente con fondo blanco o transparente. Sale en los informes de los resultados que este usuario valide.",
+    )
+    quitar_firma = forms.BooleanField(label="Quitar la firma actual", required=False)
 
     class Meta:
         model = Usuario
@@ -38,6 +48,17 @@ class UsuarioForm(forms.ModelForm):
         datos = super().clean()
         if not self.instance.pk and not datos.get("clave"):
             self.add_error("clave", "Indica una contraseña para el nuevo usuario.")
+        archivo = datos.get("firma_archivo")
+        if archivo:
+            contenido = archivo.read()
+            if len(contenido) > FIRMA_MAX_BYTES:
+                self.add_error("firma_archivo", "La imagen pesa más de 300 KB. Recórtala o redúcela.")
+            elif contenido.startswith(b"\x89PNG\r\n\x1a\n"):
+                self._firma = "data:image/png;base64," + base64.b64encode(contenido).decode()
+            elif contenido.startswith(b"\xff\xd8\xff"):
+                self._firma = "data:image/jpeg;base64," + base64.b64encode(contenido).decode()
+            else:
+                self.add_error("firma_archivo", "La firma debe ser una imagen PNG o JPG.")
         entidad = datos.get("entidad")
         ajenos = [p.nombre for p in datos.get("perfiles", []) if p.entidad_id and p.entidad_id != getattr(entidad, "pk", None)]
         if ajenos:
@@ -48,6 +69,10 @@ class UsuarioForm(forms.ModelForm):
         usuario = super().save(commit=False)
         if self.cleaned_data.get("clave"):
             usuario.set_password(self.cleaned_data["clave"])
+        if getattr(self, "_firma", None):
+            usuario.firma = self._firma
+        elif self.cleaned_data.get("quitar_firma"):
+            usuario.firma = ""
         usuario.save()
         usuario.groups.set(self.cleaned_data["perfiles"])
         return usuario

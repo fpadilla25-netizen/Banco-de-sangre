@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block contenido %}
 <h1>{{ titulo }} <span class="sutil">› {% if instancia %}editar{% else %}nuevo{% endif %}</span></h1>
-<form method="post" class="tarjeta formulario">
+<form method="post" class="tarjeta formulario" enctype="multipart/form-data">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for campo in form %}
     <div class="campo">
       <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-      {{ campo }}
+      {% if campo.name == "firma_archivo" %}
+        {% if instancia.firma %}<img src="{{ instancia.firma }}" alt="Firma actual" class="firma">{% else %}<small class="sutil">Sin firma registrada.</small>{% endif %}
+      {% endif %}
+      {% if campo.name == "quitar_firma" and not instancia.firma %}<small class="sutil">—</small>{% else %}{{ campo }}{% endif %}
       {% if campo.help_text %}<small class="sutil">{{ campo.help_text }}</small>{% endif %}
       {% for e in campo.errors %}<small class="error">{{ e }}</small>{% endfor %}
     </div>

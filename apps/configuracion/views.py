@@ -47,7 +47,7 @@ class Lista(SoloAdministrador, View):
         return qs
 
     def form(self, request, instancia=None):
-        kwargs = {"instance": instancia, "data": request.POST or None}
+        kwargs = {"instance": instancia, "data": request.POST or None, "files": request.FILES or None}
         if "editor" in self.form_class.__init__.__code__.co_varnames:
             kwargs["editor"] = request.user
         return self.form_class(**kwargs)

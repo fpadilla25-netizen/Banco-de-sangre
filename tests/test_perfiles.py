@@ -71,3 +71,33 @@ def test_administrador_ve_todo(demo):
     u.groups.add(Perfil.objects.get(entidad=None, tipo_funcional="administrador"))
     assert claves_permitidas(u) is None
     assert "stock/existencias" in todas_las_claves()
+
+
+PNG_1x1 = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082"
+)
+
+
+def test_firma_del_usuario(client, demo):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.auditoria.models import RegistroAuditoria
+
+    client.force_login(Usuario.objects.get(username="admin"))
+    u = Usuario.objects.get(username="umt")
+    datos = {"username": "umt", "first_name": "Usuario UMT", "entidad": u.entidad_id, "is_active": "on",
+             "perfiles": [Perfil.objects.get(nombre="TM UMT").pk]}
+    r = client.post(f"/configuracion/usuarios/{u.pk}/", {**datos, "firma_archivo": SimpleUploadedFile("f.png", PNG_1x1, "image/png")})
+    assert r.status_code == 302
+    u.refresh_from_db()
+    assert u.firma.startswith("data:image/png;base64,")
+    cambio = RegistroAuditoria.objects.filter(modelo="core.Usuario", objeto_id=str(u.pk)).latest("pk").cambios
+    assert cambio["firma"][1].startswith("imagen sha256:")
+
+    r = client.post(f"/configuracion/usuarios/{u.pk}/", {**datos, "firma_archivo": SimpleUploadedFile("f.txt", b"hola", "text/plain")})
+    assert r.status_code == 200 and "PNG o JPG" in r.content.decode()
+
+    client.post(f"/configuracion/usuarios/{u.pk}/", {**datos, "quitar_firma": "on"})
+    u.refresh_from_db()
+    assert u.firma == ""
