@@ -54,9 +54,12 @@ El sistema es **multi-entidad**: una única gran base de datos a la que se conec
 | **Extraída** | Bolsa recién obtenida del donante, aún sin fraccionar. | En cuarentena |
 | **En cuarentena** | Estado normal de toda unidad nueva mientras espera que la analítica esté completa y validada. Existe físicamente, pero no se puede usar. | Pendiente de validar / Bloqueada / Descartada |
 | **Pendiente de validar** | Ya tiene resultados, pero aún no están todos validados. Sigue sin poder usarse. _(agregado 09-12-2026)_ | Disponible / Bloqueada / Descartada |
+| **Pendiente de etiqueta** | Analítica validada, pero aún sin su etiqueta final (p. ej. tras fraccionar o modificar). _(agregado 09-12-2026)_ | Disponible / Bloqueada / Descartada |
 | **Disponible** | Analítica validada y etiqueta final; se puede despachar o reservar. | Reservada / Despachada / Bloqueada / Descartada |
 | **Bloqueada** | Unidad retenida por un motivo puntual que se debe investigar: el donante resultó reactivo en una donación posterior (*lookback*), falla de temperatura del equipo donde estaba, alerta de un lote de bolsas, reacción en un paciente con otro componente del mismo donante. | Disponible (si se aclara) / Descartada |
-| **Reservada** | Asignada a un paciente por la UMT tras el estudio de compatibilidad. | Transfundida / Disponible (si se libera la reserva) |
+| **Reservada** | Asignada a un paciente por la UMT tras el estudio de compatibilidad. | Entregada para transfundir / Disponible (si se libera la reserva) |
+| **Entregada para transfundir** | Retirada por el servicio clínico para transfundir a su paciente (hora y quién retira). _(agregado 09-12-2026)_ | Transfundida / Devuelta |
+| **Vencida** | Superó su fecha de vencimiento sin usarse; el sistema la marca sola y no permite usarla. _(agregado 09-12-2026)_ | Descartada (causa vencimiento, REM C.1/C.2) |
 | **Despachada** | Enviada a otra entidad o servicio (en tránsito). Si el destino es una entidad del sistema, al confirmar la recepción entra a su stock. | Disponible (en la entidad de destino) / Devuelta / Transfundida |
 | **Devuelta** | Unidad despachada que vuelve sin usarse. Se evalúa (tiempo fuera, temperatura, integridad) antes de decidir. | Disponible / Descartada |
 | **Transfundida** | Administrada a un paciente. Estado final. | — |
@@ -364,7 +367,7 @@ Registro de lo que se va acordando en la revisión, módulo por módulo.
 | 08-12-2026 | Gestión de unidades | Fraccionamiento y etiquetado quedan en Gestión de unidades. |
 | 08-12-2026 | Pacientes | La reserva y el estudio de compatibilidad se hacen en la UMT (módulo Pacientes); Stock solo muestra el estado. |
 | 08-12-2026 | Multi-entidad | Una única base para muchas entidades, que se agregan de forma dinámica (mínimo 1, máximo según recursos). |
-| 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Pendiente de validar (agregado 09-12-2026), Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
+| 08-12-2026 | Estados de la unidad | Aprobados: Extraída, En cuarentena, Pendiente de validar, Pendiente de etiqueta, Entregada para transfundir y Vencida (agregados 09-12-2026), Disponible, Bloqueada, Reservada, Despachada, Devuelta, Transfundida y Descartada. **Punto 4 cerrado.** |
 | 08-12-2026 | Contacto | Convocatorias con filtros por motivo (p. ej. bajo stock) y grupo; citas por todos los medios; canales correo, SMS, WhatsApp y llamada. |
 | 08-12-2026 | Contacto | No se convoca a rechazados, salvo rechazo temporal ya cumplido a la fecha de la invitación. |
 | 08-12-2026 | Contacto | Se hacen colectas extramuros: se gestionan como campañas. Cada canal tiene requisitos de activación documentados. |
