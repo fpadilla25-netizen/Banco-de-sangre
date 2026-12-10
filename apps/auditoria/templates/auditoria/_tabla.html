@@ -1,0 +1,18 @@
+<table class="tarjeta">
+  <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Entidad</th><th>Acción</th><th>Tipo</th><th>Objeto</th><th>Cambios</th></tr></thead>
+  <tbody>
+  {% for r in pagina %}
+    <tr>
+      <td>{{ r.fecha|date:"d-m-Y H:i:s" }}</td><td>{{ r.usuario_texto }}</td><td>{{ r.entidad|default:"" }}</td>
+      <td>{{ r.get_accion_display }}</td><td>{{ r.modelo }}</td><td>{{ r.objeto }}</td>
+      <td><details><summary>{{ r.cambios|length }} campo(s)</summary>
+        <ul>{% for campo, valores in r.cambios.items %}<li><b>{{ campo }}</b>: {{ valores.0|default:"—" }} → {{ valores.1|default:"—" }}</li>{% endfor %}</ul>
+      </details></td>
+    </tr>
+  {% empty %}<tr><td colspan="7">Sin registros.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="paginas">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+  {% if pagina.has_previous %}<a hx-get="?pagina={{ pagina.previous_page_number }}" hx-include=".filtros" hx-target="#tabla" href="#">Anterior</a>{% endif %}
+  {% if pagina.has_next %}<a hx-get="?pagina={{ pagina.next_page_number }}" hx-include=".filtros" hx-target="#tabla" href="#">Siguiente</a>{% endif %}
+</p>

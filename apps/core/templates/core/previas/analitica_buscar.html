@@ -1,0 +1,46 @@
+{# Vista previa con datos de ejemplo; se reemplaza por la función real en su etapa. #}
+<h1>Buscar información</h1>
+<section class="tarjeta"><div class="fila">
+  <label><span><input type="radio" name="modo" value="unidad" checked> Por unidad</span></label>
+  <label><span><input type="radio" name="modo" value="lote"> Por lote</span></label>
+  <label style="flex:1" data-modo="unidad">Lee el tubo<input class="lectura" value="D0001238"></label>
+  <label data-modo="lote" hidden>Filtrar por<select id="filtro-lote"><option value="numero">Rango de N° de muestra</option><option value="fecha">Rango de fechas de muestra</option></select></label>
+  <label data-modo="lote" hidden>Desde<input id="lote-desde" value="D0001230"></label>
+  <label data-modo="lote" hidden>Hasta<input id="lote-hasta" value="D0001240"></label>
+  <span class="boton" data-modo="lote" hidden>Buscar</span>
+</div></section>
+
+<div data-modo="unidad">
+<section class="tarjeta" style="margin-top:12px"><div class="cab"><div>N° donación<b>D0001238</b></div><div>Donante<b>Juan Pérez S.</b></div><div>Donación<b>Sangre total · Altruista</b></div><div>Fecha de muestra<b>08-12-2026 16:20</b></div>
+<div>Grupo<b>O+ (clasificada)</b></div><div>Producto base<b><span class="est e-pend">Pendiente de validar</span></b></div><div>Perfil<b>Serología: repetición en curso</b></div><div>Pruebas<b>9 · 6 validadas</b></div></div></section>
+<table class="tarjeta" style="margin-top:12px"><thead><tr><th>Sección</th><th>Prueba</th><th>Resultado</th><th>Origen</th><th>Validación</th></tr></thead><tbody>
+<tr><td>Inmunohematología</td><td>ABO/Rh</td><td>O+</td><td>Erytra</td><td class="ok">✓ TM R. Soto · 08-12 18:02</td></tr>
+<tr><td>Inmunohematología</td><td>Escrutinio de anticuerpos</td><td>Negativo</td><td>Erytra</td><td class="ok">✓ TM R. Soto · 08-12 18:02</td></tr>
+<tr><td>Inmunohematología</td><td>Grupo confirmatorio</td><td>O+</td><td>Manual</td><td class="ok">✓ TM R. Soto · 08-12 18:05</td></tr>
+<tr><td>Serología</td><td>VIH 1/2 Ag/Ac</td><td>No reactivo</td><td>ARCHITECT</td><td class="ok">✓ TM L. Díaz · 09-12 08:40</td></tr>
+<tr><td>Serología</td><td>HBsAg</td><td class="mal">Reactivo (S/CO 1,4)</td><td>ARCHITECT</td><td>Inicial · generó repetición</td></tr>
+<tr><td>Serología</td><td>↳ HBsAg duplicado 1</td><td>No reactivo</td><td>ARCHITECT</td><td>Sin validar</td></tr>
+<tr><td>Serología</td><td>↳ HBsAg duplicado 2</td><td>—</td><td>ARCHITECT</td><td>Pendiente</td></tr>
+<tr><td>Serología</td><td>VHC · Sífilis · Chagas · HTLV</td><td>No reactivo</td><td>ARCHITECT</td><td class="ok">✓ TM L. Díaz · 09-12 08:40</td></tr>
+<tr><td>NAT</td><td>Pool P-0412 (VIH/VHB/VHC)</td><td>No reactivo</td><td>Panther</td><td class="ok">✓ TM L. Díaz · 09-12 09:15</td></tr></tbody></table>
+</div>
+
+<div data-modo="lote" hidden>
+<table class="tarjeta" style="margin-top:12px"><thead><tr><th>N° donación</th><th>Fecha muestra</th><th>Grupo</th><th>IH</th><th>Serología</th><th>NAT</th><th>Estado del perfil</th></tr></thead><tbody>
+<tr><td>D0001230</td><td>08-12-2026</td><td>O+</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001231</td><td>08-12-2026</td><td>A+</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001232</td><td>08-12-2026</td><td>O+</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001233</td><td>08-12-2026</td><td>B+</td><td>✓</td><td>✓</td><td>pendiente</td><td><span class='est e-pend'>Pendiente de validar</span></td></tr><tr><td>D0001234</td><td>08-12-2026</td><td>O−</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001235</td><td>08-12-2026</td><td>A+</td><td>✓</td><td>reactivo VHC</td><td>—</td><td><span class='est e-bloq'>Reactivo · envío ISP</span></td></tr><tr><td>D0001236</td><td>08-12-2026</td><td>O+</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001237</td><td>08-12-2026</td><td>AB+</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001238</td><td>08-12-2026</td><td>O+</td><td>✓</td><td>repetición</td><td>✓</td><td><span class='est e-pend'>Repetición en curso</span></td></tr><tr><td>D0001239</td><td>08-12-2026</td><td>A−</td><td>✓</td><td>✓</td><td>✓</td><td><span class='est e-disp'>Validado</span></td></tr><tr><td>D0001240</td><td>08-12-2026</td><td>A+</td><td>—</td><td>—</td><td>—</td><td><span class='est e-cuar'>Sin resultados</span></td></tr></tbody></table>
+</div>
+<script>
+(function () {
+  function modo() {
+    var m = document.querySelector('input[name=modo]:checked').value;
+    document.querySelectorAll('[data-modo]').forEach(function (e) { e.hidden = e.dataset.modo !== m; });
+  }
+  document.querySelectorAll('input[name=modo]').forEach(function (r) { r.addEventListener('change', modo); });
+  document.getElementById('filtro-lote').addEventListener('change', function () {
+    var fecha = this.value === 'fecha', d = document.getElementById('lote-desde'), h = document.getElementById('lote-hasta');
+    d.type = h.type = fecha ? 'date' : 'text';
+    d.value = fecha ? '2026-12-08' : 'D0001230'; h.value = fecha ? '2026-12-09' : 'D0001240';
+  });
+  modo();
+})();
+</script>

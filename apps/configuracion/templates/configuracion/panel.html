@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Configuración <span class="sutil">› todo lo configurable, por proceso</span></h1>
+<p class="sutil">Cada cambio que hagas aquí queda registrado en la auditoría con fecha, hora y usuario. Lo que aún no está disponible indica la etapa del plan en que llega.</p>
+<div class="grilla">
+{% for p in procesos %}
+  <section class="tarjeta">
+    <h2>{{ p.nombre }} <span class="sutil">· {{ p.listos }} de {{ p.items|length }} disponibles</span></h2>
+    <ul class="mapa">
+    {% for i in p.items %}
+      <li>
+        {% if i.url %}<a href="{{ i.url }}">{{ i.titulo }}</a>{% else %}<span>{{ i.titulo }}</span>{% endif %}
+        <span class="chip">{{ i.tipo }}</span>
+        {% if i.url %}<span class="chip ok">Disponible</span>{% else %}<span class="chip">Etapa {{ i.etapa }}</span>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

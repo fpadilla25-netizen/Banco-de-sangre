@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Personalizar panel <span class="sutil">› elige qué ver y en qué orden</span></h1>
+<form method="post" class="tarjeta">
+  {% csrf_token %}
+  <table>
+    <thead><tr><th>Mostrar</th><th>Orden</th><th>Indicador</th><th>Proceso</th><th>Datos desde</th></tr></thead>
+    <tbody>
+    {% for o in opciones %}
+      <tr>
+        <td><input type="checkbox" name="widget" value="{{ o.clave }}" {% if o.elegido %}checked{% endif %}></td>
+        <td><input type="number" min="1" name="orden_{{ o.clave }}" value="{{ o.orden }}" style="width:70px"></td>
+        <td>{{ o.titulo }}</td><td>{{ o.proceso }}</td>
+        <td>{% if o.etapa == 0 %}<span class="chip ok">Disponible</span>{% else %}<span class="chip">Etapa {{ o.etapa }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="acciones">
+    <button class="boton">Guardar mi panel</button>
+    <button class="boton secundario" name="restablecer" value="1">Volver al panel de mi centro</button>
+    <a href="{% url 'inicio' %}">Cancelar</a>
+  </p>
+</form>
+{% endblock %}
