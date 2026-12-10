@@ -200,7 +200,8 @@ def busqueda(request):
             qs = qs.filter(numero_documento__icontains=valor.upper().replace(".", ""))
         elif por == "nombre":
             for parte in valor.split():
-                qs = qs.filter(Q(nombres__icontains=parte) | Q(apellido_paterno__icontains=parte) | Q(apellido_materno__icontains=parte))
+                qs = qs.filter(Q(nombres__unaccent__icontains=parte) | Q(apellido_paterno__unaccent__icontains=parte)
+                               | Q(apellido_materno__unaccent__icontains=parte))
         elif por == "donante":
             qs = qs.filter(numero__iexact=valor)
         elif por == "donacion":

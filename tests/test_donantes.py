@@ -93,7 +93,7 @@ def test_hb_baja_no_queda_apto_ni_recibe_numero(client, demo):
 
 def test_busqueda_por_nombre_y_ficha(client, demo):
     client.force_login(demo["u"])
-    r = client.get("/donantes/busqueda/", {"por": "nombre", "valor": "maría gonzález"})
+    r = client.get("/donantes/busqueda/", {"por": "nombre", "valor": "maria gonzalez"})  # sin tildes
     assert r.status_code == 302
     html = client.get(r.url).content.decode()
     assert "Concepción" in html and "Rechazada" in html and "Aceptada" in html
