@@ -121,10 +121,18 @@ class CatalogoForm(forms.ModelForm):
         fields = ["codigo", "nombre", "descripcion"]
 
 
+CATALOGOS_CON_DURACION = {"causa_rechazo"}
+
+
 class ElementoForm(forms.ModelForm):
     class Meta:
         model = ElementoCatalogo
-        fields = ["codigo", "nombre", "orden", "activo"]
+        fields = ["codigo", "nombre", "orden", "duracion_dias", "activo"]
+
+    def __init__(self, *args, catalogo=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if catalogo is None or catalogo.codigo not in CATALOGOS_CON_DURACION:
+            del self.fields["duracion_dias"]
 
 
 class ParametrosForm(forms.Form):

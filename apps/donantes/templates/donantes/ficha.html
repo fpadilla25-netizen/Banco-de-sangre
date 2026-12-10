@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ d }} <span class="sutil">› {{ d.numero }}</span></h1>
+<div class="dos" style="grid-template-columns:1fr 1fr">
+<section class="tarjeta">
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px">
+    <div class="grupo-grande">{{ d.grupo|default:"—" }}</div>
+    <div>{% if vigente %}<b class="mal">Rechazo vigente{% if vigente.rechazo_hasta %} hasta el {{ vigente.rechazo_hasta|date:"d-m-Y" }}{% else %} permanente{% endif %}</b><br><span class="sutil">{{ vigente.causa_rechazo }}</span>
+         {% elif proxima and proxima > hoy %}<b>Puede donar desde el {{ proxima|date:"d-m-Y" }}</b>
+         {% else %}<b class="ok">Puede donar</b>{% endif %}</div>
+  </div>
+  <div class="cab" style="grid-template-columns:1fr 1fr">
+    <div>Documento<b>{{ d.tipo_documento.codigo }} {{ d.numero_documento }}</b></div><div>Fecha de nacimiento<b>{{ d.fecha_nacimiento|date:"d-m-Y" }} ({{ d.edad }} años)</b></div>
+    <div>Identidad de género<b>{{ d.identidad_genero }}</b></div><div>Sexo de referencia clínica<b>{{ d.get_sexo_display }}{% if d.sexo_referencia != d.sexo %} → {% if d.sexo_referencia == "M" %}Mujer{% else %}Hombre{% endif %}{% endif %}</b></div>
+    <div>Pueblo originario<b>{{ d.pueblo_originario }}</b></div><div>País de nacimiento<b>{{ d.pais_nacimiento }}</b></div>
+  </div>
+  <h2 style="margin-top:16px">Contacto</h2>
+  <div class="cab" style="grid-template-columns:1fr 1fr">
+    <div style="grid-column:1/3">Dirección<b>{{ d.direccion|default:"—" }}</b></div>
+    <div>Comuna<b>{{ d.comuna|default:"—" }}</b></div><div>Región<b>{{ d.region|default:"—" }}</b></div>
+    <div>Celular<b>{{ d.celular|default:"—" }}</b></div><div>Teléfono<b>{{ d.telefono|default:"—" }}</b></div>
+    <div style="grid-column:1/3">Correo<b>{{ d.correo|default:"—" }}</b></div>
+    <div style="grid-column:1/3">Acepta contacto por<b>{{ d.canales|join:", "|default:"Ningún canal" }}</b></div>
+  </div>
+  <p style="margin-top:12px"><a class="boton secundario" href="{% url 'donantes:editar' d.pk %}">Actualizar datos</a>
+     <a class="boton" href="{% url 'donantes:registro' %}?tipo_documento={{ d.tipo_documento_id }}&numero_documento={{ d.numero_documento|urlencode }}">Registrar asistencia</a></p>
+  <p class="sutil">Registrado en {{ d.entidad_registro }} el {{ d.creado|date:"d-m-Y" }}.</p>
+</section>
+<section class="tarjeta"><h2>Historial <span class="sutil">· {{ historial|length }} asistencia{{ historial|length|pluralize }}</span></h2>
+  <table><thead><tr><th>Fecha</th><th>N° donación</th><th>Clase y tipo</th><th>Donación</th></tr></thead><tbody>
+  {% for a in historial %}
+    <tr><td>{{ a.llegada|date:"d-m-Y" }}</td><td>{% if a.entidad_id == user.entidad_id or user.is_superuser %}<a href="{% url 'donantes:asistencia' a.pk %}">{{ a.numero_donacion|default:"—" }}</a>{% else %}{{ a.numero_donacion|default:"—" }}{% endif %}</td>
+      <td>{{ a.get_clase_display }} · {{ a.get_tipo_display }}</td>
+      <td>{% if a.estado == "rechazada" %}<span class="est e-bloq" title="{{ a.causa_rechazo }}">Rechazada</span>{% elif a.aceptada %}<span class="est e-disp">Aceptada</span>{% else %}<span class="est e-pend">En atención</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="sutil">Sin asistencias.</td></tr>{% endfor %}
+  </tbody></table>
+</section></div>
+{% endblock %}

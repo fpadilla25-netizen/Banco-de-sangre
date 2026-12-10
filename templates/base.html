@@ -23,11 +23,11 @@
   </header>
   {% for m in modulos_menu %}{% if m.clave == modulo and m.sub %}
     <nav class="submenu" aria-label="Submenú de {{ m.titulo }}">
-      {% for s in m.sub %}<a href="{{ s.url }}" class="{% if s.url == request.path %}activo{% endif %}">{{ s.titulo }}</a>{% endfor %}
+      {% for s in m.sub %}<a href="{{ s.url }}" class="{% if s.activo %}activo{% endif %}">{{ s.titulo }}</a>{% endfor %}
     </nav>
   {% endif %}{% endfor %}
   <main class="contenido">
-    {% if messages %}{% for msg in messages %}<div class="aviso">{{ msg }}</div>{% endfor %}{% endif %}
+    {% if messages %}{% for msg in messages %}<div class="aviso {{ msg.tags }}">{{ msg }}</div>{% endfor %}{% endif %}
     {% block contenido %}{% endblock %}
   </main>
 </body>

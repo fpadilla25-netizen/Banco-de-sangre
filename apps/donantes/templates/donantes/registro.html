@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Registro de donación</h1>
+<form method="get" class="tarjeta">
+  <div class="fila">
+    <label>Tipo de documento{{ form.tipo_documento }}</label>
+    <label style="flex:1">Número (lee o digita){{ form.numero_documento }}</label>
+    <button class="boton">Buscar</button>
+  </div>
+  {% for e in form.numero_documento.errors %}<small class="error">{{ e }}</small>{% endfor %}
+</form>
+
+{% if buscado and not donante %}
+  <section class="tarjeta" style="margin-top:12px">
+    <h2>No hay un donante con ese documento</h2>
+    <p><a class="boton" href="{% url 'donantes:donante_nuevo' %}?tipo_documento={{ form.cleaned_data.tipo_documento.pk }}&numero_documento={{ form.cleaned_data.numero_documento|urlencode }}">Crear ficha de registro</a></p>
+  </section>
+{% endif %}
+
+{% if donante %}
+<div class="dos" style="margin-top:12px">
+  <section class="tarjeta">
+    <h2>{{ donante }} <span class="sutil">· {{ donante.numero }}</span></h2>
+    <div class="cab" style="grid-template-columns:repeat(3,1fr)">
+      <div>Documento<b>{{ donante.tipo_documento.codigo }} {{ donante.numero_documento }}</b></div>
+      <div>Edad<b>{{ donante.edad }} años</b></div>
+      <div>Grupo<b>{{ donante.grupo|default:"Sin clasificar" }}</b></div>
+    </div>
+    {% if motivos %}
+      <div class="aviso previa" style="margin-top:12px"><b>No puede donar hoy:</b><ul>{% for m in motivos %}<li>{{ m }}</li>{% endfor %}</ul></div>
+    {% elif nueva %}
+      <h2 style="margin-top:16px">Registrar asistencia</h2>
+      <form method="post" action="{% url 'donantes:nueva_asistencia' donante.pk %}">{% csrf_token %}
+        {{ nueva.non_field_errors }}
+        {% include "donantes/_campos.html" with campos=nueva %}
+        <p><button class="boton">Registrar asistencia y continuar</button></p>
+      </form>
+    {% endif %}
+    <p><a href="{% url 'donantes:ficha' donante.pk %}">Ver ficha completa</a> · <a href="{% url 'donantes:editar' donante.pk %}">Actualizar datos</a></p>
+  </section>
+  <section class="tarjeta">
+    <h2>Última atención</h2>
+    {% with ultima=donante.asistencias.first %}
+      {% if ultima %}<p>{{ ultima.llegada|date:"d-m-Y H:i" }} · {{ ultima.get_clase_display }} · <b>{% if ultima.aceptada %}Aceptada{% else %}{{ ultima.get_estado_display }}{% endif %}</b></p>
+      {% else %}<p class="sutil">Primera vez que dona.</p>{% endif %}
+    {% endwith %}
+  </section>
+</div>
+{% endif %}
+
+{% if abiertas %}
+<section class="tarjeta" style="margin-top:12px">
+  <h2>Atenciones abiertas en tu centro</h2>
+  <table><thead><tr><th>Llegada</th><th>Donante</th><th>Clase</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for a in abiertas %}<tr><td>{{ a.llegada|date:"d-m H:i" }}</td><td>{{ a.donante }}</td><td>{{ a.get_clase_display }}</td><td>{{ a.get_estado_display }}{% if a.numero_donacion %} · {{ a.numero_donacion }}{% endif %}</td><td><a href="{% url 'donantes:asistencia' a.pk %}">Continuar</a></td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endif %}
+{% endblock %}

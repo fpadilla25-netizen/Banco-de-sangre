@@ -45,3 +45,23 @@ def puede_opcion(usuario, modulo, sub):
 
 def modulo_por_clave(clave):
     return next((m for m in MODULOS if m["clave"] == clave), None)
+
+
+def exige_opcion(clave_modulo, titulo_opcion):
+    """Decorador: la vista solo se abre si el perfil del usuario ve esa opción (si no, 404)."""
+    from functools import wraps
+
+    from django.contrib.auth.decorators import login_required
+    from django.http import Http404
+
+    def decorador(vista):
+        @login_required
+        @wraps(vista)
+        def envoltura(request, *args, **kwargs):
+            modulo = modulo_por_clave(clave_modulo)
+            sub = next((x for x in modulo["sub"] if x["titulo"] == titulo_opcion), None) if modulo else None
+            if sub is None or not puede_opcion(request.user, modulo, sub):
+                raise Http404
+            return vista(request, *args, **kwargs)
+        return envoltura
+    return decorador

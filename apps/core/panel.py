@@ -31,10 +31,31 @@ def _usuarios_activos(usuario):
         **({} if usuario.is_superuser else {"entidad_id": usuario.entidad_id})).count()}
 
 
+def _donantes_hoy(usuario):
+    from django.utils import timezone
+
+    from apps.donantes.models import Asistencia
+
+    hoy = Asistencia.objects.para_usuario(usuario).filter(llegada__date=timezone.localdate())
+    return {"valor": hoy.count()}
+
+
+def _rechazos_hoy(usuario):
+    from django.db.models import Count
+    from django.utils import timezone
+
+    from apps.donantes.models import Asistencia
+
+    filas = (Asistencia.objects.para_usuario(usuario)
+             .filter(llegada__date=timezone.localdate(), estado=Asistencia.Estado.RECHAZADA)
+             .values("causa_rechazo__nombre").annotate(n=Count("id")).order_by("-n"))
+    return {"items": [f"{f['causa_rechazo__nombre']}: {f['n']}" for f in filas] or ["Sin rechazos hoy."]}
+
+
 WIDGETS = {
     # Centro de sangre
-    "donantes_hoy": {"titulo": "Donantes atendidos hoy", "proceso": "Donantes", "tipo": KPI, "etapa": 1},
-    "donantes_rechazados": {"titulo": "Rechazos de hoy por causa", "proceso": "Donantes", "tipo": LISTA, "etapa": 1},
+    "donantes_hoy": {"titulo": "Donantes atendidos hoy", "proceso": "Donantes", "tipo": KPI, "etapa": 1, "datos": _donantes_hoy},
+    "donantes_rechazados": {"titulo": "Rechazos de hoy por causa", "proceso": "Donantes", "tipo": LISTA, "etapa": 1, "datos": _rechazos_hoy},
     "citas_hoy": {"titulo": "Citas de hoy", "proceso": "Contacto", "tipo": TABLA, "etapa": 6},
     "pendientes_analitica": {"titulo": "Donaciones con pruebas pendientes", "proceso": "Analítica", "tipo": KPI, "etapa": 2},
     "reactivos_pendientes": {"titulo": "Reactivos en estudio y envíos ISP pendientes", "proceso": "Analítica", "tipo": TABLA, "etapa": 2},

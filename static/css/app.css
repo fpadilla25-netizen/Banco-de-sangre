@@ -85,3 +85,9 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 [hidden] { display: none !important; }
 .grupo-grande { font-size: 40px; font-weight: 800; color: var(--rojo); border: 3px solid var(--rojo); border-radius: 12px; min-width: 96px; padding: 6px 12px; text-align: center; line-height: 1.1; }
 .firma { display: block; max-width: 260px; max-height: 110px; border: 1px dashed var(--borde); border-radius: 6px; padding: 6px; background: #fff; margin: 4px 0; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-bottom: 8px; }
+.rejilla .campo { display: flex; flex-direction: column; gap: 4px; }
+.rejilla .campo input:not([type=checkbox]), .rejilla .campo select, .rejilla .campo textarea { width: 100%; }
+.formulario-ancho h2 { margin-top: 18px; }
+.rejilla .campo-check { flex-direction: row; align-items: center; }
+.aviso.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }

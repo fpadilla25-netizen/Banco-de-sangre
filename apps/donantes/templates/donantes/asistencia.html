@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Registro de donación <span class="sutil">› {{ d }}</span></h1>
+<div class="pasos">{% for t, hecho, actual in pasos %}<span class="{% if actual %}actual{% elif hecho %}hecho{% endif %}">{{ t }}</span>{% endfor %}</div>
+<div class="dos">
+<div>
+{% if paso == "cuestionario" %}
+  <section class="tarjeta"><h2>Cuestionario</h2>
+    <p class="sutil">El cuestionario dinámico configurable (preguntas, versiones y rechazos automáticos por respuesta) se agrega en el siguiente paso de esta etapa. Por ahora se confirma aquí.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="cuestionario">
+      {{ cuestionario.non_field_errors }}
+      {% include "donantes/_campos.html" with campos=cuestionario %}
+      <p><button class="boton">Continuar al examen médico</button></p>
+    </form>
+  </section>
+{% elif paso == "examen" %}
+  <section class="tarjeta"><h2>Examen médico</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="examen">
+      {% include "donantes/_campos.html" with campos=examen %}
+      {% if fuera %}<div class="aviso previa"><b>Fuera de rango:</b><ul>{% for t, c in fuera %}<li>{{ t }}</li>{% endfor %}</ul>Corrige si fue un error de digitación o registra el rechazo.</div>
+      {% else %}<p class="sutil">Si todo está en rango, el donante queda apto y se le asigna el número de donación. Los rangos se configuran en Administración › Parámetros.</p>{% endif %}
+      <p><button class="boton">Evaluar{% if not fuera %} y asignar número de donación{% endif %}</button></p>
+    </form>
+  </section>
+{% elif paso == "extraccion" %}
+  <section class="tarjeta"><h2>Extracción <span class="sutil">· N° {{ a.numero_donacion }}</span></h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="extraccion">
+      {% include "donantes/_campos.html" with campos=extraccion %}
+      <p class="sutil">Al grabar la extracción se creará el producto base en cuarentena y el perfil analítico (se conecta en las etapas 2 y 3).</p>
+      <p><button class="boton">Grabar extracción</button></p>
+    </form>
+  </section>
+{% else %}
+  <section class="tarjeta"><h2>{% if a.estado == "rechazada" %}Rechazado{% else %}{{ a.get_estado_display }}{% endif %}</h2>
+    {% if a.estado == "rechazada" %}
+      <p><b class="mal">{{ a.causa_rechazo }}</b> · {% if a.rechazo_hasta %}hasta el {{ a.rechazo_hasta|date:"d-m-Y" }}{% else %}permanente{% endif %}</p>
+      {% if a.rechazo_detalle %}<p class="sutil">{{ a.rechazo_detalle }}</p>{% endif %}
+    {% else %}
+      <div class="cab" style="grid-template-columns:repeat(3,1fr)">
+        <div>N° donación<b>{{ a.numero_donacion }}</b></div><div>Bolsa<b>{{ a.bolsa }} · lote {{ a.lote_bolsa }}</b></div><div>Volumen<b>{{ a.volumen_ml }} mL</b></div>
+        <div>Inicio<b>{{ a.inicio_extraccion|date:"d-m H:i" }}</b></div><div>Fin<b>{{ a.fin_extraccion|date:"d-m H:i"|default:"—" }}</b></div><div>Extrajo<b>{{ a.extraido_por.get_full_name|default:a.extraido_por }}</b></div>
+      </div>
+      {% if a.causa_no_terminada %}<p class="mal">No terminada: {{ a.causa_no_terminada }}</p>{% endif %}
+    {% endif %}
+    <p><a class="boton" href="{% url 'donantes:registro' %}">Atender a otro donante</a> <a href="{% url 'donantes:ficha' d.pk %}">Ver ficha</a></p>
+  </section>
+{% endif %}
+
+{% if a.estado == "en_curso" %}
+  <details class="tarjeta" style="margin-top:12px" {% if fuera %}open{% endif %}><summary><b>Rechazar</b> <span class="sutil">(cuestionario o examen)</span></summary>
+    <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="rechazar">
+      {% include "donantes/_campos.html" with campos=rechazo %}
+      <p><button class="boton secundario">Registrar rechazo</button></p>
+    </form>
+  </details>
+{% endif %}
+
+{% if a.estado != "en_curso" and a.estado != "rechazada" %}
+  <details class="tarjeta" style="margin-top:12px" {% if a.reacciones.exists %}open{% endif %}><summary><b>Reacciones adversas</b> <span class="sutil">({{ a.reacciones.count }})</span></summary>
+    {% if a.reacciones.exists %}<ul>{% for r in a.reacciones.all %}<li>{{ r.tipo }} · {{ r.get_gravedad_display }} · {{ r.get_momento_display }}{% if r.manejo %} · {{ r.manejo }}{% endif %} <span class="sutil">({{ r.registrado|date:"d-m H:i" }}, {{ r.registrado_por }})</span></li>{% endfor %}</ul>{% endif %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="accion" value="reaccion">
+      {% include "donantes/_campos.html" with campos=reaccion %}
+      <p><button class="boton secundario">Agregar reacción</button></p>
+    </form>
+  </details>
+{% endif %}
+</div>
+
+<section class="tarjeta"><h2>Asistencia</h2>
+  <div class="cab" style="grid-template-columns:1fr 1fr">
+    <div>Documento<b>{{ d.tipo_documento.codigo }} {{ d.numero_documento }}</b></div><div>Llegada<b>{{ a.llegada|date:"d-m-Y H:i" }}</b></div>
+    <div>Clase<b>{{ a.get_clase_display }}{% if a.tipo_aferesis %} · {{ a.tipo_aferesis }}{% endif %}</b></div><div>Tipo<b>{{ a.get_tipo_display }}</b></div>
+    {% if a.paciente_reposicion %}<div style="grid-column:1/3">Paciente<b>{{ a.paciente_reposicion }}</b></div>{% endif %}
+    <div>Edad<b>{{ d.edad }} años</b></div><div>Sexo de referencia<b>{% if d.sexo_referencia == "M" %}Mujer{% else %}Hombre{% endif %}</b></div>
+    <div>Grupo histórico<b>{{ d.grupo|default:"—" }}</b></div><div>Consejería VIH pre<b>{{ a.consejeria_vih|yesno:"Sí,No" }}</b></div>
+    {% if a.peso %}<div style="grid-column:1/3">Examen<b>{{ a.peso }} kg · PA {{ a.pas }}/{{ a.pad }} · pulso {{ a.pulso }} · {{ a.temperatura }} °C · Hb {{ a.hemoglobina }}</b></div>{% endif %}
+    <div>Atendió<b>{{ a.atendido_por.get_full_name|default:a.atendido_por }}</b></div><div>Centro<b>{{ a.entidad }}</b></div>
+  </div>
+</section>
+</div>
+<script>
+// Propone la fecha de término del rechazo según la duración de la causa (vacía = permanente).
+(function () {
+  var dur = {{ duraciones|safe }}, c = document.getElementById("id_causa_rechazo"), h = document.getElementById("id_rechazo_hasta");
+  if (!c || !h) return;
+  c.addEventListener("change", function () {
+    var d = dur[c.value]; if (d === undefined) return;
+    if (d === null) { h.value = ""; return; }
+    var f = new Date(); f.setDate(f.getDate() + d); h.value = f.toISOString().slice(0, 10);
+  });
+})();
+</script>
+{% endblock %}

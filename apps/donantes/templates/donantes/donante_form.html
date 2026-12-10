@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="tarjeta formulario-ancho">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for titulo_sec, campos in form.secciones %}
+    <h2>{{ titulo_sec }}</h2>
+    {% include "donantes/_campos.html" with campos=campos %}
+  {% endfor %}
+  <p class="sutil">Terapia hormonal: si una persona trans tiene terapia estable por el tiempo del parámetro, las reglas de hemoglobina e intervalos usan el sexo de su identidad; si no, el sexo registral.</p>
+  <div class="acciones"><button class="boton">Guardar</button> <a href="{% if donante %}{% url 'donantes:ficha' donante.pk %}{% else %}{% url 'donantes:registro' %}{% endif %}">Cancelar</a></div>
+</form>
+{% endblock %}

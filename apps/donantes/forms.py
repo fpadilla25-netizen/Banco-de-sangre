@@ -1,0 +1,140 @@
+from django import forms
+from django.utils import timezone
+
+from apps.configuracion.models import ElementoCatalogo
+
+from .models import Asistencia, Donante, ReaccionDonante
+
+
+def _elementos(codigo):
+    return ElementoCatalogo.objects.filter(catalogo__codigo=codigo, activo=True)
+
+
+class BuscarDocumentoForm(forms.Form):
+    tipo_documento = forms.ModelChoiceField(label="Tipo de documento", queryset=_elementos("tipo_documento"), empty_label=None)
+    numero_documento = forms.CharField(label="Número", max_length=30)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo_documento"].queryset = _elementos("tipo_documento")
+        self.fields["numero_documento"].widget.attrs.update({"autofocus": True, "class": "lectura"})
+
+
+class DonanteForm(forms.ModelForm):
+    class Meta:
+        model = Donante
+        fields = [
+            "tipo_documento", "numero_documento", "nombres", "apellido_paterno", "apellido_materno", "fecha_nacimiento",
+            "sexo", "identidad_genero", "terapia_hormonal", "pueblo_originario", "pais_nacimiento",
+            "direccion", "comuna", "region", "celular", "telefono", "correo",
+            "acepta_sms", "acepta_whatsapp", "acepta_correo", "observaciones",
+        ]
+        widgets = {"fecha_nacimiento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+                   "observaciones": forms.Textarea(attrs={"rows": 2})}
+
+    grupos = [
+        ("Identificación", ["tipo_documento", "numero_documento", "nombres", "apellido_paterno", "apellido_materno", "fecha_nacimiento"]),
+        ("Sexo, identidad y origen", ["sexo", "identidad_genero", "terapia_hormonal", "pueblo_originario", "pais_nacimiento"]),
+        ("Contacto", ["direccion", "comuna", "region", "celular", "telefono", "correo"]),
+        ("Consentimientos de contacto", ["acepta_sms", "acepta_whatsapp", "acepta_correo"]),
+        ("Otros", ["observaciones"]),
+    ]
+
+    def secciones(self):
+        return [(titulo, [self[c] for c in campos]) for titulo, campos in self.grupos]
+
+
+class NuevaAsistenciaForm(forms.ModelForm):
+    class Meta:
+        model = Asistencia
+        fields = ["llegada", "clase", "tipo_aferesis", "tipo", "paciente_reposicion"]
+        widgets = {"llegada": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            self.initial.setdefault("llegada", timezone.localtime().replace(second=0, microsecond=0))
+        self.fields["llegada"].input_formats = ["%Y-%m-%dT%H:%M"]
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("clase") == Asistencia.Clase.AFERESIS and not datos.get("tipo_aferesis"):
+            self.add_error("tipo_aferesis", "Indica el tipo de aféresis.")
+        if datos.get("tipo") == Asistencia.Tipo.REPOSICION and not datos.get("paciente_reposicion"):
+            self.add_error("paciente_reposicion", "Indica el paciente por el que viene a donar.")
+        return datos
+
+
+class CuestionarioForm(forms.ModelForm):
+    class Meta:
+        model = Asistencia
+        fields = ["consejeria_vih", "cuestionario_ok"]
+
+    def clean(self):
+        datos = super().clean()
+        if not datos.get("cuestionario_ok"):
+            raise forms.ValidationError("Si el cuestionario tiene una causa de rechazo, usa «Rechazar» e indica la causa.")
+        return datos
+
+
+class ExamenForm(forms.ModelForm):
+    class Meta:
+        model = Asistencia
+        fields = ["peso", "pas", "pad", "pulso", "temperatura", "hemoglobina"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in self.fields.values():
+            f.required = True
+
+
+class RechazoForm(forms.ModelForm):
+    class Meta:
+        model = Asistencia
+        fields = ["causa_rechazo", "rechazo_hasta", "rechazo_detalle"]
+        widgets = {"rechazo_hasta": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["causa_rechazo"].required = True
+        self.fields["causa_rechazo"].queryset = _elementos("causa_rechazo")
+        self.fields["rechazo_hasta"].help_text = "Se propone según la duración de la causa. Vacío = rechazo permanente."
+
+
+class ExtraccionForm(forms.ModelForm):
+    no_terminada = forms.BooleanField(label="La donación no se terminó", required=False)
+
+    class Meta:
+        model = Asistencia
+        fields = ["bolsa", "lote_bolsa", "inicio_extraccion", "fin_extraccion", "volumen_ml", "brazo", "tubos", "causa_no_terminada"]
+        widgets = {"inicio_extraccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+                   "fin_extraccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for c in ["bolsa", "lote_bolsa", "inicio_extraccion", "volumen_ml", "brazo"]:
+            self.fields[c].required = True
+        for c in ["inicio_extraccion", "fin_extraccion"]:
+            self.fields[c].input_formats = ["%Y-%m-%dT%H:%M"]
+        if not self.is_bound:
+            self.initial.setdefault("inicio_extraccion", timezone.localtime().replace(second=0, microsecond=0))
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("no_terminada") and not datos.get("causa_no_terminada"):
+            self.add_error("causa_no_terminada", "Indica por qué no se terminó.")
+        ini, fin = datos.get("inicio_extraccion"), datos.get("fin_extraccion")
+        if ini and fin and fin < ini:
+            self.add_error("fin_extraccion", "El fin no puede ser antes del inicio.")
+        return datos
+
+
+class ReaccionForm(forms.ModelForm):
+    class Meta:
+        model = ReaccionDonante
+        fields = ["tipo", "momento", "gravedad", "manejo"]
+        widgets = {"manejo": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo"].queryset = _elementos("reaccion_donante")
