@@ -103,3 +103,21 @@ def evaluar_examen(asistencia):
 def hasta_por_causa(causa, hoy=None):
     hoy = hoy or date.today()
     return None if causa.duracion_dias is None else hoy + timedelta(days=causa.duracion_dias)
+
+
+def tipo_donante(donante, entidad=None, hoy=None):
+    """Clasificación automática (no la elige el usuario):
+    - nuevo: nunca ha donado;
+    - habitual: tiene al menos N donaciones en los últimos M meses (parámetros);
+    - repetido: ya donó antes, pero no cumple lo de habitual."""
+    hoy = hoy or timezone.localdate()
+    entidad = entidad or donante.entidad_registro
+    hechas = donante.asistencias.filter(estado__in=[Asistencia.Estado.DONADA, Asistencia.Estado.NO_TERMINADA])
+    if not hechas.exists():
+        return "nuevo"
+    desde = hoy - timedelta(days=30 * _p(entidad, "meses_donante_habitual"))
+    recientes = hechas.filter(inicio_extraccion__date__gte=desde).count()
+    return "habitual" if recientes >= _p(entidad, "donaciones_donante_habitual") else "repetido"
+
+
+TIPOS_DONANTE = {"nuevo": "Donante nuevo", "repetido": "Donante repetido", "habitual": "Donante habitual"}

@@ -51,10 +51,13 @@ def registro(request):
     form = forms.BuscarDocumentoForm(request.GET or None)
     donante, motivos, nueva = None, [], None
     if form.is_valid():
-        donante = Donante.objects.filter(
-            tipo_documento=form.cleaned_data["tipo_documento"],
-            numero_documento=form.cleaned_data["numero_documento"].strip().upper(),
-        ).first()
+        if form.cleaned_data.get("numero_donante"):
+            donante = Donante.objects.filter(numero=form.cleaned_data["numero_donante"]).first()
+        else:
+            donante = Donante.objects.filter(
+                tipo_documento=form.cleaned_data["tipo_documento"],
+                numero_documento=form.cleaned_data["numero_documento"].strip().upper(),
+            ).first()
         if donante and request.user.entidad_id:
             motivos = reglas.elegibilidad(donante, request.user.entidad)
             nueva = forms.NuevaAsistenciaForm()
@@ -135,10 +138,12 @@ def asistencia(request, pk):
                 fuera = reglas.evaluar_examen(a)
                 if fuera:
                     a.save()
+                    examen.save_m2m()
                     messages.error(request, "Hay valores fuera de rango: el donante no puede quedar apto. Registra el rechazo.")
                     return redirect("donantes:asistencia", a.pk)
                 a.estado = Asistencia.Estado.APTA
                 a.save()
+                examen.save_m2m()
                 messages.success(request, "Apto. Asigna el número de donación.")
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "rechazar" and a.estado == Asistencia.Estado.EN_CURSO:
@@ -169,6 +174,7 @@ def asistencia(request, pk):
                 a.extraido_por = request.user
                 a.estado = Asistencia.Estado.NO_TERMINADA if extraccion.cleaned_data["no_terminada"] else Asistencia.Estado.DONADA
                 a.save()
+                extraccion.save_m2m()
                 messages.success(request, "Extracción registrada.")
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "reaccion":
@@ -198,6 +204,7 @@ def asistencia(request, pk):
                                      + "; ".join(t for t, _ in fuera_nuevo) + "). No se guardó la corrección.")
                 else:
                     corregida.save()
+                    examen.save_m2m()
                     messages.success(request, corregido)
                     return volver
         elif accion == "editar_extraccion" and editar and a.inicio_extraccion:
@@ -205,6 +212,7 @@ def asistencia(request, pk):
                 e = extraccion.save(commit=False)
                 e.estado = Asistencia.Estado.NO_TERMINADA if extraccion.cleaned_data["no_terminada"] else Asistencia.Estado.DONADA
                 e.save()
+                extraccion.save_m2m()
                 messages.success(request, corregido)
                 return volver
 
@@ -295,7 +303,8 @@ def busqueda(request):
             qs = qs.filter(numero_documento__icontains=valor.upper().replace(".", ""))
         elif por == "nombre":
             for parte in valor.split():
-                qs = qs.filter(Q(nombres__unaccent__icontains=parte) | Q(apellido_paterno__unaccent__icontains=parte)
+                qs = qs.filter(Q(nombres__unaccent__icontains=parte) | Q(nombre_social__unaccent__icontains=parte)
+                               | Q(apellido_paterno__unaccent__icontains=parte)
                                | Q(apellido_materno__unaccent__icontains=parte))
         elif por == "donante":
             qs = qs.filter(numero__iexact=valor)

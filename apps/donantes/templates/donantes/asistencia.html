@@ -17,6 +17,7 @@
   {% else %}
     <div class="cab" style="grid-template-columns:1fr 1fr">
       <div>Llegada<b>{{ a.llegada|date:"d-m-Y H:i" }}</b></div><div>Atendió<b>{{ a.atendido_por.get_full_name|default:a.atendido_por }}</b></div>
+      <div>Lugar de colecta<b>{{ a.lugar_colecta|default:"—" }}</b></div><div>Sesión o turno<b>{{ a.sesion|default:"—" }}</b></div>
       <div>Tipo de donación<b>{{ a.get_clase_display }}{% if a.tipo_aferesis %} · {{ a.tipo_aferesis }}{% endif %}</b></div><div>Modalidad<b>{{ a.get_tipo_display }}</b></div>
       {% if a.paciente %}<div style="grid-column:1/3">Paciente por el que dona<b>{{ a.paciente }} · {{ a.paciente.tipo_documento.codigo }} {{ a.paciente.numero_documento }}</b></div>{% endif %}
     </div>
@@ -61,6 +62,8 @@
     <div class="cab" style="grid-template-columns:repeat(3,1fr)">
       <div>Peso<b>{{ a.peso }} kg</b></div><div>Presión<b>{{ a.pas }}/{{ a.pad }} mmHg</b></div><div>Pulso<b>{{ a.pulso }} lpm</b></div>
       <div>Temperatura<b>{{ a.temperatura }} °C</b></div><div>Hemoglobina<b>{{ a.hemoglobina }} g/dL</b></div><div>Examinó<b>{{ a.examinado_por.get_full_name|default:a.examinado_por|default:"—" }}</b></div>
+      <div>Altura<b>{% if a.altura_cm %}{{ a.altura_cm }} cm{% else %}—{% endif %}</b></div><div>Hematocrito<b>{% if a.hematocrito %}{{ a.hematocrito }} %{% else %}—{% endif %}</b></div><div>Medicación<b>{{ a.medicacion|default:"—" }}</b></div>
+      {% with r=a.restriccion_productos.all %}{% if r %}<div style="grid-column:1/4">Restricción de productos<b class="mal">{{ r|join:", " }}</b></div>{% endif %}{% endwith %}
     </div>
     {% if a.estado == "rechazada" %}
       <p class="mal"><b>No apto:</b> {{ a.causa_rechazo }}</p>
@@ -110,6 +113,11 @@
       <div>N° donación<b>{{ a.numero_donacion }}</b></div><div>Fecha de extracción<b>{{ a.inicio_extraccion|date:"d-m-Y H:i" }}</b></div>
       <div>Bolsa<b>{{ a.bolsa }} · lote {{ a.lote_bolsa }}</b></div><div>Volumen<b>{{ a.volumen_ml }} mL</b></div>
       <div>Brazo<b>{{ a.get_brazo_display }}</b></div><div>Extrajo<b>{{ a.extraido_por.get_full_name|default:a.extraido_por }}</b></div>
+      <div>Serie<b>{{ a.serie_bolsa|default:"—" }}</b></div><div>Balanza-agitador<b>{{ a.equipo_balanza|default:"—" }}</b></div>
+      {% if a.clase == "AF" %}<div>Vencimiento del kit<b>{{ a.vencimiento_kit|date:"d-m-Y"|default:"—" }}</b></div><div></div>{% endif %}
+      <div>Duración<b>{% if a.duracion_min %}{{ a.duracion_min }} min{% else %}—{% endif %}</b></div><div>Signos al extraer<b>{% if a.pas_extraccion %}PA {{ a.pas_extraccion }}/{{ a.pad_extraccion }} · pulso {{ a.pulso_extraccion }}{% else %}—{% endif %}</b></div>
+      <div>Retiro del donante<b>{{ a.retiro_donante|time:"H:i"|default:"—" }}</b></div>
+      {% with inc=a.incidentes.all %}<div>Incidentes<b{% if inc %} class="mal"{% endif %}>{{ inc|join:", "|default:"Sin incidentes" }}</b></div>{% endwith %}
     </div>
     {% if a.causa_no_terminada %}<p class="mal">No terminada: {{ a.causa_no_terminada }}</p>{% endif %}
     {% if corregible %}<p><a class="boton secundario" href="?ver=extraccion&editar=1">Editar</a></p>{% endif %}
@@ -158,6 +166,7 @@
 <section class="tarjeta"><h2>Asistencia</h2>
   <div class="cab" style="grid-template-columns:1fr 1fr">
     <div>Documento<b>{{ d.tipo_documento.codigo }} {{ d.numero_documento }}</b></div><div>Llegada<b>{{ a.llegada|date:"d-m-Y H:i" }}</b></div>
+    <div>Tipo de donante<b>{{ d.tipo_donante_texto }}</b></div><div>Lugar<b>{{ a.lugar_colecta|default:"—" }}{% if a.sesion %} · {{ a.sesion }}{% endif %}</b></div>
     <div>Tipo de donación<b>{{ a.get_clase_display }}{% if a.tipo_aferesis %} · {{ a.tipo_aferesis }}{% endif %}</b></div><div>Modalidad<b>{{ a.get_tipo_display }}</b></div>
     {% if a.paciente %}<div style="grid-column:1/3">Paciente por el que dona<b>{{ a.paciente }} · {{ a.paciente.tipo_documento.codigo }} {{ a.paciente.numero_documento }}</b></div>{% endif %}
     {% if a.numero_donacion %}<div style="grid-column:1/3">N° de donación<b>{{ a.numero_donacion }}</b></div>{% endif %}

@@ -273,3 +273,68 @@ def test_codigo_de_barras_code128():
     from apps.core.codigos import code128_svg
     svg = code128_svg("D0000001")
     assert svg.startswith("<svg") and svg.count("<rect") == 10 * 3 + 4  # (inicio + 8 caracteres + control) × 3 barras + stop con 4
+
+
+# ---------- Datos incorporados del video (ficha, examen, extracción, contadores) ----------
+
+def test_tipo_de_donante_y_contadores(demo):
+    d = nuevo_donante()
+    assert d.tipo_donante == "nuevo" and d.total_donaciones == 0
+    ahora = timezone.now()
+
+    def donacion(dias, clase="ST"):
+        return Asistencia.objects.create(donante=d, entidad=demo["centro"], llegada=ahora - timedelta(days=dias), clase=clase,
+                                         estado="donada", inicio_extraccion=ahora - timedelta(days=dias), atendido_por=demo["u"])
+    donacion(400)
+    assert d.tipo_donante == "repetido"
+    donacion(200)
+    donacion(30, "AF")
+    Asistencia.objects.create(donante=d, entidad=demo["centro"], llegada=ahora, estado="rechazada", atendido_por=demo["u"])
+    assert d.tipo_donante == "habitual" and d.tipo_donante_texto == "Donante habitual"
+    assert d.total_donaciones == 3 and d.total_ofrecimientos == 4
+    assert d.donaciones_12m_sangre_total == 1 and d.donaciones_12m_aferesis == 1
+    assert d.ultima_donacion.date() == (ahora - timedelta(days=30)).date()
+    assert d.ultimo_contacto == ahora
+    Parametro.objects.create(entidad=demo["centro"], clave="donaciones_donante_habitual", valor=5)
+    assert d.tipo_donante == "repetido"
+
+
+def test_nombre_social_se_muestra_y_se_busca(client, demo):
+    d = nuevo_donante(nombres="Juan Andrés", nombre_social="Antonia")
+    assert str(d).startswith("Antonia")
+    client.force_login(demo["u"])
+    r = client.get("/donantes/busqueda/", {"por": "nombre", "valor": "antonia"})
+    assert r.status_code == 302 and f"/{d.pk}/" in r["Location"]
+
+
+def test_buscar_por_numero_de_donante_en_registro(client, demo):
+    client.force_login(demo["u"])
+    juan = Donante.objects.get(numero_documento="12345678-5")
+    r = client.get("/donantes/registro/", {"tipo_documento": el("tipo_documento", "RUN").pk, "numero_documento": juan.numero.lower()})
+    assert "Juan Carlos" in r.content.decode()
+
+
+def test_examen_y_extraccion_con_datos_nuevos_kit_solo_aferesis(client, demo):
+    from apps.donantes.forms import ExtraccionForm
+    client.force_login(demo["u"])
+    d = nuevo_donante()
+    a, url = _hasta_apto(client, d)
+    assert a.lugar_colecta.codigo == "SEDE"
+    assert "vencimiento_kit" not in ExtraccionForm(instance=a).fields  # sangre total: sin kit
+    assert ExtraccionForm(instance=a).fields["bolsa"].queryset.filter(codigo__istartswith="KIT").count() == 0
+    af = Asistencia(clase="AF")
+    assert ExtraccionForm(instance=af).fields["vencimiento_kit"].required
+    examen = {"accion": "editar_examen", "ver": "examen", "peso": "60", "pas": "120", "pad": "80", "pulso": "70", "temperatura": "36.5",
+              "hemoglobina": "13.0", "altura_cm": "165", "hematocrito": "41.5", "medicacion": "Aspirina",
+              "restriccion_productos": [el("restriccion_producto", "NO-PLQ").pk]}
+    client.post(url, examen)
+    a.refresh_from_db()
+    assert a.altura_cm == 165 and list(a.restriccion_productos.values_list("codigo", flat=True)) == ["NO-PLQ"]
+    client.post(url, {"accion": "numero"})
+    client.post(url, {"accion": "extraccion", "bolsa": el("tipo_bolsa", "Q-TB").pk, "lote_bolsa": "L1", "serie_bolsa": "S9",
+                      "equipo_balanza": el("equipo_balanza", "BA-01").pk, "duracion_min": "9", "pas_extraccion": "115",
+                      "pad_extraccion": "75", "pulso_extraccion": "80", "retiro_donante": "10:45",
+                      "incidentes": [el("incidente_extraccion", "FLUJO").pk, el("incidente_extraccion", "HEMA").pk],
+                      "inicio_extraccion": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "volumen_ml": "450", "brazo": "izq"})
+    a.refresh_from_db()
+    assert a.estado == "donada" and a.duracion_min == 9 and a.equipo_balanza.codigo == "BA-01" and a.incidentes.count() == 2

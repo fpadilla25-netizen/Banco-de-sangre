@@ -33,6 +33,8 @@ class Donante(models.Model):
                                        limit_choices_to=_catalogo("tipo_documento"), verbose_name="tipo de documento")
     numero_documento = models.CharField("número de documento", max_length=30)
     nombres = models.CharField(max_length=120)
+    nombre_social = models.CharField("nombre social", max_length=120, blank=True,
+                                     help_text="Nombre con que la persona quiere ser llamada (Ley 21.120). Se muestra en vez del nombre registral.")
     apellido_paterno = models.CharField("apellido paterno", max_length=80)
     apellido_materno = models.CharField("apellido materno", max_length=80, blank=True)
     fecha_nacimiento = models.DateField("fecha de nacimiento")
@@ -45,6 +47,12 @@ class Donante(models.Model):
                                           limit_choices_to=_catalogo("pueblo_originario"), verbose_name="pueblo originario")
     pais_nacimiento = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+",
                                         limit_choices_to=_catalogo("pais"), verbose_name="país de nacimiento")
+    estado_civil = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("estado_civil"), verbose_name="estado civil")
+    nivel_estudios = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("nivel_estudios"), verbose_name="nivel de estudios")
+    ocupacion = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("ocupacion"), verbose_name="ocupación")
     direccion = models.CharField("dirección", max_length=200, blank=True)
     comuna = models.CharField(max_length=80, blank=True)
     region = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
@@ -55,6 +63,12 @@ class Donante(models.Model):
     acepta_sms = models.BooleanField("acepta contacto por SMS", default=False)
     acepta_whatsapp = models.BooleanField("acepta contacto por WhatsApp", default=False)
     acepta_correo = models.BooleanField("acepta contacto por correo", default=False)
+    acepta_llamada = models.BooleanField("acepta llamada telefónica", default=False)
+    acepta_carta = models.BooleanField("acepta carta", default=False)
+    lugar_preferido = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("lugar_colecta"), verbose_name="lugar donde prefiere donar")
+    tipo_donacion_habitual = models.CharField("tipo de donación habitual", max_length=2, blank=True,
+                                              choices=[("ST", "Sangre total"), ("AF", "Aféresis")])
     grupo = models.CharField("grupo ABO/Rh", max_length=4, blank=True, help_text="Lo completa Analítica al validar.")
     observaciones = models.TextField(blank=True)
     creado = models.DateTimeField(auto_now_add=True)
@@ -66,7 +80,7 @@ class Donante(models.Model):
         ordering = ["apellido_paterno", "apellido_materno", "nombres"]
 
     def __str__(self):
-        return self.nombre_completo
+        return self.nombre_para_mostrar
 
     def save(self, *args, **kwargs):
         self.numero_documento = self.numero_documento.strip().upper()
@@ -101,7 +115,60 @@ class Donante(models.Model):
 
     @property
     def canales(self):
-        return [n for n, ok in [("SMS", self.acepta_sms), ("WhatsApp", self.acepta_whatsapp), ("correo", self.acepta_correo)] if ok]
+        return [n for n, ok in [("SMS", self.acepta_sms), ("WhatsApp", self.acepta_whatsapp), ("correo", self.acepta_correo),
+                                ("llamada", self.acepta_llamada), ("carta", self.acepta_carta)] if ok]
+
+    @property
+    def nombre_para_mostrar(self):
+        """Nombre social si lo tiene; si no, el registral."""
+        return " ".join(x for x in [self.nombre_social or self.nombres, self.apellido_paterno, self.apellido_materno] if x)
+
+    # ---- Contadores (panel y perfil del donante) ----
+    def _donaciones(self):
+        return self.asistencias.filter(estado__in=["donada", "no_terminada"])
+
+    @property
+    def total_donaciones(self):
+        return self._donaciones().count()
+
+    @property
+    def total_ofrecimientos(self):
+        """Veces que vino a donar, aunque haya sido rechazado."""
+        return self.asistencias.count()
+
+    def donaciones_ultimos_12_meses(self, clase=None):
+        from django.utils import timezone
+        qs = self._donaciones().filter(inicio_extraccion__gte=timezone.now() - timezone.timedelta(days=365))
+        return qs.filter(clase=clase).count() if clase else qs.count()
+
+    @property
+    def donaciones_12m_sangre_total(self):
+        return self.donaciones_ultimos_12_meses("ST")
+
+    @property
+    def donaciones_12m_aferesis(self):
+        return self.donaciones_ultimos_12_meses("AF")
+
+    @property
+    def ultima_donacion(self):
+        """Fecha y hora de la última extracción (o None)."""
+        return self._donaciones().order_by("-inicio_extraccion").values_list("inicio_extraccion", flat=True).first()
+
+    @property
+    def ultimo_contacto(self):
+        """Último contacto con el donante. Por ahora, su última visita; el módulo Contacto sumará llamadas y mensajes."""
+        return self.asistencias.order_by("-llegada").values_list("llegada", flat=True).first()
+
+    @property
+    def tipo_donante(self):
+        """nuevo / repetido / habitual, según la regla de reglas.tipo_donante (parametrizable)."""
+        from .reglas import tipo_donante
+        return tipo_donante(self)
+
+    @property
+    def tipo_donante_texto(self):
+        from .reglas import TIPOS_DONANTE
+        return TIPOS_DONANTE[self.tipo_donante]
 
 
 class Asistencia(DeEntidad):
@@ -134,6 +201,9 @@ class Asistencia(DeEntidad):
     tipo_aferesis = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                                       limit_choices_to=_catalogo("tipo_aferesis"), verbose_name="tipo de aféresis")
     tipo = models.CharField("modalidad", max_length=15, choices=Tipo.choices, default=Tipo.ALTRUISTA)
+    lugar_colecta = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("lugar_colecta"), verbose_name="lugar de colecta")
+    sesion = models.CharField("sesión o turno", max_length=60, blank=True, help_text="Por ejemplo, la colecta del día o el turno de mañana.")
     paciente = models.ForeignKey("pacientes.Paciente", on_delete=models.PROTECT, null=True, blank=True, related_name="donaciones_reposicion",
                                  verbose_name="paciente por el que dona")
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.EN_CURSO)
@@ -150,6 +220,13 @@ class Asistencia(DeEntidad):
     pulso = models.PositiveIntegerField("pulso (lpm)", null=True, blank=True)
     temperatura = models.DecimalField("temperatura (°C)", max_digits=3, decimal_places=1, null=True, blank=True)
     hemoglobina = models.DecimalField("hemoglobina (g/dL)", max_digits=4, decimal_places=1, null=True, blank=True)
+    altura_cm = models.PositiveIntegerField("altura (cm)", null=True, blank=True)
+    hematocrito = models.DecimalField("hematocrito (%)", max_digits=4, decimal_places=1, null=True, blank=True)
+    medicacion = models.CharField("medicación actual", max_length=200, blank=True)
+    restriccion_productos = models.ManyToManyField("configuracion.ElementoCatalogo", blank=True, related_name="+",
+                                                   limit_choices_to=_catalogo("restriccion_producto"),
+                                                   verbose_name="restricción de productos",
+                                                   help_text="Productos que no se deben usar de esta donación (p. ej., plaquetas si tomó aspirina).")
     examinado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
 
     # Rechazo
@@ -170,6 +247,17 @@ class Asistencia(DeEntidad):
     extraido_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                                      verbose_name="flebotomista u operador")
     causa_no_terminada = models.CharField("causa de donación no terminada", max_length=200, blank=True)
+    duracion_min = models.PositiveIntegerField("duración de la extracción (min)", null=True, blank=True)
+    pas_extraccion = models.PositiveIntegerField("presión sistólica al extraer (mmHg)", null=True, blank=True)
+    pad_extraccion = models.PositiveIntegerField("presión diastólica al extraer (mmHg)", null=True, blank=True)
+    pulso_extraccion = models.PositiveIntegerField("pulso al extraer (lpm)", null=True, blank=True)
+    retiro_donante = models.TimeField("hora en que el donante se retira", null=True, blank=True)
+    incidentes = models.ManyToManyField("configuracion.ElementoCatalogo", blank=True, related_name="+",
+                                        limit_choices_to=_catalogo("incidente_extraccion"), verbose_name="incidentes de la extracción")
+    equipo_balanza = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                                 limit_choices_to=_catalogo("equipo_balanza"), verbose_name="balanza-agitador")
+    serie_bolsa = models.CharField("serie de la bolsa o kit", max_length=40, blank=True)
+    vencimiento_kit = models.DateField("vencimiento del kit", null=True, blank=True, help_text="Solo aféresis.")
 
     class Meta:
         verbose_name = "asistencia"
