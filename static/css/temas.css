@@ -1,26 +1,10 @@
 /*
- * Estilos visuales cálidos tipo Mac (propuesta en evaluación).
- * Se eligen con el selector «Estilo» de la barra superior; se guarda en el navegador.
- * "original" deja el aspecto anterior, sin cambios.
- *   arena     · claro cálido, estilo macOS clásico
- *   terracota · tonos tierra, formularios agrupados tipo «Ajustes del sistema»
- *   sonoma    · fondo degradado atardecer y tarjetas de vidrio translúcido
- *   noche     · modo oscuro cálido, para turnos de noche
+ * Estilo visual «Sonoma» (elegido por Felipe el 2026-12-10): cálido tipo Mac,
+ * fondo degradado atardecer y tarjetas de vidrio translúcido.
+ * Se activa con data-tema="sonoma" en <html>; sin ese atributo queda el aspecto base de app.css.
  */
 
 /* ---------- Paletas ---------- */
-html[data-tema="arena"] {
-  --rojo: #b8322a; --texto: #2b2520; --sutil: #857a70; --borde: #e9e1d6; --fondo: #f6f1ea;
-  --tarjeta: #fffdfa; --barra: rgba(252, 248, 242, .82); --campo: #fff; --campo-borde: #ddd3c6;
-  --suave: #f3ebe1; --radio: 12px; --sombra: 0 1px 2px rgba(60, 40, 20, .06), 0 4px 14px rgba(60, 40, 20, .06);
-  --fondo-pagina: var(--fondo);
-}
-html[data-tema="terracota"] {
-  --rojo: #b9542f; --texto: #3a2a20; --sutil: #8e766a; --borde: #ead8c9; --fondo: #f2e7dc;
-  --tarjeta: #fffaf5; --barra: rgba(250, 240, 230, .85); --campo: #fff; --campo-borde: #e3cfbf;
-  --suave: #f7ece2; --radio: 16px; --sombra: 0 1px 2px rgba(90, 50, 25, .07), 0 8px 24px rgba(90, 50, 25, .08);
-  --fondo-pagina: linear-gradient(180deg, #f5ebe1 0%, #efe0d2 100%);
-}
 html[data-tema="sonoma"] {
   --rojo: #b4233c; --texto: #2a1f24; --sutil: #7c6670; --borde: rgba(255, 255, 255, .55); --fondo: #f4d9c6;
   --tarjeta: rgba(255, 252, 249, .72); --barra: rgba(255, 246, 240, .6); --campo: rgba(255, 255, 255, .85);
@@ -29,13 +13,6 @@ html[data-tema="sonoma"] {
   --fondo-pagina: radial-gradient(1200px 600px at 10% -10%, #ffe3c2 0%, transparent 60%),
                   radial-gradient(900px 600px at 100% 0%, #f6b5a0 0%, transparent 55%),
                   linear-gradient(160deg, #fbe4cf 0%, #f2c1a8 45%, #d99aa6 100%);
-}
-html[data-tema="noche"] {
-  color-scheme: dark;
-  --rojo: #ff7a66; --texto: #f3ebe4; --sutil: #a89c92; --borde: #3b3430; --fondo: #1d1916;
-  --tarjeta: #27221f; --barra: rgba(36, 31, 28, .82); --campo: #312a26; --campo-borde: #4a413b;
-  --suave: #302925; --radio: 12px; --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 20px rgba(0, 0, 0, .3);
-  --fondo-pagina: var(--fondo);
 }
 
 /* ---------- Base común tipo Mac (todos menos "original") ---------- */
@@ -153,15 +130,6 @@ html[data-tema]:not([data-tema="original"]) .login-caja { padding: 28px; gap: 14
 
 /* ---------- Rasgos propios de cada estilo ---------- */
 
-/* Terracota: secciones agrupadas como «Ajustes del sistema» */
-html[data-tema="terracota"] .formulario-ancho h2, html[data-tema="terracota"] .tarjeta h2 {
-  font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--sutil); font-weight: 650;
-}
-html[data-tema="terracota"] .tarjeta > h2:first-child, html[data-tema="terracota"] .widget h2 { font-size: 15px; text-transform: none; letter-spacing: -.01em; color: var(--texto); }
-html[data-tema="terracota"] .rejilla { background: var(--suave); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; }
-html[data-tema="terracota"] .modulos a.activo { background: var(--texto); }
-html[data-tema="terracota"] .pasos span.actual { background: var(--rojo); color: #fff; }
-
 /* Sonoma: vidrio translúcido sobre el degradado */
 html[data-tema="sonoma"] .tarjeta { backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); }
 html[data-tema="sonoma"] .submenu a { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .5); }
@@ -170,38 +138,64 @@ html[data-tema="sonoma"] .pasos { background: rgba(255, 255, 255, .35); border-c
 html[data-tema="sonoma"] .pasos span.actual { background: rgba(255, 255, 255, .95); }
 html[data-tema="sonoma"] h1 { color: #3a1f2a; }
 
-/* Noche: ajustes de contraste para el modo oscuro */
-html[data-tema="noche"] .aviso { background: #1f3328; border-color: #2f5a41; color: #b9f0cf; }
-html[data-tema="noche"] .aviso.previa { background: #3a2a1a; border-color: #6b4a26; color: #ffd6a8; }
-html[data-tema="noche"] .aviso.error { background: #3d1f1f; border-color: #6e3030; color: #ffc4bd; }
-html[data-tema="noche"] .pasos span.hecho { color: #7fd4a0; }
-html[data-tema="noche"]:not(#x) .boton:not(.secundario) { background: linear-gradient(180deg, #e8644f 0%, #d24c37 100%); border-color: #b23d2b; color: #fff; }
-html[data-tema="noche"]:not(#x) .modulos a.activo { background: #d24c37; }
-html[data-tema="noche"] tr[style*="fff7ed"] { background: #3a2a1f !important; }
-html[data-tema="noche"] :is(.chip.ok, .e-disp) { background: #1f3328; color: #9ee6ba; }
-html[data-tema="noche"] .e-cuar { background: #3d3118; color: #f5d58a; }
-html[data-tema="noche"] .e-bloq { background: #3d1f1f; color: #ffb4ab; }
-html[data-tema="noche"] .ok { color: #7fd4a0; } html[data-tema="noche"] .mal { color: #ff9a8b; }
-html[data-tema="noche"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23bbb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-html[data-tema="noche"] .firma { background: #fff; }
-
-/* ---------- Selector de estilo (barra superior) ---------- */
-.selector-tema { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sutil); white-space: nowrap; }
-.selector-tema button {
-  width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .15) inset;
-}
-.selector-tema button[aria-pressed="true"] { border-color: var(--texto); }
-.selector-tema button[data-t="original"] { background: linear-gradient(135deg, #fff 50%, #b3261e 50%); }
-.selector-tema button[data-t="arena"] { background: linear-gradient(135deg, #f6f1ea 50%, #b8322a 50%); }
-.selector-tema button[data-t="terracota"] { background: linear-gradient(135deg, #f2e7dc 50%, #b9542f 50%); }
-.selector-tema button[data-t="sonoma"] { background: linear-gradient(135deg, #fbe4cf, #f2c1a8 45%, #d99aa6); }
-.selector-tema button[data-t="noche"] { background: linear-gradient(135deg, #27221f 50%, #ff7a66 50%); }
-.selector-tema .nombre-tema { min-width: 62px; }
 
 /* Ventana emergente, paciente elegido y número de donación */
 html[data-tema]:not([data-tema="original"]) dialog.ventana { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: var(--radio); }
 html[data-tema]:not([data-tema="original"]) dialog.ventana header { background: var(--suave); border-bottom-color: var(--borde); }
 html[data-tema="sonoma"] dialog.ventana { background: rgba(255, 250, 246, .92); backdrop-filter: blur(24px); }
 html[data-tema]:not([data-tema="original"]) :is(.elegido, .numero-donacion) { background: color-mix(in srgb, var(--rojo) 12%, var(--tarjeta)); color: color-mix(in srgb, var(--rojo) 70%, var(--texto)); }
-html[data-tema="noche"] :is(.elegido, .numero-donacion) { color: #ffb4a6; }
+
+/* ---------- Ficha de donante (nueva / editar) ---------- */
+.ficha-cab { display: flex; gap: 16px; align-items: center; margin: 6px 0 18px; }
+.ficha-cab h1 { margin: 0 0 2px; }
+.ficha-cab p { margin: 0; font-size: 14px; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; font-size: 19px; color: #fff;
+  background: linear-gradient(145deg, #e0796f, var(--rojo)); box-shadow: 0 4px 12px color-mix(in srgb, var(--rojo) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
+.avatar.grande { width: 64px; height: 64px; font-size: 23px; }
+.req { color: var(--rojo); font-style: normal; font-weight: 700; }
+.ficha-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.ficha-secciones { display: flex; flex-direction: column; gap: 14px; }
+.seccion > header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.seccion > header h2 { margin: 0; font-size: 16px; }
+.seccion > header p { margin: 1px 0 0; font-size: 13px; color: var(--sutil); }
+.icono { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 17px;
+  background: color-mix(in srgb, var(--rojo) 10%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rojo) 14%, transparent); }
+.campos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 14px; }
+.f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f label { font-size: 12.5px; color: var(--sutil); font-weight: 550; }
+.f :is(input, select, textarea) { width: 100%; }
+.f textarea { min-height: 70px; resize: vertical; }
+.f .ayuda { color: var(--sutil); font-size: 12px; }
+.f.con-error :is(input, select) { border-color: var(--rojo); }
+.s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+.dato-vivo output { display: flex; align-items: center; height: 35px; padding: 0 10px; border-radius: 8px; font-weight: 600;
+  background: color-mix(in srgb, var(--texto) 5%, transparent); }
+.nota { margin: -2px 0 2px; font-size: 12.5px; color: var(--sutil); background: color-mix(in srgb, #fff 45%, transparent);
+  border-radius: 8px; padding: 8px 10px; }
+.subtitulo { font-size: 12.5px; color: var(--sutil); font-weight: 550; margin: 16px 0 8px; }
+.canales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.canal { position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; cursor: pointer;
+  background: color-mix(in srgb, #fff 55%, transparent); border: 1px solid var(--campo-borde, #ddd); font-size: 14px; font-weight: 550; transition: background .15s, border-color .15s; }
+.canal .icono-canal { font-size: 17px; }
+.canal input { position: absolute; opacity: 0; pointer-events: none; }
+.interruptor { margin-left: auto; width: 36px; height: 21px; border-radius: 999px; background: rgba(120, 100, 95, .28); position: relative; transition: background .2s; flex: none; }
+.interruptor::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.canal:has(input:checked) { border-color: color-mix(in srgb, var(--rojo) 45%, transparent); background: color-mix(in srgb, var(--rojo) 7%, #fff); }
+.canal input:checked ~ .interruptor { background: #34c759; }
+.canal input:checked ~ .interruptor::after { transform: translateX(15px); }
+.canal input:focus-visible ~ .interruptor { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rojo) 30%, transparent); }
+.ficha-resumen { position: sticky; top: 70px; }
+.resumen-cab { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.resumen-cab b { display: block; font-size: 16px; line-height: 1.25; }
+.resumen-cab .sutil { font-size: 13px; }
+.resumen { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0 0 16px; font-size: 13.5px;
+  border-top: 1px solid var(--borde); padding-top: 12px; }
+.resumen dt { color: var(--sutil); } .resumen dd { margin: 0; text-align: right; font-weight: 550; overflow-wrap: anywhere; }
+.resumen-acciones { display: flex; flex-direction: column; gap: 8px; }
+.resumen-acciones .boton { width: 100%; text-align: center; padding: 10px; }
+@media (max-width: 1000px) {
+  .ficha-cuerpo { grid-template-columns: 1fr; } .ficha-resumen { position: static; order: -1; }
+  .campos > * { grid-column: span 12; } .canales { grid-template-columns: 1fr; }
+}
+.sin-etiqueta .f > label { display: none; }
