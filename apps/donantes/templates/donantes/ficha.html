@@ -27,7 +27,7 @@
   <p class="sutil">Registrado en {{ d.entidad_registro }} el {{ d.creado|date:"d-m-Y" }}.</p>
 </section>
 <section class="tarjeta"><h2>Historial <span class="sutil">· {{ historial|length }} asistencia{{ historial|length|pluralize }}</span></h2>
-  <table><thead><tr><th>Fecha</th><th>N° donación</th><th>Clase y tipo</th><th>Donación</th></tr></thead><tbody>
+  <table><thead><tr><th>Fecha</th><th>N° donación</th><th>Tipo y modalidad</th><th>Donación</th></tr></thead><tbody>
   {% for a in historial %}
     <tr><td>{{ a.llegada|date:"d-m-Y" }}</td><td>{% if a.entidad_id == user.entidad_id or user.is_superuser %}<a href="{% url 'donantes:asistencia' a.pk %}">{{ a.numero_donacion|default:"—" }}</a>{% else %}{{ a.numero_donacion|default:"—" }}{% endif %}</td>
       <td>{{ a.get_clase_display }} · {{ a.get_tipo_display }}</td>

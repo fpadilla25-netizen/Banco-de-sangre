@@ -58,21 +58,52 @@ def test_flujo_completo_apto_con_numero(client, demo):
     client.force_login(demo["u"])
     d = nuevo_donante()
     r = client.post(f"/donantes/registro/donante/{d.pk}/asistencia/", {
-        "llegada": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "clase": "ST", "tipo": "altruista"})
+        "llegada": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "clase": "ST", "tipo": "altruista",
+        "tipo_aferesis": el("tipo_aferesis", "PLQ").pk})
     a = Asistencia.objects.get(donante=d)
-    assert r.status_code == 302 and a.estado == "en_curso"
+    assert r.status_code == 302 and a.estado == "en_curso" and a.tipo_aferesis is None  # sangre total ignora la aféresis
     client.post(f"/donantes/registro/asistencia/{a.pk}/", {"accion": "cuestionario", "consejeria_vih": "on", "cuestionario_ok": "on"})
     client.post(f"/donantes/registro/asistencia/{a.pk}/", {"accion": "examen", "peso": "60", "pas": "120", "pad": "80",
                                                            "pulso": "70", "temperatura": "36.5", "hemoglobina": "13.0"})
     a.refresh_from_db()
-    assert a.estado == "apta" and a.numero_donacion.startswith("D")
-    client.post(f"/donantes/registro/asistencia/{a.pk}/", {
-        "accion": "extraccion", "bolsa": el("tipo_bolsa", "Q-TB").pk, "lote_bolsa": "L1",
-        "inicio_extraccion": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "volumen_ml": "450", "brazo": "izq"})
+    assert a.estado == "apta" and a.numero_donacion is None
+    extraccion = {"accion": "extraccion", "bolsa": el("tipo_bolsa", "Q-TB").pk, "lote_bolsa": "L1",
+                  "inicio_extraccion": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "volumen_ml": "450", "brazo": "izq"}
+    client.post(f"/donantes/registro/asistencia/{a.pk}/", extraccion)
+    a.refresh_from_db()
+    assert a.estado == "apta"  # sin número de donación no se graba
+    client.post(f"/donantes/registro/asistencia/{a.pk}/", {"accion": "numero"})
+    a.refresh_from_db()
+    primero = a.numero_donacion
+    assert primero.startswith("D")
+    client.post(f"/donantes/registro/asistencia/{a.pk}/", {"accion": "numero"})
+    a.refresh_from_db()
+    assert a.numero_donacion == primero  # no se reasigna
+    client.post(f"/donantes/registro/asistencia/{a.pk}/", extraccion)
     a.refresh_from_db()
     assert a.estado == "donada"
-    # Ya donó: hoy no puede volver.
     assert reglas.elegibilidad(d, demo["centro"])
+
+
+def test_reposicion_exige_paciente_y_lo_busca(client, demo):
+    from apps.pacientes.models import Paciente
+
+    client.force_login(demo["u"])
+    d = nuevo_donante()
+    base = {"llegada": timezone.localtime().strftime("%Y-%m-%dT%H:%M"), "clase": "ST", "tipo": "reposicion"}
+    # La ventana de búsqueda no puede quedar dentro del formulario de asistencia (formularios anidados rompen el envío).
+    html = client.get("/donantes/registro/", {"tipo_documento": d.tipo_documento.pk, "numero_documento": d.numero_documento}).content.decode()
+    formulario = html.split('action="/donantes/registro/donante/', 1)[1].split("</form>", 1)[0]
+    assert "<form" not in formulario and "ventana-paciente" in html
+    r = client.post(f"/donantes/registro/donante/{d.pk}/asistencia/", base)
+    assert r.status_code == 200 and not Asistencia.objects.filter(donante=d).exists()
+    r = client.post("/donantes/registro/pacientes/nuevo/", {"tipo_documento": el("tipo_documento", "RUN").pk,
+                                                            "numero_documento": "9876543-3", "nombres": "Rosa", "apellido_paterno": "Muñoz"})
+    p = Paciente.objects.get(numero_documento="9876543-3")
+    assert "Rosa" in client.get("/donantes/registro/pacientes/buscar/", {"nombre": "munoz"}).content.decode()
+    assert "Rosa" in client.get("/donantes/registro/pacientes/buscar/", {"numero_documento": "9876543"}).content.decode()
+    client.post(f"/donantes/registro/donante/{d.pk}/asistencia/", {**base, "paciente": p.pk})
+    assert Asistencia.objects.get(donante=d).paciente == p
 
 
 def test_hb_baja_no_queda_apto_ni_recibe_numero(client, demo):

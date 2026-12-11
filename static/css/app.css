@@ -91,3 +91,11 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 .formulario-ancho h2 { margin-top: 18px; }
 .rejilla .campo-check { flex-direction: row; align-items: center; }
 .aviso.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+/* Ventana emergente (buscador de pacientes, etc.) */
+dialog.ventana { border: 0; border-radius: 16px; padding: 0; width: min(720px, 94vw); box-shadow: 0 24px 60px rgba(40,20,10,.25); }
+dialog.ventana::backdrop { background: rgba(40,30,20,.28); backdrop-filter: blur(3px); }
+dialog.ventana header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--borde); background: #faf7f3; }
+dialog.ventana .cuerpo { padding: 16px 18px; max-height: 60vh; overflow: auto; }
+.elegido { display: inline-flex; align-items: center; gap: 8px; background: #fbe9e6; color: #7d2a22; border-radius: 999px; padding: 6px 12px; font-weight: 600; }
+.numero-donacion { display: inline-block; font-size: 22px; font-weight: 700; letter-spacing: .04em; background: #fbe9e6; color: #7d2a22; padding: 6px 14px; border-radius: 10px; margin-right: 8px; font-variant-numeric: tabular-nums; }

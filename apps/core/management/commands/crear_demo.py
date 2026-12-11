@@ -58,6 +58,7 @@ class Command(BaseCommand):
                 usuario.groups.set([perfil])
 
         self._donantes_demo(centro)
+        self._pacientes_demo(umt)
 
         self.stdout.write(self.style.SUCCESS(
             f"Escenario demo listo. Usuarios: admin, centro y umt (contraseña {CLAVE_DEMO}; cámbiala si no es solo para pruebas)."
@@ -110,3 +111,19 @@ class Command(BaseCommand):
                     a.rechazo_hasta = (llegada + timedelta(days=90)).date()
                     a.rechazo_detalle = "Hemoglobina 11,9 g/dL"
                 a.save()
+
+    def _pacientes_demo(self, umt):
+        """Pacientes de ejemplo para la donación de reposición (la UMT completa viene en la etapa 5)."""
+        from datetime import date
+
+        from apps.configuracion.models import ElementoCatalogo
+        from apps.pacientes.models import Paciente
+
+        run = ElementoCatalogo.objects.get(catalogo__codigo="tipo_documento", codigo="RUN")
+        for numero, nombres, ap, am, nac, sexo in [
+            ("7654321-K", "Rosa Elena", "Muñoz", "Vera", date(1952, 6, 2), "M"),
+            ("10987654-3", "Luis Alberto", "Castro", "Fuentes", date(1968, 11, 15), "H"),
+        ]:
+            Paciente.objects.get_or_create(tipo_documento=run, numero_documento=numero, defaults={
+                "entidad_registro": umt, "nombres": nombres, "apellido_paterno": ap, "apellido_materno": am,
+                "fecha_nacimiento": nac, "sexo": sexo})

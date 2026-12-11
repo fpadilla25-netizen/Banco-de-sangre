@@ -1,0 +1,39 @@
+<dialog class="ventana" id="ventana-paciente">
+  <header><b>Buscar paciente</b><button type="button" class="enlace" id="cerrar-paciente">Cerrar</button></header>
+  <div class="cuerpo">
+    <div class="fila" style="margin-bottom:10px">
+      <label style="flex:1">Nombre y apellidos<input id="bp-nombre" placeholder="p. ej. Rosa Muñoz" hx-get="{% url 'donantes:buscar_paciente' %}" hx-trigger="input changed delay:300ms" hx-target="#bp-resultados" name="nombre"></label>
+    </div>
+    <form class="fila" hx-get="{% url 'donantes:buscar_paciente' %}" hx-target="#bp-resultados" style="margin-bottom:12px">
+      <label>Tipo de documento<select name="tipo_documento">{% for t in tipos_documento %}<option value="{{ t.pk }}">{{ t.nombre }}</option>{% endfor %}</select></label>
+      <label style="flex:1">Número de documento<input name="numero_documento" placeholder="RUN, pasaporte…"></label>
+      <button class="boton secundario">Buscar por documento</button>
+    </form>
+    <div id="bp-resultados"><p class="sutil">Escribe el nombre o busca por documento.</p></div>
+    <details style="margin-top:12px"><summary class="enlace">¿No está? Registrar paciente nuevo</summary>
+      <div hx-get="{% url 'donantes:nuevo_paciente' %}" hx-trigger="toggle from:closest details once" hx-swap="innerHTML"></div>
+    </details>
+  </div>
+</dialog>
+<script>
+(function () {
+  var clase = document.getElementById("id_clase"), af = document.getElementById("id_tipo_aferesis"),
+      tipo = document.getElementById("id_tipo"), bloque = document.getElementById("bloque-paciente"),
+      oculto = document.getElementById("id_paciente"), elegido = document.getElementById("paciente-elegido"),
+      ventana = document.getElementById("ventana-paciente");
+  function actualizar() {
+    var st = clase.value === "ST";
+    af.disabled = st; if (st) af.value = "";
+    document.getElementById("campo-tipo_aferesis").style.opacity = st ? .5 : 1;
+    var rep = tipo.value === "reposicion";
+    bloque.hidden = !rep; if (!rep) { oculto.value = ""; elegido.hidden = true; }
+  }
+  clase.addEventListener("change", actualizar); tipo.addEventListener("change", actualizar); actualizar();
+  document.getElementById("abrir-paciente").addEventListener("click", function () { ventana.showModal(); document.getElementById("bp-nombre").focus(); });
+  document.getElementById("cerrar-paciente").addEventListener("click", function () { ventana.close(); });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-elegir-paciente]"); if (!b) return;
+    oculto.value = b.dataset.elegirPaciente; elegido.textContent = b.dataset.nombre; elegido.hidden = false; ventana.close();
+  });
+})();
+</script>
