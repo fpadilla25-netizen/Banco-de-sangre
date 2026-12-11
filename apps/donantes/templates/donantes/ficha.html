@@ -1,38 +1,104 @@
 {% extends "base.html" %}
+{% load perfil %}
 {% block contenido %}
-<h1>{{ d }} <span class="sutil">› {{ d.numero }}</span></h1>
-<div class="dos" style="grid-template-columns:1fr 1fr">
-<section class="tarjeta">
-  <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px">
-    <div class="grupo-grande">{{ d.grupo|default:"—" }}</div>
-    <div>{% if vigente %}<b class="mal">Rechazo vigente{% if vigente.rechazo_hasta %} hasta el {{ vigente.rechazo_hasta|date:"d-m-Y" }}{% else %} permanente{% endif %}</b><br><span class="sutil">{{ vigente.causa_rechazo }}</span>
-         {% elif proxima and proxima > hoy %}<b>Puede donar desde el {{ proxima|date:"d-m-Y" }}</b>
-         {% else %}<b class="ok">Puede donar</b>{% endif %}</div>
+{% resumen_donante historial as r %}
+<div class="perfil">
+
+<section class="tarjeta perfil-hero">
+  <div class="avatar xl">{{ d.nombres|slice:":1"|upper }}{{ d.apellido_paterno|slice:":1"|upper }}</div>
+  <div class="perfil-id">
+    <h1>{{ d.nombre_completo|default:d }}</h1>
+    <p class="sutil">N° de donante <b>{{ d.numero }}</b> · {{ d.tipo_documento.codigo }} {{ d.numero_documento }} · {{ d.edad }} años · {{ d.get_sexo_display }}</p>
+    <div class="chips">
+      <span class="chipf">{{ d.identidad_genero }}</span>
+      {% if d.pueblo_originario %}<span class="chipf">{{ d.pueblo_originario }}</span>{% endif %}
+      <span class="chipf">{{ d.pais_nacimiento }}</span>
+      {% if r.rechazos %}<span class="chipf alerta" title="Asistencias rechazadas">⚠︎ {{ r.rechazos }} rechazo{{ r.rechazos|pluralize }}</span>{% endif %}
+    </div>
   </div>
-  <div class="cab" style="grid-template-columns:1fr 1fr">
-    <div>Documento<b>{{ d.tipo_documento.codigo }} {{ d.numero_documento }}</b></div><div>Fecha de nacimiento<b>{{ d.fecha_nacimiento|date:"d-m-Y" }} ({{ d.edad }} años)</b></div>
-    <div>Identidad de género<b>{{ d.identidad_genero }}</b></div><div>Sexo de referencia clínica<b>{{ d.get_sexo_display }}{% if d.sexo_referencia != d.sexo %} → {% if d.sexo_referencia == "M" %}Mujer{% else %}Hombre{% endif %}{% endif %}</b></div>
-    <div>Pueblo originario<b>{{ d.pueblo_originario }}</b></div><div>País de nacimiento<b>{{ d.pais_nacimiento }}</b></div>
+  <div class="perfil-estado">
+    <div class="gota-grupo{% if not d.grupo %} vacio-grupo{% endif %}" title="Grupo ABO/Rh"><span>{{ d.grupo|default:"?" }}</span></div>
+    {% if vigente %}<span class="pill mal">Rechazo vigente{% if vigente.rechazo_hasta %} hasta {{ vigente.rechazo_hasta|date:"d-m-Y" }}{% else %} permanente{% endif %}</span>
+    {% elif proxima and proxima > hoy %}<span class="pill espera">Puede donar desde {{ proxima|date:"d-m-Y" }}</span>
+    {% else %}<span class="pill ok">Puede donar</span>{% endif %}
   </div>
-  <h2 style="margin-top:16px">Contacto</h2>
-  <div class="cab" style="grid-template-columns:1fr 1fr">
-    <div style="grid-column:1/3">Dirección<b>{{ d.direccion|default:"—" }}</b></div>
-    <div>Comuna<b>{{ d.comuna|default:"—" }}</b></div><div>Región<b>{{ d.region|default:"—" }}</b></div>
-    <div>Celular<b>{{ d.celular|default:"—" }}</b></div><div>Teléfono<b>{{ d.telefono|default:"—" }}</b></div>
-    <div style="grid-column:1/3">Correo<b>{{ d.correo|default:"—" }}</b></div>
-    <div style="grid-column:1/3">Acepta contacto por<b>{{ d.canales|join:", "|default:"Ningún canal" }}</b></div>
-  </div>
-  <p style="margin-top:12px"><a class="boton secundario" href="{% url 'donantes:editar' d.pk %}">Actualizar datos</a>
-     <a class="boton" href="{% url 'donantes:registro' %}?tipo_documento={{ d.tipo_documento_id }}&numero_documento={{ d.numero_documento|urlencode }}">Registrar asistencia</a></p>
-  <p class="sutil">Registrado en {{ d.entidad_registro }} el {{ d.creado|date:"d-m-Y" }}.</p>
 </section>
-<section class="tarjeta"><h2>Historial <span class="sutil">· {{ historial|length }} asistencia{{ historial|length|pluralize }}</span></h2>
-  <table><thead><tr><th>Fecha</th><th>N° donación</th><th>Tipo y modalidad</th><th>Donación</th></tr></thead><tbody>
-  {% for a in historial %}
-    <tr><td>{{ a.llegada|date:"d-m-Y" }}</td><td>{% if a.entidad_id == user.entidad_id or user.is_superuser %}<a href="{% url 'donantes:asistencia' a.pk %}">{{ a.numero_donacion|default:"—" }}</a>{% else %}{{ a.numero_donacion|default:"—" }}{% endif %}</td>
-      <td>{{ a.get_clase_display }} · {{ a.get_tipo_display }}</td>
-      <td>{% if a.estado == "rechazada" %}<span class="est e-bloq" title="{{ a.causa_rechazo }}">Rechazada</span>{% elif a.aceptada %}<span class="est e-disp">Aceptada</span>{% else %}<span class="est e-pend">En atención</span>{% endif %}</td></tr>
-  {% empty %}<tr><td colspan="4" class="sutil">Sin asistencias.</td></tr>{% endfor %}
-  </tbody></table>
-</section></div>
+
+<div class="mosaicos">
+  <div class="tarjeta mosaico"><span class="m-icono">🩸</span><b>{{ r.donaciones }}</b><small>Donaciones · {{ r.ofrecimientos }} ofrecimiento{{ r.ofrecimientos|pluralize }}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">📅</span><b>{{ r.recientes }}</b><small>Últimos 12 meses · ST {{ r.recientes_st }} · Aféresis {{ r.recientes_af }}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">⏱️</span><b>{% if r.ultima %}{{ r.ultima.llegada|date:"d M Y" }}{% else %}—{% endif %}</b><small>{% if r.ultima %}Última · {{ r.ultima.get_clase_display }}{% else %}Aún no dona{% endif %}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">🧮</span><b>{{ r.st }} · {{ r.af }}</b><small>Sangre total · Aféresis (histórico)</small></div>
+</div>
+
+<div class="perfil-cuerpo">
+  <section class="tarjeta" id="historial">
+    <h2>Historial</h2>
+    <ol class="linea-tiempo">
+    {% for a in historial %}
+      <li class="hito {% if a.estado == 'rechazada' %}h-rechazo{% elif a.estado == 'donada' %}h-ok{% elif a.estado == 'no_terminada' %}h-aviso{% else %}h-curso{% endif %}">
+        <div class="hito-cab">
+          <b>{{ a.llegada|date:"d M Y" }}</b>
+          <span class="sutil">{{ a.get_clase_display }}{% if a.tipo_aferesis %} · {{ a.tipo_aferesis }}{% endif %} · {{ a.get_tipo_display }}</span>
+          <span class="est {% if a.estado == 'rechazada' %}e-bloq{% elif a.aceptada %}e-disp{% else %}e-pend{% endif %}">{% if a.estado == "rechazada" %}Rechazada{% elif a.aceptada %}Aceptada{% else %}En atención{% endif %}</span>
+        </div>
+        <div class="hito-datos">
+          {% if a.numero_donacion %}<span class="dato">N° {{ a.numero_donacion }}</span>{% endif %}
+          {% if a.hemoglobina %}<span class="dato">Hb {{ a.hemoglobina }}</span>{% endif %}
+          {% if a.pas %}<span class="dato">PA {{ a.pas }}/{{ a.pad }}</span>{% endif %}
+          {% if a.pulso %}<span class="dato">Pulso {{ a.pulso }}</span>{% endif %}
+          {% if a.peso %}<span class="dato">{{ a.peso }} kg</span>{% endif %}
+          {% if a.volumen_ml %}<span class="dato">{{ a.volumen_ml }} mL</span>{% endif %}
+          {% if a.causa_rechazo %}<span class="dato mal">{{ a.causa_rechazo }}</span>{% endif %}
+          <span class="dato sutil">{{ a.entidad }}</span>
+        </div>
+        {% if a.entidad_id == user.entidad_id or user.is_superuser %}
+        <div class="hito-acciones"><a href="{% url 'donantes:asistencia' a.pk %}">Abrir registro ›</a></div>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="vacio">Todavía no tiene asistencias.</li>
+    {% endfor %}
+    </ol>
+  </section>
+
+  <div class="perfil-lado">
+    <section class="tarjeta">
+      <h2>Inmunohematología</h2>
+      <div class="ih">
+        <div><small>Grupo ABO/Rh</small><b>{{ d.grupo|default:"Sin clasificar" }}</b></div>
+        <div><small>Fenotipo</small><b class="sutil">Pendiente de Analítica</b></div>
+        <div><small>CMV</small><b class="sutil">Pendiente de Analítica</b></div>
+      </div>
+    </section>
+    <section class="tarjeta" id="contacto">
+      <h2>Contacto</h2>
+      <ul class="contacto">
+        {% if d.celular %}<li><span>📱</span><a href="tel:{{ d.celular|solo_digitos }}">{{ d.celular }}</a>
+          {% if d.acepta_whatsapp %}<a class="mini" href="https://wa.me/{{ d.celular|solo_digitos }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</li>{% endif %}
+        {% if d.telefono %}<li><span>☎️</span><a href="tel:{{ d.telefono|solo_digitos }}">{{ d.telefono }}</a></li>{% endif %}
+        {% if d.correo %}<li><span>✉️</span><a href="mailto:{{ d.correo }}">{{ d.correo }}</a></li>{% endif %}
+        <li><span>📍</span><span>{{ d.direccion|default:"Sin dirección" }}{% if d.comuna %}, {{ d.comuna }}{% endif %}{% if d.region %} · {{ d.region }}{% endif %}</span></li>
+      </ul>
+      <div class="chips">{% for c in d.canales %}<span class="chipf on">{{ c }}</span>{% empty %}<span class="sutil">No acepta contacto por ningún canal.</span>{% endfor %}</div>
+    </section>
+    <p class="sutil pie">Registrado en {{ d.entidad_registro }} el {{ d.creado|date:"d-m-Y" }}.</p>
+  </div>
+</div>
+
+<nav class="dock" aria-label="Acciones del donante">
+  <a class="dock-btn principal" href="{% url 'donantes:registro' %}?tipo_documento={{ d.tipo_documento_id }}&numero_documento={{ d.numero_documento|urlencode }}">
+    <svg viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M12 11v6M9 14h6"/></svg><span>Asistencia</span></a>
+  <a class="dock-btn" href="{% url 'donantes:editar' d.pk %}">
+    <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Editar</span></a>
+  <a class="dock-btn" href="#historial">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Historial</span></a>
+  <a class="dock-btn" href="#contacto">
+    <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Contacto</span></a>
+  <span class="dock-btn pronto" title="Próximamente">
+    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h7"/></svg><span>Carné</span></span>
+  <span class="dock-btn pronto" title="Próximamente">
+    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg><span>Notas</span></span>
+</nav>
+</div>
 {% endblock %}
