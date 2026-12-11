@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block contenido %}
+<form method="post" class="ficha-donante" novalidate>{% csrf_token %}
+<div class="ficha-cab">
+  <div class="avatar" data-avatar>{% if donante %}{{ donante.nombres|slice:":1"|upper }}{{ donante.apellido_paterno|slice:":1"|upper }}{% else %}+{% endif %}</div>
+  <div>
+    <h1>{{ titulo }}</h1>
+    <p class="sutil">{% if donante %}N° de donante {{ donante.numero }} · los cambios quedan registrados con fecha, hora y usuario.{% else %}El registro de donantes es común a todos los centros. Los campos con <i class="req">•</i> son obligatorios.{% endif %}</p>
+  </div>
+</div>
+{% if form.non_field_errors %}<div class="aviso error">{{ form.non_field_errors }}</div>{% endif %}
+
+<div class="ficha-cuerpo">
+<div class="ficha-secciones">
+  {% if form.pide_centro %}
+  <section class="tarjeta seccion">
+    <header><span class="icono">🏥</span><div><h2>Centro</h2><p>Dónde se registra este donante.</p></div></header>
+    <div class="campos">{% include "donantes/_f.html" with c=form.centro s=6 %}</div>
+  </section>
+  {% endif %}
+
+  <section class="tarjeta seccion">
+    <header><span class="icono">🪪</span><div><h2>Identificación</h2><p>Documento, nombre y fecha de nacimiento.</p></div></header>
+    <div class="campos">
+      {% include "donantes/_f.html" with c=form.tipo_documento s=3 %}
+      {% include "donantes/_f.html" with c=form.numero_documento s=4 %}
+      {% include "donantes/_f.html" with c=form.fecha_nacimiento s=3 %}
+      <div class="f s2 dato-vivo"><label>Edad</label><output data-edad>—</output></div>
+      {% include "donantes/_f.html" with c=form.nombres s=4 %}
+      {% include "donantes/_f.html" with c=form.apellido_paterno s=4 %}
+      {% include "donantes/_f.html" with c=form.apellido_materno s=4 %}
+    </div>
+  </section>
+
+  <section class="tarjeta seccion">
+    <header><span class="icono">🧬</span><div><h2>Sexo, identidad y origen</h2><p>Definen el sexo de referencia clínica y los datos del REM.</p></div></header>
+    <div class="campos">
+      {% include "donantes/_f.html" with c=form.sexo s=4 %}
+      {% include "donantes/_f.html" with c=form.identidad_genero s=4 %}
+      {% include "donantes/_f.html" with c=form.terapia_hormonal s=4 %}
+      <p class="nota s12">ⓘ Si una persona trans tiene terapia hormonal estable por el tiempo del parámetro, las reglas de hemoglobina e intervalos usan el sexo de su identidad; si no, el sexo registral.</p>
+      {% include "donantes/_f.html" with c=form.pueblo_originario s=6 %}
+      {% include "donantes/_f.html" with c=form.pais_nacimiento s=6 %}
+    </div>
+  </section>
+
+  <section class="tarjeta seccion">
+    <header><span class="icono">📍</span><div><h2>Contacto</h2><p>Para citarlo, avisarle resultados y convocarlo.</p></div></header>
+    <div class="campos">
+      {% include "donantes/_f.html" with c=form.direccion s=8 %}
+      {% include "donantes/_f.html" with c=form.comuna s=4 %}
+      {% include "donantes/_f.html" with c=form.region s=4 %}
+      {% include "donantes/_f.html" with c=form.celular s=4 %}
+      {% include "donantes/_f.html" with c=form.telefono s=4 %}
+      {% include "donantes/_f.html" with c=form.correo s=8 %}
+    </div>
+    <h3 class="subtitulo">Acepta que lo contactemos por</h3>
+    <div class="canales">
+      <label class="canal"><span class="icono-canal">💬</span><span>SMS</span>{{ form.acepta_sms }}<i class="interruptor"></i></label>
+      <label class="canal"><span class="icono-canal">🟢</span><span>WhatsApp</span>{{ form.acepta_whatsapp }}<i class="interruptor"></i></label>
+      <label class="canal"><span class="icono-canal">✉️</span><span>Correo</span>{{ form.acepta_correo }}<i class="interruptor"></i></label>
+    </div>
+  </section>
+
+  <section class="tarjeta seccion">
+    <header><span class="icono">📝</span><div><h2>Observaciones</h2><p>Opcional: cualquier dato útil para la atención.</p></div></header>
+    <div class="campos sin-etiqueta">{% include "donantes/_f.html" with c=form.observaciones s=12 %}</div>
+  </section>
+</div>
+
+<aside class="ficha-resumen">
+  <section class="tarjeta">
+    <div class="resumen-cab">
+      <div class="avatar grande" data-avatar>{% if donante %}{{ donante.nombres|slice:":1"|upper }}{{ donante.apellido_paterno|slice:":1"|upper }}{% else %}+{% endif %}</div>
+      <div><b data-nombre>{% if donante %}{{ donante }}{% else %}Nuevo donante{% endif %}</b><span class="sutil" data-doc>Sin documento</span></div>
+    </div>
+    <dl class="resumen">
+      <dt>Edad</dt><dd data-edad>—</dd>
+      <dt>Sexo registral</dt><dd data-de="id_sexo">—</dd>
+      <dt>Identidad</dt><dd data-de="id_identidad_genero">—</dd>
+      <dt>Comuna</dt><dd data-de="id_comuna">—</dd>
+      <dt>Celular</dt><dd data-de="id_celular">—</dd>
+      <dt>Contacto</dt><dd data-canales>Ningún canal</dd>
+    </dl>
+    <div class="resumen-acciones">
+      <button class="boton">{% if donante %}Guardar cambios{% else %}Crear ficha{% endif %}</button>
+      <a class="boton secundario" href="{% if donante %}{% url 'donantes:ficha' donante.pk %}{% else %}{% url 'donantes:registro' %}{% endif %}">Cancelar</a>
+    </div>
+  </section>
+</aside>
+</div>
+</form>
+<script>
+// Resumen en vivo de la ficha (solo visual; la validación la hace el servidor).
+(function () {
+  var f = document.querySelector(".ficha-donante"); if (!f) return;
+  function v(id) { var e = document.getElementById(id); if (!e) return ""; return e.tagName === "SELECT" ? (e.value ? e.options[e.selectedIndex].text : "") : e.value.trim(); }
+  function todos(sel, fn) { f.querySelectorAll(sel).forEach(fn); }
+  function edad() {
+    var d = document.getElementById("id_fecha_nacimiento"); if (!d || !d.value) return "—";
+    var n = new Date(d.value + "T00:00"), h = new Date(), a = h.getFullYear() - n.getFullYear();
+    if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) a--;
+    return a >= 0 && a < 130 ? a + " años" : "—";
+  }
+  function pintar() {
+    var nom = [v("id_nombres"), v("id_apellido_paterno"), v("id_apellido_materno")].filter(Boolean).join(" ");
+    var ini = (v("id_nombres").charAt(0) + v("id_apellido_paterno").charAt(0)).toUpperCase() || "+";
+    todos("[data-avatar]", function (e) { e.textContent = ini; });
+    todos("[data-nombre]", function (e) { e.textContent = nom || "Nuevo donante"; });
+    todos("[data-doc]", function (e) { e.textContent = v("id_numero_documento") ? v("id_tipo_documento") + " " + v("id_numero_documento") : "Sin documento"; });
+    todos("[data-edad]", function (e) { e.textContent = edad(); });
+    todos("[data-de]", function (e) { e.textContent = v(e.dataset.de) || "—"; });
+    var c = []; [["id_acepta_sms", "SMS"], ["id_acepta_whatsapp", "WhatsApp"], ["id_acepta_correo", "Correo"]].forEach(function (p) {
+      var e = document.getElementById(p[0]); if (e && e.checked) c.push(p[1]); });
+    todos("[data-canales]", function (e) { e.textContent = c.length ? c.join(", ") : "Ningún canal"; });
+  }
+  f.addEventListener("input", pintar); f.addEventListener("change", pintar); pintar();
+})();
+</script>
+{% endblock %}

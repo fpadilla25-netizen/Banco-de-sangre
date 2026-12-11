@@ -121,10 +121,24 @@ class CatalogoForm(forms.ModelForm):
         fields = ["codigo", "nombre", "descripcion"]
 
 
+CATALOGOS_CON_DURACION = {"causa_rechazo"}
+
+
 class ElementoForm(forms.ModelForm):
     class Meta:
         model = ElementoCatalogo
-        fields = ["codigo", "nombre", "orden", "activo"]
+        fields = ["codigo", "nombre", "orden", "duracion_dias", "formato", "activo"]
+
+    def __init__(self, *args, catalogo=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if catalogo is None or catalogo.codigo not in CATALOGOS_CON_DURACION:
+            del self.fields["duracion_dias"]
+        if catalogo is None or catalogo.codigo != "tipo_documento":
+            del self.fields["formato"]
+        else:
+            from apps.core.documentos import FORMATOS
+            self.fields["formato"] = forms.ChoiceField(label="Formato del número", choices=FORMATOS, required=False,
+                                                      help_text=self.fields["formato"].help_text)
 
 
 class ParametrosForm(forms.Form):

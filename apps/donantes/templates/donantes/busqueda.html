@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Búsqueda de información</h1>
+<form method="get" class="tarjeta"><div class="fila">
+  <label>Buscar por<select name="por">
+    <option value="documento" {% if por == "documento" %}selected{% endif %}>Documento</option>
+    <option value="nombre" {% if por == "nombre" %}selected{% endif %}>Nombre</option>
+    <option value="donante" {% if por == "donante" %}selected{% endif %}>N° de donante</option>
+    <option value="donacion" {% if por == "donacion" %}selected{% endif %}>N° de donación</option>
+  </select></label>
+  <label style="flex:1">Valor<input name="valor" class="lectura" value="{{ valor }}" autofocus></label>
+  <button class="boton">Buscar</button>
+</div></form>
+{% if resultados is not None %}
+<table class="tarjeta" style="margin-top:12px">
+  <thead><tr><th>N° donante</th><th>Nombre</th><th>Documento</th><th>Grupo</th><th>Comuna</th></tr></thead>
+  <tbody>{% for d in resultados %}
+    <tr><td><a href="{% url 'donantes:ficha' d.pk %}">{{ d.numero }}</a></td><td>{{ d }}</td><td>{{ d.tipo_documento.codigo }} {{ d.numero_documento }}</td><td>{{ d.grupo|default:"—" }}</td><td>{{ d.comuna|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="sutil">Sin resultados.</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

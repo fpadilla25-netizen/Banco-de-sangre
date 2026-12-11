@@ -30,7 +30,7 @@ def test_opcion_restringida_no_se_abre_por_enlace(client, demo):
 
 def test_centro_ve_vista_previa(client, demo):
     _entrar(client, "centro")
-    r = client.get("/modulo/donantes/0/")
+    r = client.get("/modulo/analitica/0/")
     assert r.status_code == 200
     assert "Vista previa con datos de ejemplo" in r.content.decode()
     assert client.get("/modulo/pacientes/0/").status_code == 404

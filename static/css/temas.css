@@ -1,0 +1,270 @@
+/*
+ * Estilo visual «Sonoma» (elegido por Felipe el 2026-12-10): cálido tipo Mac,
+ * fondo degradado atardecer y tarjetas de vidrio translúcido.
+ * Se activa con data-tema="sonoma" en <html>; sin ese atributo queda el aspecto base de app.css.
+ */
+
+/* ---------- Paletas ---------- */
+html[data-tema="sonoma"] {
+  --rojo: #b4233c; --texto: #2a1f24; --sutil: #7c6670; --borde: rgba(255, 255, 255, .55); --fondo: #f4d9c6;
+  --tarjeta: rgba(255, 252, 249, .72); --barra: rgba(255, 246, 240, .6); --campo: rgba(255, 255, 255, .85);
+  --campo-borde: rgba(150, 100, 90, .22); --suave: rgba(255, 255, 255, .5); --radio: 18px;
+  --sombra: 0 1px 1px rgba(80, 30, 40, .05), 0 12px 32px rgba(80, 30, 40, .12);
+  --fondo-pagina: radial-gradient(1200px 600px at 10% -10%, #ffe3c2 0%, transparent 60%),
+                  radial-gradient(900px 600px at 100% 0%, #f6b5a0 0%, transparent 55%),
+                  linear-gradient(160deg, #fbe4cf 0%, #f2c1a8 45%, #d99aa6 100%);
+}
+
+/* ---------- Base común tipo Mac (todos menos "original") ---------- */
+html[data-tema]:not([data-tema="original"]) { background: var(--fondo-pagina); background-attachment: fixed; min-height: 100%; }
+html[data-tema]:not([data-tema="original"]) body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  background: transparent; color: var(--texto); min-height: 100vh;
+  -webkit-font-smoothing: antialiased; letter-spacing: -.005em;
+}
+html[data-tema]:not([data-tema="original"]) :is(h1, h2) { letter-spacing: -.015em; }
+html[data-tema]:not([data-tema="original"]) h1 { font-size: 24px; font-weight: 650; }
+html[data-tema]:not([data-tema="original"]) h2 { font-weight: 620; }
+
+/* Barra superior translúcida (efecto vidrio) */
+html[data-tema]:not([data-tema="original"]) .barra {
+  position: sticky; top: 0; z-index: 20; height: 52px;
+  background: var(--barra); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid var(--borde);
+}
+html[data-tema]:not([data-tema="original"]) .marca { display: flex; align-items: center; gap: 2px; font-weight: 650; color: var(--texto); }
+html[data-tema]:not([data-tema="original"]) .gota { display: inline-block; width: 11px; height: 14px; font-size: 0; vertical-align: -1px;
+  background: var(--rojo); margin-right: 4px;
+  clip-path: path("M5.5 0 C5.5 0 0 6.5 0 9 A5.5 5 0 0 0 11 9 C11 6.5 5.5 0 5.5 0 Z"); }
+html[data-tema]:not([data-tema="original"]) .modulos a { color: var(--texto); border-radius: 8px; padding: 6px 11px; font-size: 14px; transition: background .15s; }
+html[data-tema]:not([data-tema="original"]) .modulos a:hover { background: color-mix(in srgb, var(--texto) 7%, transparent); }
+html[data-tema]:not([data-tema="original"]) .modulos a.activo { background: var(--rojo); color: #fff; box-shadow: 0 1px 2px color-mix(in srgb, var(--rojo) 40%, transparent); }
+html[data-tema]:not([data-tema="original"]) .usuario small { color: var(--sutil); }
+
+/* Submenú como control segmentado */
+html[data-tema]:not([data-tema="original"]) .submenu {
+  background: transparent; border: 0; height: auto; padding: 14px 20px 0; gap: 0;
+}
+html[data-tema]:not([data-tema="original"]) .submenu a {
+  border: 0; padding: 6px 16px; font-size: 14px; color: var(--texto); background: var(--suave);
+  border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde);
+}
+html[data-tema]:not([data-tema="original"]) .submenu a:first-child { border-radius: 9px 0 0 9px; border-left: 1px solid var(--borde); }
+html[data-tema]:not([data-tema="original"]) .submenu a:last-child { border-radius: 0 9px 9px 0; border-right: 1px solid var(--borde); }
+html[data-tema]:not([data-tema="original"]) .submenu a:only-child { border-radius: 9px; }
+html[data-tema]:not([data-tema="original"]) .submenu a.activo {
+  background: var(--tarjeta); color: var(--rojo); font-weight: 600; border-bottom-color: var(--borde);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12); border-radius: 8px; position: relative; z-index: 1;
+}
+
+/* Tarjetas */
+html[data-tema]:not([data-tema="original"]) .tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 20px;
+}
+html[data-tema]:not([data-tema="original"]) .contenido { padding: 18px 24px 40px; }
+
+/* Campos de formulario */
+html[data-tema]:not([data-tema="original"]) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  background-color: var(--campo); color: var(--texto); border: 1px solid var(--campo-borde); border-radius: 8px;
+  padding: 7px 10px; font: inherit; font-size: 14px; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .04);
+  transition: border-color .15s, box-shadow .15s;
+}
+html[data-tema]:not([data-tema="original"]) select {
+  appearance: none; -webkit-appearance: none; padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23887' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+html[data-tema]:not([data-tema="original"]) :is(input, select, textarea):focus {
+  outline: none; border-color: var(--rojo); box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--rojo) 25%, transparent);
+}
+html[data-tema]:not([data-tema="original"]) :is(input, select, textarea):disabled { opacity: .5; cursor: not-allowed; }
+html[data-tema]:not([data-tema="original"]) input[type=checkbox], html[data-tema]:not([data-tema="original"]) input[type=radio] { accent-color: var(--rojo); width: 16px; height: 16px; }
+html[data-tema]:not([data-tema="original"]) .campo label, html[data-tema]:not([data-tema="original"]) .fila label { font-size: 13px; color: var(--sutil); font-weight: 500; }
+html[data-tema]:not([data-tema="original"]) .campo-check label { color: var(--texto); }
+html[data-tema]:not([data-tema="original"]) .lectura { border: 1.5px solid var(--rojo) !important; font-size: 18px !important; padding: 11px 14px !important; border-radius: 10px !important; }
+
+/* Botones */
+html[data-tema]:not([data-tema="original"]) .boton {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rojo) 88%, #fff) 0%, var(--rojo) 100%);
+  color: #fff; border: 1px solid color-mix(in srgb, var(--rojo) 80%, #000); border-radius: 8px; padding: 8px 16px;
+  font-weight: 550; font-size: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .15), inset 0 1px 0 rgba(255, 255, 255, .2);
+  transition: filter .15s, transform .05s;
+}
+html[data-tema]:not([data-tema="original"]) .boton:hover { filter: brightness(1.06); }
+html[data-tema]:not([data-tema="original"]) .boton:active { transform: translateY(.5px); filter: brightness(.95); }
+html[data-tema]:not([data-tema="original"]) .boton.secundario {
+  background: var(--tarjeta); color: var(--texto); border: 1px solid var(--campo-borde); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+html[data-tema]:not([data-tema="original"]) a { color: var(--rojo); text-decoration: none; }
+html[data-tema]:not([data-tema="original"]) a:hover { text-decoration: underline; }
+html[data-tema]:not([data-tema="original"]) a.boton:hover, html[data-tema]:not([data-tema="original"]) .modulos a:hover,
+html[data-tema]:not([data-tema="original"]) .submenu a:hover { text-decoration: none; }
+
+/* Pasos del registro como control segmentado */
+html[data-tema]:not([data-tema="original"]) .pasos {
+  background: var(--suave); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; gap: 2px;
+}
+html[data-tema]:not([data-tema="original"]) .pasos span { border: 0; background: transparent; border-radius: 7px; padding: 7px 4px; color: var(--sutil); }
+html[data-tema]:not([data-tema="original"]) .pasos span.hecho { background: transparent; color: #2f855a; }
+html[data-tema]:not([data-tema="original"]) .pasos span.hecho::before { content: "✓ "; }
+html[data-tema]:not([data-tema="original"]) .pasos span.actual { background: var(--tarjeta); color: var(--rojo); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+
+/* Avisos, chips, tablas, detalles */
+html[data-tema]:not([data-tema="original"]) .aviso { border-radius: 10px; padding: 10px 14px; border: 1px solid #b7e4c7; background: #eefaf2; color: #1f5135; }
+html[data-tema]:not([data-tema="original"]) .aviso.previa { background: #fff4e6; border-color: #f6d3a8; color: #8a4513; }
+html[data-tema]:not([data-tema="original"]) .aviso.error { background: #fdeeee; border-color: #f4c7c3; color: #8f1d1d; }
+html[data-tema]:not([data-tema="original"]) th { color: var(--sutil); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+html[data-tema]:not([data-tema="original"]) :is(th, td) { border-bottom-color: var(--borde); padding: 8px 10px; }
+html[data-tema]:not([data-tema="original"]) tbody tr:hover td { background: color-mix(in srgb, var(--rojo) 4%, transparent); }
+html[data-tema]:not([data-tema="original"]) table.tarjeta { border-collapse: separate; border-spacing: 0; overflow: hidden; padding: 4px 8px; }
+html[data-tema]:not([data-tema="original"]) details.tarjeta > summary { cursor: pointer; list-style: none; }
+html[data-tema]:not([data-tema="original"]) details.tarjeta > summary::before { content: "›"; display: inline-block; width: 14px; color: var(--sutil); transition: transform .15s; }
+html[data-tema]:not([data-tema="original"]) details[open].tarjeta > summary::before { transform: rotate(90deg); }
+html[data-tema]:not([data-tema="original"]) .chip { background: var(--suave); }
+html[data-tema]:not([data-tema="original"]) .cab div { color: var(--sutil); font-size: 12px; }
+html[data-tema]:not([data-tema="original"]) .cab b { color: var(--texto); font-size: 15px; font-weight: 600; margin-top: 2px; }
+html[data-tema]:not([data-tema="original"]) .vacio { border-color: var(--campo-borde); border-radius: 10px; }
+html[data-tema]:not([data-tema="original"]) .kpi { font-weight: 650; letter-spacing: -.02em; }
+html[data-tema]:not([data-tema="original"]) .login { background: var(--fondo-pagina); }
+html[data-tema]:not([data-tema="original"]) .login-caja { padding: 28px; gap: 14px; }
+
+/* ---------- Rasgos propios de cada estilo ---------- */
+
+/* Sonoma: vidrio translúcido sobre el degradado */
+html[data-tema="sonoma"] .tarjeta { backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); }
+html[data-tema="sonoma"] .submenu a { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .5); }
+html[data-tema="sonoma"] .submenu a.activo { background: rgba(255, 255, 255, .9); }
+html[data-tema="sonoma"] .pasos { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .5); }
+html[data-tema="sonoma"] .pasos span.actual { background: rgba(255, 255, 255, .95); }
+html[data-tema="sonoma"] h1 { color: #3a1f2a; }
+
+
+/* Ventana emergente, paciente elegido y número de donación */
+html[data-tema]:not([data-tema="original"]) dialog.ventana { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: var(--radio); }
+html[data-tema]:not([data-tema="original"]) dialog.ventana header { background: var(--suave); border-bottom-color: var(--borde); }
+html[data-tema="sonoma"] dialog.ventana { background: rgba(255, 250, 246, .92); backdrop-filter: blur(24px); }
+html[data-tema]:not([data-tema="original"]) :is(.elegido, .numero-donacion) { background: color-mix(in srgb, var(--rojo) 12%, var(--tarjeta)); color: color-mix(in srgb, var(--rojo) 70%, var(--texto)); }
+
+/* ---------- Ficha de donante (nueva / editar) ---------- */
+.ficha-cab { display: flex; gap: 16px; align-items: center; margin: 6px 0 18px; }
+.ficha-cab h1 { margin: 0 0 2px; }
+.ficha-cab p { margin: 0; font-size: 14px; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; font-size: 19px; color: #fff;
+  background: linear-gradient(145deg, #e0796f, var(--rojo)); box-shadow: 0 4px 12px color-mix(in srgb, var(--rojo) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
+.avatar.grande { width: 64px; height: 64px; font-size: 23px; }
+.req { color: var(--rojo); font-style: normal; font-weight: 700; }
+.ficha-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.ficha-secciones { display: flex; flex-direction: column; gap: 14px; }
+.seccion > header { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.seccion > header h2 { margin: 0; font-size: 16px; }
+.seccion > header p { margin: 1px 0 0; font-size: 13px; color: var(--sutil); }
+.icono { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 17px;
+  background: color-mix(in srgb, var(--rojo) 10%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rojo) 14%, transparent); }
+.campos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 14px; }
+.f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f label { font-size: 12.5px; color: var(--sutil); font-weight: 550; }
+.f :is(input, select, textarea) { width: 100%; }
+.f textarea { min-height: 70px; resize: vertical; }
+.f .ayuda { color: var(--sutil); font-size: 12px; }
+.f.con-error :is(input, select) { border-color: var(--rojo); }
+.s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+.dato-vivo output { display: flex; align-items: center; height: 35px; padding: 0 10px; border-radius: 8px; font-weight: 600;
+  background: color-mix(in srgb, var(--texto) 5%, transparent); }
+.nota { margin: -2px 0 2px; font-size: 12.5px; color: var(--sutil); background: color-mix(in srgb, #fff 45%, transparent);
+  border-radius: 8px; padding: 8px 10px; }
+.subtitulo { font-size: 12.5px; color: var(--sutil); font-weight: 550; margin: 16px 0 8px; }
+.canales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.canal { position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; cursor: pointer;
+  background: color-mix(in srgb, #fff 55%, transparent); border: 1px solid var(--campo-borde, #ddd); font-size: 14px; font-weight: 550; transition: background .15s, border-color .15s; }
+.canal .icono-canal { font-size: 17px; }
+.canal input { position: absolute; opacity: 0; pointer-events: none; }
+.interruptor { margin-left: auto; width: 36px; height: 21px; border-radius: 999px; background: rgba(120, 100, 95, .28); position: relative; transition: background .2s; flex: none; }
+.interruptor::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.canal:has(input:checked) { border-color: color-mix(in srgb, var(--rojo) 45%, transparent); background: color-mix(in srgb, var(--rojo) 7%, #fff); }
+.canal input:checked ~ .interruptor { background: #34c759; }
+.canal input:checked ~ .interruptor::after { transform: translateX(15px); }
+.canal input:focus-visible ~ .interruptor { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rojo) 30%, transparent); }
+.ficha-resumen { position: sticky; top: 70px; }
+.resumen-cab { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.resumen-cab b { display: block; font-size: 16px; line-height: 1.25; }
+.resumen-cab .sutil { font-size: 13px; }
+.resumen { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0 0 16px; font-size: 13.5px;
+  border-top: 1px solid var(--borde); padding-top: 12px; }
+.resumen dt { color: var(--sutil); } .resumen dd { margin: 0; text-align: right; font-weight: 550; overflow-wrap: anywhere; }
+.resumen-acciones { display: flex; flex-direction: column; gap: 8px; }
+.resumen-acciones .boton { width: 100%; text-align: center; padding: 10px; }
+@media (max-width: 1000px) {
+  .ficha-cuerpo { grid-template-columns: 1fr; } .ficha-resumen { position: static; order: -1; }
+  .campos > * { grid-column: span 12; } .canales { grid-template-columns: 1fr; }
+}
+.sin-etiqueta .f > label { display: none; }
+
+/* Piezas nuevas del registro de donación */
+html[data-tema="sonoma"] .pasos span.viendo { box-shadow: none; background: rgba(255, 255, 255, .55); color: var(--texto); }
+html[data-tema="sonoma"] .pasos span.actual.viendo { background: rgba(255, 255, 255, .95); color: var(--rojo); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+html[data-tema="sonoma"] .pasos span a:hover { text-decoration: none; }
+html[data-tema="sonoma"] .pasos span:has(a):hover { background: rgba(255, 255, 255, .4); }
+html[data-tema="sonoma"] .apto { background: rgba(236, 250, 242, .8); border: 1px solid #b7e4c7; color: #1f5135; }
+html[data-tema="sonoma"] .documento-dv { color: var(--sutil); font-weight: 600; }
+html[data-tema="sonoma"] .bolsa svg { filter: drop-shadow(0 10px 18px rgba(120, 30, 40, .22)); }
+html[data-tema="sonoma"] .pasos span { display: flex; justify-content: center; align-items: center; gap: 4px; }
+html[data-tema="sonoma"] .pasos span a { color: inherit; display: inline; }
+
+/* ---------- Perfil del donante (tipo app) ---------- */
+.perfil { padding-bottom: 96px; }
+.perfil-hero { display: flex; gap: 20px; align-items: center; padding: 22px 24px; }
+.avatar.xl { width: 84px; height: 84px; font-size: 30px; }
+.perfil-id { flex: 1; min-width: 0; }
+.perfil-id h1 { margin: 0 0 4px; font-size: 26px; }
+.perfil-id p { margin: 0 0 10px; font-size: 14px; }
+.perfil-id .chipf { background: rgba(255, 255, 255, .6); border-color: rgba(150, 100, 90, .18); }
+.chipf.alerta { background: #fff1e0; color: #8a4513; border-color: #f6d3a8; }
+.chipf.on { background: color-mix(in srgb, var(--rojo) 12%, #fff); color: var(--rojo); border-color: color-mix(in srgb, var(--rojo) 30%, transparent); }
+.perfil-estado { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gota-grupo { width: 78px; height: 96px; display: grid; place-items: end center; padding-bottom: 18px; color: #fff; font-size: 26px; font-weight: 750;
+  background: linear-gradient(160deg, #e86a6a, #a8172f); filter: drop-shadow(0 8px 14px rgba(140, 20, 40, .3));
+  clip-path: path("M39 0 C39 0 0 44 0 62 A39 34 0 0 0 78 62 C78 44 39 0 39 0 Z"); }
+.gota-grupo.vacio-grupo { background: linear-gradient(160deg, #d9c3bd, #a99590); }
+.pill { font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: #e3f6ea; color: #1f6b3c; } .pill.espera { background: #fff1d9; color: #8a5a13; } .pill.mal { background: #fde4e4; color: #9b1c1c; }
+.mosaicos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0; }
+.mosaico { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; }
+.mosaico .m-icono { font-size: 20px; margin-bottom: 6px; }
+.mosaico b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.mosaico small { color: var(--sutil); font-size: 12.5px; }
+.perfil-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.perfil-lado { display: flex; flex-direction: column; gap: 14px; }
+.linea-tiempo { list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; position: relative; }
+.linea-tiempo::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: color-mix(in srgb, var(--texto) 12%, transparent); border-radius: 2px; }
+.hito { position: relative; padding: 10px 12px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .6); }
+.hito::before { content: ""; position: absolute; left: -22px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #c9b6b0; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
+.hito.h-ok::before { background: #34c759; } .hito.h-rechazo::before { background: #e5484d; } .hito.h-aviso::before { background: #f5a524; } .hito.h-curso::before { background: #5b8def; }
+.hito-cab { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.hito-cab .est { margin-left: auto; }
+.hito-datos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dato { font-size: 12.5px; padding: 3px 9px; border-radius: 7px; background: rgba(255, 255, 255, .75); }
+.dato.mal { color: #9b1c1c; background: #fde9e9; }
+.hito-acciones { margin-top: 8px; font-size: 13px; font-weight: 600; }
+.ih { display: grid; gap: 10px; }
+.ih div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }
+.ih small { color: var(--sutil); font-size: 13px; }
+.contacto { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+.contacto li { display: flex; gap: 10px; align-items: center; }
+.contacto .mini { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6ea; color: #1f6b3c; }
+.pie { font-size: 12.5px; margin: 0 4px; }
+.dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 8px 10px;
+  border-radius: 22px; background: rgba(255, 250, 246, .7); border: 1px solid rgba(255, 255, 255, .7);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 12px 36px rgba(80, 30, 40, .22); }
+.dock-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 68px; padding: 7px 8px; border-radius: 14px;
+  color: var(--texto) !important; font-size: 11.5px; font-weight: 550; text-decoration: none !important; transition: background .15s, transform .15s; }
+.dock-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dock-btn:hover { background: rgba(255, 255, 255, .8); transform: translateY(-2px); }
+.dock-btn.principal { background: linear-gradient(180deg, #d03a4f, var(--rojo)); color: #fff !important; box-shadow: 0 4px 12px rgba(180, 35, 60, .35); }
+.dock-btn.pronto { opacity: .45; cursor: default; }
+.dock-btn.pronto:hover { background: none; transform: none; }
+@media (max-width: 1000px) {
+  .mosaicos { grid-template-columns: repeat(2, 1fr); } .perfil-cuerpo { grid-template-columns: 1fr; }
+  .perfil-hero { flex-wrap: wrap; } .dock-btn { min-width: 52px; }
+}
+.ih b.sutil { font-size: 13px; font-weight: 500; }
