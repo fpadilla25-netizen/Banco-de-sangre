@@ -199,3 +199,14 @@ html[data-tema]:not([data-tema="original"]) :is(.elegido, .numero-donacion) { ba
   .campos > * { grid-column: span 12; } .canales { grid-template-columns: 1fr; }
 }
 .sin-etiqueta .f > label { display: none; }
+
+/* Piezas nuevas del registro de donación */
+html[data-tema="sonoma"] .pasos span.viendo { box-shadow: none; background: rgba(255, 255, 255, .55); color: var(--texto); }
+html[data-tema="sonoma"] .pasos span.actual.viendo { background: rgba(255, 255, 255, .95); color: var(--rojo); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+html[data-tema="sonoma"] .pasos span a:hover { text-decoration: none; }
+html[data-tema="sonoma"] .pasos span:has(a):hover { background: rgba(255, 255, 255, .4); }
+html[data-tema="sonoma"] .apto { background: rgba(236, 250, 242, .8); border: 1px solid #b7e4c7; color: #1f5135; }
+html[data-tema="sonoma"] .documento-dv { color: var(--sutil); font-weight: 600; }
+html[data-tema="sonoma"] .bolsa svg { filter: drop-shadow(0 10px 18px rgba(120, 30, 40, .22)); }
+html[data-tema="sonoma"] .pasos span { display: flex; justify-content: center; align-items: center; gap: 4px; }
+html[data-tema="sonoma"] .pasos span a { color: inherit; display: inline; }
