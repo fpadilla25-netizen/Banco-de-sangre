@@ -160,6 +160,7 @@ class Asistencia(DeEntidad):
 
     # Donación
     numero_donacion = models.CharField("N° de donación", max_length=30, unique=True, null=True, blank=True)
+    etiquetas_impresas = models.PositiveIntegerField("veces que se imprimieron las etiquetas", default=0)
     bolsa = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                               limit_choices_to=_catalogo("tipo_bolsa"), verbose_name="bolsa o kit")
     lote_bolsa = models.CharField("lote de la bolsa o kit", max_length=40, blank=True)
@@ -190,7 +191,8 @@ class Asistencia(DeEntidad):
         if self.estado == self.Estado.EN_CURSO:
             return "examen" if self.cuestionario_ok else "cuestionario"
         if self.estado == self.Estado.APTA:
-            return "extraccion"
+            # El número de donación se asigna en el examen médico, apenas el donante queda apto.
+            return "extraccion" if self.numero_donacion else "examen"
         return "fin"
 
 

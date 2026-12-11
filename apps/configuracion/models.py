@@ -50,6 +50,10 @@ class ElementoCatalogo(models.Model):
         "duración (días)", null=True, blank=True,
         help_text="Solo para causas de rechazo: días de rechazo temporal. Vacío = rechazo permanente.",
     )
+    formato = models.CharField(
+        "formato del número", max_length=10, blank=True, default="",
+        help_text="Solo para tipos de documento: cómo se valida el número (RUN = cuerpo + dígito verificador).",
+    )
     activo = models.BooleanField(default=True, help_text="Desactivar en vez de borrar, para no perder la trazabilidad.")
 
     class Meta:

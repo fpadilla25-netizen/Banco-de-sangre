@@ -1,0 +1,31 @@
+{% comment %}Ilustración de la bolsa de la extracción: se llena según el volumen registrado; si aún no hay volumen, se ve llenándose.{% endcomment %}
+<figure class="bolsa" aria-label="Bolsa de sangre {{ a.numero_donacion|default:'' }}">
+  <svg viewBox="0 0 160 250" role="img" aria-hidden="true">
+    <defs>
+      <clipPath id="interior-bolsa"><path d="M30 62 Q30 50 42 50 H118 Q130 50 130 62 V212 Q130 236 106 236 H54 Q30 236 30 212 Z"/></clipPath>
+      <linearGradient id="sangre" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d8473b"/><stop offset="1" stop-color="#8e1b14"/></linearGradient>
+      <linearGradient id="brillo" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="barras-mini" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="#333"/><rect x="3" width="1" height="10" fill="#333"/></pattern>
+    </defs>
+    <!-- tubuladura y puertos -->
+    <path d="M80 50 V28 Q80 12 62 12 H34" fill="none" stroke="#c98b86" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="80" cy="30" r="3.5" fill="#fff" stroke="#c98b86" stroke-width="2"/>
+    <rect x="54" y="36" width="10" height="16" rx="3" fill="#eadedc"/>
+    <rect x="96" y="36" width="10" height="16" rx="3" fill="#eadedc"/>
+    <!-- cuerpo -->
+    <path d="M30 62 Q30 50 42 50 H118 Q130 50 130 62 V212 Q130 236 106 236 H54 Q30 236 30 212 Z" fill="#fbf5f4" stroke="#dcbcb8" stroke-width="2.5"/>
+    <g clip-path="url(#interior-bolsa)">
+      <!-- el rectángulo se invierte para crecer desde el fondo de la bolsa -->
+      <rect x="26" y="50" width="108" transform="matrix(1 0 0 -1 0 286)" fill="url(#sangre)"
+            height="{% if a.volumen_ml %}{% widthratio a.volumen_ml 500 186 %}{% else %}20{% endif %}">
+        {% if not a.volumen_ml %}<animate attributeName="height" values="20;150;20" dur="7s" repeatCount="indefinite"/>{% endif %}
+      </rect>
+    </g>
+    <path d="M42 68 V196" stroke="url(#brillo)" stroke-width="8" stroke-linecap="round"/>
+    <!-- etiqueta con el número de donación -->
+    <rect x="48" y="96" width="64" height="40" rx="4" fill="#fff" stroke="#e5d6d4"/>
+    <rect x="54" y="102" width="52" height="12" fill="url(#barras-mini)"/>
+    <text x="80" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#3a2a28" font-family="system-ui, sans-serif">{{ a.numero_donacion|default:"—" }}</text>
+  </svg>
+  <figcaption>{% if a.volumen_ml %}{{ a.volumen_ml }} mL{% else %}Extracción en curso{% endif %}</figcaption>
+</figure>

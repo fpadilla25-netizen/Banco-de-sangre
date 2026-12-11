@@ -2,6 +2,7 @@ from django import forms
 from django.utils import timezone
 
 from apps.configuracion.models import ElementoCatalogo
+from apps.core.documentos import DocumentoWidget, validar_en_formulario
 
 from .models import Asistencia, Donante, ReaccionDonante
 
@@ -12,12 +13,17 @@ def _elementos(codigo):
 
 class BuscarDocumentoForm(forms.Form):
     tipo_documento = forms.ModelChoiceField(label="Tipo de documento", queryset=_elementos("tipo_documento"), empty_label=None)
-    numero_documento = forms.CharField(label="Número", max_length=30)
+    numero_documento = forms.CharField(label="Número", max_length=30, widget=DocumentoWidget)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["tipo_documento"].queryset = _elementos("tipo_documento")
         self.fields["numero_documento"].widget.attrs.update({"autofocus": True, "class": "lectura"})
+
+    def clean(self):
+        datos = super().clean()
+        validar_en_formulario(self)
+        return datos
 
 
 class DonanteForm(forms.ModelForm):
@@ -30,7 +36,7 @@ class DonanteForm(forms.ModelForm):
             "acepta_sms", "acepta_whatsapp", "acepta_correo", "observaciones",
         ]
         widgets = {"fecha_nacimiento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-                   "observaciones": forms.Textarea(attrs={"rows": 2})}
+                   "observaciones": forms.Textarea(attrs={"rows": 2}), "numero_documento": DocumentoWidget}
 
     grupos = [
         ("Identificación", ["tipo_documento", "numero_documento", "nombres", "apellido_paterno", "apellido_materno", "fecha_nacimiento"]),
@@ -55,6 +61,11 @@ class DonanteForm(forms.ModelForm):
         if getattr(self, "pide_centro", False):
             grupos.insert(0, ("Centro", ["centro"]))
         return [(titulo, [self[c] for c in campos]) for titulo, campos in grupos]
+
+    def clean(self):
+        datos = super().clean()
+        validar_en_formulario(self)
+        return datos
 
 
 class NuevaAsistenciaForm(forms.ModelForm):
@@ -90,12 +101,17 @@ class PacienteRapidoForm(forms.ModelForm):
         from apps.pacientes.models import Paciente
         model = Paciente
         fields = ["tipo_documento", "numero_documento", "nombres", "apellido_paterno", "apellido_materno", "fecha_nacimiento", "sexo"]
-        widgets = {"fecha_nacimiento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+        widgets = {"fecha_nacimiento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), "numero_documento": DocumentoWidget}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["tipo_documento"].queryset = _elementos("tipo_documento")
         self.fields["tipo_documento"].empty_label = None
+
+    def clean(self):
+        datos = super().clean()
+        validar_en_formulario(self)
+        return datos
 
 
 class CuestionarioForm(forms.ModelForm):
@@ -148,8 +164,8 @@ class ExtraccionForm(forms.ModelForm):
             self.fields[c].required = True
         self.fields["inicio_extraccion"].input_formats = ["%Y-%m-%dT%H:%M"]
         self.fields["bolsa"].queryset = _elementos("tipo_bolsa")
-        if not self.is_bound:
-            self.initial.setdefault("inicio_extraccion", timezone.localtime().replace(second=0, microsecond=0))
+        if not self.is_bound and not self.initial.get("inicio_extraccion"):
+            self.initial["inicio_extraccion"] = timezone.localtime().replace(second=0, microsecond=0)
 
     def clean(self):
         datos = super().clean()

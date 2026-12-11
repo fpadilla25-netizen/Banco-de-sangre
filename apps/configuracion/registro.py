@@ -35,6 +35,10 @@ PARAMETROS = [
      "ayuda": "Valor inicial a confirmar con la norma vigente."},
     {"clave": "hb_min_mujer_decimas", "grupo": "Donantes", "titulo": "Hemoglobina mínima mujer (décimas de g/dL, p. ej. 125 = 12,5)", "tipo": ENTERO, "defecto": 125,
      "ayuda": "Valor inicial a confirmar con la norma vigente."},
+    {"clave": "etiquetas_por_donacion", "grupo": "Donantes", "titulo": "Etiquetas que se imprimen por donación", "tipo": ENTERO, "defecto": 6,
+     "ayuda": "Bolsa madre, satélites y tubos. Se imprimen con el número de donación y su código de barras."},
+    {"clave": "imprimir_etiquetas_al_asignar", "grupo": "Donantes", "titulo": "Imprimir las etiquetas automáticamente al asignar el número de donación", "tipo": BOOL, "defecto": False,
+     "ayuda": "Si está apagado, se imprimen con el botón «Imprimir etiquetas»."},
     {"clave": "meses_terapia_hormonal", "grupo": "Donantes", "titulo": "Meses de terapia hormonal estable para usar el sexo de identidad como referencia clínica", "tipo": ENTERO, "defecto": 12,
      "ayuda": "Referencia Irlanda/Reino Unido; no hay norma chilena específica."},
     # Analítica
