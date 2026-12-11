@@ -210,3 +210,61 @@ html[data-tema="sonoma"] .documento-dv { color: var(--sutil); font-weight: 600; 
 html[data-tema="sonoma"] .bolsa svg { filter: drop-shadow(0 10px 18px rgba(120, 30, 40, .22)); }
 html[data-tema="sonoma"] .pasos span { display: flex; justify-content: center; align-items: center; gap: 4px; }
 html[data-tema="sonoma"] .pasos span a { color: inherit; display: inline; }
+
+/* ---------- Perfil del donante (tipo app) ---------- */
+.perfil { padding-bottom: 96px; }
+.perfil-hero { display: flex; gap: 20px; align-items: center; padding: 22px 24px; }
+.avatar.xl { width: 84px; height: 84px; font-size: 30px; }
+.perfil-id { flex: 1; min-width: 0; }
+.perfil-id h1 { margin: 0 0 4px; font-size: 26px; }
+.perfil-id p { margin: 0 0 10px; font-size: 14px; }
+.perfil-id .chipf { background: rgba(255, 255, 255, .6); border-color: rgba(150, 100, 90, .18); }
+.chipf.alerta { background: #fff1e0; color: #8a4513; border-color: #f6d3a8; }
+.chipf.on { background: color-mix(in srgb, var(--rojo) 12%, #fff); color: var(--rojo); border-color: color-mix(in srgb, var(--rojo) 30%, transparent); }
+.perfil-estado { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gota-grupo { width: 78px; height: 96px; display: grid; place-items: end center; padding-bottom: 18px; color: #fff; font-size: 26px; font-weight: 750;
+  background: linear-gradient(160deg, #e86a6a, #a8172f); filter: drop-shadow(0 8px 14px rgba(140, 20, 40, .3));
+  clip-path: path("M39 0 C39 0 0 44 0 62 A39 34 0 0 0 78 62 C78 44 39 0 39 0 Z"); }
+.gota-grupo.vacio-grupo { background: linear-gradient(160deg, #d9c3bd, #a99590); }
+.pill { font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: #e3f6ea; color: #1f6b3c; } .pill.espera { background: #fff1d9; color: #8a5a13; } .pill.mal { background: #fde4e4; color: #9b1c1c; }
+.mosaicos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0; }
+.mosaico { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; }
+.mosaico .m-icono { font-size: 20px; margin-bottom: 6px; }
+.mosaico b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.mosaico small { color: var(--sutil); font-size: 12.5px; }
+.perfil-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+.perfil-lado { display: flex; flex-direction: column; gap: 14px; }
+.linea-tiempo { list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; position: relative; }
+.linea-tiempo::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: color-mix(in srgb, var(--texto) 12%, transparent); border-radius: 2px; }
+.hito { position: relative; padding: 10px 12px 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .6); }
+.hito::before { content: ""; position: absolute; left: -22px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #c9b6b0; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
+.hito.h-ok::before { background: #34c759; } .hito.h-rechazo::before { background: #e5484d; } .hito.h-aviso::before { background: #f5a524; } .hito.h-curso::before { background: #5b8def; }
+.hito-cab { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.hito-cab .est { margin-left: auto; }
+.hito-datos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dato { font-size: 12.5px; padding: 3px 9px; border-radius: 7px; background: rgba(255, 255, 255, .75); }
+.dato.mal { color: #9b1c1c; background: #fde9e9; }
+.hito-acciones { margin-top: 8px; font-size: 13px; font-weight: 600; }
+.ih { display: grid; gap: 10px; }
+.ih div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--borde); padding-bottom: 8px; }
+.ih small { color: var(--sutil); font-size: 13px; }
+.contacto { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+.contacto li { display: flex; gap: 10px; align-items: center; }
+.contacto .mini { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e3f6ea; color: #1f6b3c; }
+.pie { font-size: 12.5px; margin: 0 4px; }
+.dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 8px 10px;
+  border-radius: 22px; background: rgba(255, 250, 246, .7); border: 1px solid rgba(255, 255, 255, .7);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 12px 36px rgba(80, 30, 40, .22); }
+.dock-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 68px; padding: 7px 8px; border-radius: 14px;
+  color: var(--texto) !important; font-size: 11.5px; font-weight: 550; text-decoration: none !important; transition: background .15s, transform .15s; }
+.dock-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dock-btn:hover { background: rgba(255, 255, 255, .8); transform: translateY(-2px); }
+.dock-btn.principal { background: linear-gradient(180deg, #d03a4f, var(--rojo)); color: #fff !important; box-shadow: 0 4px 12px rgba(180, 35, 60, .35); }
+.dock-btn.pronto { opacity: .45; cursor: default; }
+.dock-btn.pronto:hover { background: none; transform: none; }
+@media (max-width: 1000px) {
+  .mosaicos { grid-template-columns: repeat(2, 1fr); } .perfil-cuerpo { grid-template-columns: 1fr; }
+  .perfil-hero { flex-wrap: wrap; } .dock-btn { min-width: 52px; }
+}
+.ih b.sutil { font-size: 13px; font-weight: 500; }
