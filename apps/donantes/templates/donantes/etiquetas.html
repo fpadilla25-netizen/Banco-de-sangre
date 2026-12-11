@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Etiquetas {{ a.numero_donacion }}</title>
+<style>
+  /* Una etiqueta por hoja de 50 × 25 mm (impresora de etiquetas). En hoja carta se ven en rejilla. */
+  @page { size: 50mm 25mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #f2f2f2; }
+  .barra { padding: 10px 14px; background: #fff; border-bottom: 1px solid #ddd; font-size: 14px; display: flex; gap: 12px; align-items: center; }
+  .barra button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid #b3261e; background: #b3261e; color: #fff; cursor: pointer; }
+  .hoja { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; }
+  .etiqueta { width: 50mm; height: 25mm; padding: 1.5mm 2.5mm; background: #fff; border: 1px dashed #bbb; display: flex; flex-direction: column; overflow: hidden; }
+  .etiqueta .barras { width: 100%; height: 9mm; display: block; }
+  .numero { font-size: 13pt; font-weight: bold; letter-spacing: .5px; text-align: center; line-height: 1.1; }
+  .linea { font-size: 6.5pt; display: flex; justify-content: space-between; gap: 2mm; white-space: nowrap; }
+  @media print {
+    body { background: #fff; }
+    .barra { display: none; }
+    .hoja { display: block; padding: 0; }
+    .etiqueta { border: 0; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="barra">
+  <b>{{ copias|length }} etiqueta{{ copias|length|pluralize }} · {{ a.numero_donacion }}</b>
+  <span>Impresión n.° {{ a.etiquetas_impresas }}</span>
+  <button type="button" onclick="window.print()">Imprimir</button>
+</div>
+<div class="hoja">
+{% for _ in copias %}
+  <div class="etiqueta">
+    {{ barras }}
+    <div class="numero">{{ a.numero_donacion }}</div>
+    <div class="linea"><span>{{ a.get_clase_display }}</span><span>{{ a.llegada|date:"d-m-Y" }}</span></div>
+    <div class="linea"><span>{{ a.entidad }}</span></div>
+  </div>
+{% endfor %}
+</div>
+{% if automatico %}<script>window.addEventListener("load", function () { window.print(); });</script>{% endif %}
+</body>
+</html>

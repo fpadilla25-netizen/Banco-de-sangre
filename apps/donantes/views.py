@@ -4,9 +4,13 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 from apps.core.accesos import exige_opcion
+from apps.configuracion.models import Parametro
+from apps.core.codigos import code128_svg
 from apps.core.models import Entidad, Secuencia
 
 from . import forms, reglas
@@ -17,6 +21,7 @@ BUSQUEDA = exige_opcion("donantes", "Búsqueda de información")
 
 PASOS = [("asistencia", "Asistencia"), ("cuestionario", "Cuestionario"), ("examen", "Examen médico"),
          ("extraccion", "Extracción"), ("fin", "Reacciones y cierre")]
+CLAVES_PASOS = [p for p, _ in PASOS]
 
 
 def _ctx(**extra):
@@ -30,7 +35,7 @@ def _tipos_documento():
 
 def _paciente_elegido(form):
     from apps.pacientes.models import Paciente
-    pk = form.data.get("paciente") if form.is_bound else None
+    pk = form.data.get("paciente") if form.is_bound else form.initial.get("paciente")
     p = Paciente.objects.filter(pk=pk).select_related("tipo_documento").first() if pk else None
     return f"{p} · {p.tipo_documento.codigo} {p.numero_documento}" if p else ""
 
@@ -80,25 +85,50 @@ def nueva_asistencia(request, donante):
         paciente_elegido=_paciente_elegido(form)))
 
 
+def _pasos_disponibles(a, paso):
+    """Pasos que se pueden volver a abrir: los ya hechos y el actual."""
+    indice = CLAVES_PASOS.index(paso)
+    disponibles = set(CLAVES_PASOS[: indice + 1])
+    if a.estado == Asistencia.Estado.RECHAZADA:
+        if a.peso is None:
+            disponibles.discard("examen")
+        disponibles.discard("extraccion")
+    return disponibles
+
+
+EDITABLES = {"asistencia", "cuestionario", "examen", "extraccion"}
+
+
 @REGISTRO
 def asistencia(request, pk):
-    a = get_object_or_404(Asistencia.objects.para_usuario(request.user).select_related("donante"), pk=pk)
+    a = get_object_or_404(Asistencia.objects.para_usuario(request.user).select_related("donante", "paciente"), pk=pk)
     accion = request.POST.get("accion")
-    cuestionario = forms.CuestionarioForm(instance=a)
-    examen = forms.ExamenForm(instance=a)
-    rechazo = forms.RechazoForm(instance=a)
-    extraccion = forms.ExtraccionForm(instance=a, initial=None if a.inicio_extraccion else {"inicio_extraccion": timezone.localtime().strftime("%Y-%m-%dT%H:%M")})
-    reaccion = forms.ReaccionForm()
+    paso = a.paso
+    disponibles = _pasos_disponibles(a, paso)
+    ver = request.GET.get("ver") or request.POST.get("ver")
+    mostrar = ver if ver in disponibles else paso
+    # Un paso ya hecho se puede corregir; el examen también mientras el apto espera su número de donación.
+    corregible = mostrar in EDITABLES and (mostrar != paso or (mostrar == "examen" and a.estado == Asistencia.Estado.APTA))
+    editar = corregible and (request.GET.get("editar") == "1" or (accion or "").startswith("editar_"))
+
+    datos = request.POST if request.method == "POST" else None
+    nueva = forms.NuevaAsistenciaForm(datos if accion == "editar_asistencia" else None, instance=a)
+    cuestionario = forms.CuestionarioForm(datos if accion in ("cuestionario", "editar_cuestionario") else None, instance=a)
+    examen = forms.ExamenForm(datos if accion in ("examen", "editar_examen") else None, instance=a)
+    rechazo = forms.RechazoForm(datos if accion == "rechazar" else None, instance=a)
+    extraccion = forms.ExtraccionForm(datos if accion in ("extraccion", "editar_extraccion") else None, instance=a,
+                                      initial={"no_terminada": a.estado == Asistencia.Estado.NO_TERMINADA})
+    reaccion = forms.ReaccionForm(datos if accion == "reaccion" else None)
     fuera = reglas.evaluar_examen(a) if a.peso is not None else []
+    volver = redirect(f"{reverse('donantes:asistencia', args=[a.pk])}?ver={mostrar}") if ver else redirect("donantes:asistencia", a.pk)
+    corregido = "Corrección guardada. Queda registrada en la auditoría con fecha, hora y usuario."
 
     if request.method == "POST":
         if accion == "cuestionario" and a.estado == Asistencia.Estado.EN_CURSO:
-            cuestionario = forms.CuestionarioForm(request.POST, instance=a)
             if cuestionario.is_valid():
                 cuestionario.save()
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "examen" and a.estado == Asistencia.Estado.EN_CURSO and a.cuestionario_ok:
-            examen = forms.ExamenForm(request.POST, instance=a)
             if examen.is_valid():
                 a = examen.save(commit=False)
                 a.examinado_por = request.user
@@ -109,10 +139,9 @@ def asistencia(request, pk):
                     return redirect("donantes:asistencia", a.pk)
                 a.estado = Asistencia.Estado.APTA
                 a.save()
-                messages.success(request, "Apto. Sigue con la extracción y genera el número de donación.")
+                messages.success(request, "Apto. Asigna el número de donación.")
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "rechazar" and a.estado == Asistencia.Estado.EN_CURSO:
-            rechazo = forms.RechazoForm(request.POST, instance=a)
             if rechazo.is_valid():
                 a = rechazo.save(commit=False)
                 a.estado = Asistencia.Estado.RECHAZADA
@@ -123,17 +152,18 @@ def asistencia(request, pk):
         elif accion == "numero" and a.estado == Asistencia.Estado.APTA and not a.numero_donacion:
             if not Secuencia.objects.filter(entidad=a.entidad, tipo=Secuencia.Tipo.DONACION).exists():
                 messages.error(request, "Tu centro no tiene numeración de donaciones. Configúrala en Administración › Numeración.")
-            else:
-                with transaction.atomic():
-                    a.numero_donacion = Secuencia.tomar_numero(a.entidad, Secuencia.Tipo.DONACION)
-                    a.save(update_fields=["numero_donacion"])
-                messages.success(request, f"Número de donación {a.numero_donacion}. Rotula la bolsa y los tubos con este número.")
-            return redirect("donantes:asistencia", a.pk)
+                return redirect("donantes:asistencia", a.pk)
+            with transaction.atomic():
+                a.numero_donacion = Secuencia.tomar_numero(a.entidad, Secuencia.Tipo.DONACION)
+                a.save(update_fields=["numero_donacion"])
+            auto = Parametro.obtener(a.entidad, "imprimir_etiquetas_al_asignar")
+            messages.success(request, f"Número de donación {a.numero_donacion} asignado."
+                             + (" Se están imprimiendo las etiquetas." if auto else " Imprime las etiquetas y rotula la bolsa y los tubos."))
+            return redirect(f"{reverse('donantes:asistencia', args=[a.pk])}?ver=examen" + ("&imprimir=1" if auto else ""))
         elif accion == "extraccion" and a.estado == Asistencia.Estado.APTA:
-            extraccion = forms.ExtraccionForm(request.POST, instance=a)
             if not a.numero_donacion:
                 extraccion.is_valid()
-                extraccion.add_error(None, "Primero genera el número de donación.")
+                extraccion.add_error(None, "Primero asigna el número de donación en el examen médico.")
             elif extraccion.is_valid():
                 a = extraccion.save(commit=False)
                 a.extraido_por = request.user
@@ -142,15 +172,43 @@ def asistencia(request, pk):
                 messages.success(request, "Extracción registrada.")
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "reaccion":
-            reaccion = forms.ReaccionForm(request.POST)
             if reaccion.is_valid():
                 r = reaccion.save(commit=False)
                 r.asistencia, r.registrado_por = a, request.user
                 r.save()
                 messages.success(request, "Reacción registrada.")
                 return redirect("donantes:asistencia", a.pk)
+        # ---- Correcciones de pasos ya hechos (todas quedan en la auditoría) ----
+        elif accion == "editar_asistencia" and editar:
+            if nueva.is_valid():
+                nueva.save()
+                messages.success(request, corregido)
+                return volver
+        elif accion == "editar_cuestionario" and editar:
+            if cuestionario.is_valid():
+                cuestionario.save()
+                messages.success(request, corregido)
+                return volver
+        elif accion == "editar_examen" and editar:
+            if examen.is_valid():
+                corregida = examen.save(commit=False)
+                fuera_nuevo = reglas.evaluar_examen(corregida)
+                if fuera_nuevo and a.estado != Asistencia.Estado.RECHAZADA:
+                    examen.add_error(None, "Con estos valores el donante no habría quedado apto ("
+                                     + "; ".join(t for t, _ in fuera_nuevo) + "). No se guardó la corrección.")
+                else:
+                    corregida.save()
+                    messages.success(request, corregido)
+                    return volver
+        elif accion == "editar_extraccion" and editar and a.inicio_extraccion:
+            if extraccion.is_valid():
+                e = extraccion.save(commit=False)
+                e.estado = Asistencia.Estado.NO_TERMINADA if extraccion.cleaned_data["no_terminada"] else Asistencia.Estado.DONADA
+                e.save()
+                messages.success(request, corregido)
+                return volver
 
-    if a.estado == Asistencia.Estado.EN_CURSO and not request.POST.get("accion") == "rechazar":
+    if a.estado == Asistencia.Estado.EN_CURSO and accion != "rechazar":
         sugerida = next((c for _, c in fuera), None)
         if sugerida:
             from apps.configuracion.models import ElementoCatalogo
@@ -160,13 +218,30 @@ def asistencia(request, pk):
                     "causa_rechazo": causa.pk, "rechazo_hasta": reglas.hasta_por_causa(causa),
                     "rechazo_detalle": "; ".join(t for t, _ in fuera)})
     duraciones = json.dumps({str(c.pk): c.duracion_dias for c in rechazo.fields["causa_rechazo"].queryset})
-    paso = a.paso
-    indice = [p for p, _ in PASOS].index(paso)
+    indice = CLAVES_PASOS.index(paso)
+    pasos = [{"clave": c, "titulo": t, "hecho": i < indice, "actual": c == paso, "viendo": c == mostrar, "disponible": c in disponibles}
+             for i, (c, t) in enumerate(PASOS)]
     return render(request, "donantes/asistencia.html", _ctx(
-        a=a, d=a.donante, paso=paso, pasos=[(t, i < indice, i == indice) for i, (_, t) in enumerate(PASOS)],
-        cuestionario=cuestionario, examen=examen, rechazo=rechazo, extraccion=extraccion, reaccion=reaccion,
-        fuera=fuera, duraciones=duraciones, hoy=timezone.localdate(),
+        a=a, d=a.donante, paso=paso, mostrar=mostrar, viendo_pasado=mostrar != paso and not (mostrar == "examen" and paso == "extraccion"), editar=editar, corregible=corregible, pasos=pasos,
+        nueva=nueva, cuestionario=cuestionario, examen=examen, rechazo=rechazo, extraccion=extraccion, reaccion=reaccion,
+        fuera=fuera, duraciones=duraciones, hoy=timezone.localdate(), tipos_documento=_tipos_documento(),
+        paciente_elegido=_paciente_elegido(nueva), imprimir=request.GET.get("imprimir") == "1",
     ))
+
+
+@REGISTRO
+def etiquetas(request, pk):
+    """Hoja de etiquetas del número de donación (bolsa madre, satélites y tubos). Cada impresión se cuenta y audita."""
+    a = get_object_or_404(Asistencia.objects.para_usuario(request.user).select_related("donante", "entidad"), pk=pk)
+    if not a.numero_donacion:
+        messages.error(request, "Esta atención todavía no tiene número de donación.")
+        return redirect("donantes:asistencia", a.pk)
+    cantidad = max(1, min(int(Parametro.obtener(a.entidad, "etiquetas_por_donacion") or 1), 50))
+    a.etiquetas_impresas += 1
+    a.save(update_fields=["etiquetas_impresas"])
+    return render(request, "donantes/etiquetas.html", {
+        "a": a, "d": a.donante, "barras": mark_safe(code128_svg(a.numero_donacion)), "copias": range(cantidad),
+        "automatico": request.GET.get("auto") == "1"})
 
 
 # ---------- Ficha del donante ----------

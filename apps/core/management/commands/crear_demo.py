@@ -5,6 +5,7 @@ from apps.core.menu import todas_las_claves
 from apps.core.models import Entidad, Perfil, Secuencia, Usuario
 
 CLAVE_DEMO = "demo1234"
+CORRECCION_RUN_DEMO = {"15234567-8": "15234567-4", "19876543-2": "19876543-0", "7654321-K": "7654321-6", "10987654-3": "10987654-2"}
 
 
 class Command(BaseCommand):
@@ -77,13 +78,19 @@ class Command(BaseCommand):
             return ElementoCatalogo.objects.get(catalogo__codigo=cat, codigo=cod)
 
         tecnico = Usuario.objects.get(username="centro")
+        # Versiones anteriores de la demo usaron RUN con dígito verificador inválido: se corrigen en su lugar.
+        from apps.pacientes.models import Paciente
+        for modelo in (Donante, Paciente):
+            for viejo, nuevo in CORRECCION_RUN_DEMO.items():
+                if not modelo.objects.filter(numero_documento=nuevo).exists():
+                    modelo.objects.filter(numero_documento=viejo).update(numero_documento=nuevo)
         ejemplos = [
-            ("15234567-8", "María José", "González", "Rojas", date(1990, 4, 12), "M", "M", "MAP", "O−",
+            ("15234567-4", "María José", "González", "Rojas", date(1990, 4, 12), "M", "M", "MAP", "O−",
              "Av. Pedro de Valdivia 1250, depto. 402", "Concepción", "VIII", "+56 9 8765 4321", "maria.gonzalez@ejemplo.cl",
              [(240, "donada"), (130, "rechazada")]),
             ("12345678-5", "Juan Carlos", "Pérez", "Soto", date(1984, 9, 3), "H", "H", "NIN", "O+",
              "Los Carrera 455", "Talcahuano", "VIII", "+56 9 1234 5678", "", [(60, "donada")]),
-            ("19876543-2", "Camila", "Rojas", "Tapia", date(2001, 1, 22), "H", "MT", "NIN", "",
+            ("19876543-0", "Camila", "Rojas", "Tapia", date(2001, 1, 22), "H", "MT", "NIN", "",
              "Freire 820", "Concepción", "VIII", "+56 9 5555 0101", "camila.rojas@ejemplo.cl", []),
         ]
         for (run, nom, ap, am, nac, sexo, ident, pueblo, grupo, dirc, comuna, region, cel, correo, historia) in ejemplos:
@@ -121,8 +128,8 @@ class Command(BaseCommand):
 
         run = ElementoCatalogo.objects.get(catalogo__codigo="tipo_documento", codigo="RUN")
         for numero, nombres, ap, am, nac, sexo in [
-            ("7654321-K", "Rosa Elena", "Muñoz", "Vera", date(1952, 6, 2), "M"),
-            ("10987654-3", "Luis Alberto", "Castro", "Fuentes", date(1968, 11, 15), "H"),
+            ("7654321-6", "Rosa Elena", "Muñoz", "Vera", date(1952, 6, 2), "M"),
+            ("10987654-2", "Luis Alberto", "Castro", "Fuentes", date(1968, 11, 15), "H"),
         ]:
             Paciente.objects.get_or_create(tipo_documento=run, numero_documento=numero, defaults={
                 "entidad_registro": umt, "nombres": nombres, "apellido_paterno": ap, "apellido_materno": am,

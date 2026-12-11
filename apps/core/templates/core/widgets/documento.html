@@ -1,0 +1,40 @@
+<span class="documento">{% include "django/forms/widgets/input.html" %}<span class="documento-dv" hidden><span class="guion">-</span><input type="text" name="{{ widget.name }}_dv" id="{{ widget.attrs.id }}_dv" value="{{ widget.dv }}" maxlength="1" autocomplete="off" aria-label="Dígito verificador" title="Dígito verificador" placeholder="DV"></span><small class="documento-aviso" hidden></small></span>
+<script>
+(function () {
+  var cuerpo = document.getElementById("{{ widget.attrs.id }}"), dv = document.getElementById("{{ widget.attrs.id }}_dv");
+  if (!cuerpo || cuerpo.dataset.documento) return;
+  cuerpo.dataset.documento = "1";
+  var caja = dv.parentNode, aviso = caja.nextElementSibling, formatos = {{ widget.formatos|safe }};
+  var form = cuerpo.form || cuerpo.closest("form"), tipo = form && form.querySelector("select[name$='tipo_documento']");
+  function esRun() { return tipo ? formatos[tipo.value] === "run" : false; }
+  function digito(c) {
+    var s = 0, f = 2;
+    for (var i = c.length - 1; i >= 0; i--) { s += +c[i] * f; f = f === 7 ? 2 : f + 1; }
+    var r = 11 - s % 11; return r === 11 ? "0" : r === 10 ? "K" : String(r);
+  }
+  function revisar() {
+    var c = cuerpo.value, d = dv.value.toUpperCase(), msg = "";
+    if (c && (c.length < 7 || c.length > 8)) msg = "El RUN tiene 7 u 8 dígitos antes del guion.";
+    else if (c && d && digito(c) !== d) msg = "El dígito verificador no corresponde.";
+    aviso.textContent = msg; aviso.hidden = !msg; aviso.className = "documento-aviso error";
+    dv.setCustomValidity(msg && d ? msg : ""); cuerpo.setCustomValidity(msg && !d ? msg : "");
+  }
+  function partir() {
+    var v = cuerpo.value.toUpperCase().replace(/[.\s]/g, "");
+    if (v.indexOf("-") >= 0) { var p = v.split("-"); v = p[0]; dv.value = p[1].slice(0, 1); }
+    else if (v.length > 8 || /K$/.test(v)) { dv.value = v.slice(-1); v = v.slice(0, -1); }
+    cuerpo.value = v.replace(/\D/g, "");
+  }
+  function actualizar() {
+    var run = esRun();
+    caja.hidden = !run; cuerpo.inputMode = run ? "numeric" : "text";
+    cuerpo.placeholder = run ? "Sin puntos, p. ej. 12345678" : "";
+    if (run) { partir(); revisar(); }
+    else { if (dv.value) { cuerpo.value += "-" + dv.value; dv.value = ""; } aviso.hidden = true; cuerpo.setCustomValidity(""); dv.setCustomValidity(""); }
+  }
+  cuerpo.addEventListener("input", function () { if (esRun()) { partir(); revisar(); } });
+  dv.addEventListener("input", function () { dv.value = dv.value.toUpperCase().replace(/[^0-9K]/g, ""); revisar(); });
+  if (tipo) tipo.addEventListener("change", actualizar);
+  actualizar();
+})();
+</script>
