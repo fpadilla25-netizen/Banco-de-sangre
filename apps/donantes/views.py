@@ -51,7 +51,7 @@ def registro(request):
 def nueva_asistencia(request, donante):
     donante = get_object_or_404(Donante, pk=donante)
     if not request.user.entidad_id:
-        messages.error(request, "Para atender donantes debes pertenecer a un centro.")
+        messages.error(request, "Para atender una donación entra con un usuario de un centro (por ejemplo, «centro»). El superusuario no pertenece a ninguno.")
         return redirect("donantes:registro")
     form = forms.NuevaAsistenciaForm(request.POST or None)
     motivos = reglas.elegibilidad(donante, request.user.entidad, request.POST.get("clase") or Asistencia.Clase.SANGRE_TOTAL)
@@ -158,16 +158,16 @@ def donante_nuevo(request):
     chile = ElementoCatalogo.objects.filter(catalogo__codigo="pais", codigo="CL").first()
     if chile:
         inicial.setdefault("pais_nacimiento", chile.pk)
-    form = forms.DonanteForm(request.POST or None, initial=inicial)
+    form = forms.DonanteForm(request.POST or None, initial=inicial, editor=request.user)
     if request.method == "POST" and form.is_valid():
         d = form.save(commit=False)
-        d.entidad_registro = request.user.entidad
-        if d.entidad_registro is None:
-            messages.error(request, "Para registrar donantes debes pertenecer a un centro.")
-        else:
-            d.save()
-            messages.success(request, f"Donante {d.numero} registrado.")
-            return redirect(f"{_url('donantes:registro')}?tipo_documento={d.tipo_documento_id}&numero_documento={d.numero_documento}")
+        d.entidad_registro = request.user.entidad if request.user.entidad_id else form.cleaned_data["centro"]
+        d.save()
+        messages.success(request, f"Donante {d.numero} registrado.")
+        destino = "donantes:registro" if request.user.entidad_id else "donantes:ficha"
+        if destino == "donantes:ficha":
+            return redirect(destino, d.pk)
+        return redirect(f"{_url(destino)}?tipo_documento={d.tipo_documento_id}&numero_documento={d.numero_documento}")
     return render(request, "donantes/donante_form.html", _ctx(form=form, titulo="Nueva ficha de donante"))
 
 

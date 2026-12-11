@@ -40,8 +40,21 @@ class DonanteForm(forms.ModelForm):
         ("Otros", ["observaciones"]),
     ]
 
+    def __init__(self, *args, editor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Quien no pertenece a un centro (superusuario) indica en qué centro se registra.
+        self.pide_centro = editor is not None and not editor.entidad_id and not self.instance.pk
+        if self.pide_centro:
+            from apps.core.models import Entidad
+            self.fields["centro"] = forms.ModelChoiceField(
+                label="Centro que registra", queryset=Entidad.objects.filter(activa=True),
+                help_text="Entraste sin centro asignado: indica en cuál se registra el donante.")
+
     def secciones(self):
-        return [(titulo, [self[c] for c in campos]) for titulo, campos in self.grupos]
+        grupos = list(self.grupos)
+        if getattr(self, "pide_centro", False):
+            grupos.insert(0, ("Centro", ["centro"]))
+        return [(titulo, [self[c] for c in campos]) for titulo, campos in grupos]
 
 
 class NuevaAsistenciaForm(forms.ModelForm):

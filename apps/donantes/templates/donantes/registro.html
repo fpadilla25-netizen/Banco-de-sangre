@@ -26,7 +26,9 @@
       <div>Edad<b>{{ donante.edad }} años</b></div>
       <div>Grupo<b>{{ donante.grupo|default:"Sin clasificar" }}</b></div>
     </div>
-    {% if motivos %}
+    {% if not user.entidad_id %}
+      <div class="aviso previa" style="margin-top:12px">Entraste sin centro asignado (superusuario). Para registrar la asistencia y la donación entra con un usuario de un centro, por ejemplo «centro».</div>
+    {% elif motivos %}
       <div class="aviso previa" style="margin-top:12px"><b>No puede donar hoy:</b><ul>{% for m in motivos %}<li>{{ m }}</li>{% endfor %}</ul></div>
     {% elif nueva %}
       <h2 style="margin-top:16px">Registrar asistencia</h2>

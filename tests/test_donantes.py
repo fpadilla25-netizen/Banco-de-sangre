@@ -103,3 +103,30 @@ def test_umt_no_entra_a_donantes(client, demo):
     client.force_login(Usuario.objects.get(username="umt"))
     assert client.get("/donantes/registro/").status_code == 404
     assert client.get("/donantes/busqueda/").status_code == 404
+
+
+def _datos_donante(**extra):
+    datos = {"tipo_documento": el("tipo_documento", "RUN").pk, "numero_documento": "15911476-7", "nombres": "Felipe",
+             "apellido_paterno": "Prueba", "fecha_nacimiento": "1985-03-25", "sexo": "H",
+             "identidad_genero": el("identidad_genero", "H").pk, "terapia_hormonal": "no",
+             "pueblo_originario": el("pueblo_originario", "NIN").pk, "pais_nacimiento": el("pais", "CL").pk,
+             "direccion": "Santa Isabel 477", "comuna": "Santiago", "region": el("region", "RM").pk}
+    datos.update(extra)
+    return datos
+
+
+def test_crear_donante_como_usuario_de_centro(client, demo):
+    client.force_login(demo["u"])
+    r = client.post("/donantes/registro/donante/nuevo/", _datos_donante())
+    assert r.status_code == 302
+    assert Donante.objects.get(numero_documento="15911476-7").entidad_registro == demo["centro"]
+
+
+def test_superusuario_sin_centro_elige_el_centro(client, demo):
+    client.force_login(Usuario.objects.get(username="admin"))
+    r = client.post("/donantes/registro/donante/nuevo/", _datos_donante())
+    assert r.status_code == 200 and "Centro que registra" in r.content.decode()
+    assert not Donante.objects.filter(numero_documento="15911476-7").exists()
+    r = client.post("/donantes/registro/donante/nuevo/", _datos_donante(centro=demo["centro"].pk))
+    assert r.status_code == 302
+    assert Donante.objects.get(numero_documento="15911476-7").entidad_registro == demo["centro"]
