@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Banco de sangre{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/temas.css' %}">
+  <script>document.documentElement.dataset.tema = localStorage.getItem("tema") || "arena";</script>
   <script src="{% static 'django_htmx/htmx-2.min.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -15,6 +17,15 @@
         <a href="{{ m.url }}" class="{% if m.clave == modulo %}activo{% endif %}">{{ m.titulo }}</a>
       {% endfor %}
     </nav>
+    <div class="selector-tema" role="group" aria-label="Estilo visual">
+      <span>Estilo</span>
+      <button type="button" data-t="original" title="Original" aria-label="Original"></button>
+      <button type="button" data-t="arena" title="1 · Arena" aria-label="1 · Arena"></button>
+      <button type="button" data-t="terracota" title="2 · Terracota" aria-label="2 · Terracota"></button>
+      <button type="button" data-t="sonoma" title="3 · Sonoma" aria-label="3 · Sonoma"></button>
+      <button type="button" data-t="noche" title="4 · Noche cálida" aria-label="4 · Noche cálida"></button>
+      <span class="nombre-tema"></span>
+    </div>
     <div class="usuario">
       {{ user.get_full_name|default:user.username }}
       <small>{{ user.entidad|default:"Todas las entidades" }}</small>
@@ -30,5 +41,23 @@
     {% if messages %}{% for msg in messages %}<div class="aviso {{ msg.tags }}">{{ msg }}</div>{% endfor %}{% endif %}
     {% block contenido %}{% endblock %}
   </main>
+<script>
+// Selector de estilo visual (propuesta): se guarda en este navegador.
+(function () {
+  var html = document.documentElement, caja = document.querySelector(".selector-tema");
+  if (!caja) return;
+  function marcar() {
+    caja.querySelectorAll("button").forEach(function (b) {
+      var on = b.dataset.t === html.dataset.tema; b.setAttribute("aria-pressed", on);
+      if (on) caja.querySelector(".nombre-tema").textContent = b.title;
+    });
+  }
+  caja.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    html.dataset.tema = b.dataset.t; localStorage.setItem("tema", b.dataset.t); marcar();
+  });
+  marcar();
+})();
+</script>
 </body>
 </html>
