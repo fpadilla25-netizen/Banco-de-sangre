@@ -198,3 +198,10 @@ html[data-tema="noche"] .firma { background: #fff; }
 .selector-tema button[data-t="sonoma"] { background: linear-gradient(135deg, #fbe4cf, #f2c1a8 45%, #d99aa6); }
 .selector-tema button[data-t="noche"] { background: linear-gradient(135deg, #27221f 50%, #ff7a66 50%); }
 .selector-tema .nombre-tema { min-width: 62px; }
+
+/* Ventana emergente, paciente elegido y número de donación */
+html[data-tema]:not([data-tema="original"]) dialog.ventana { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: var(--radio); }
+html[data-tema]:not([data-tema="original"]) dialog.ventana header { background: var(--suave); border-bottom-color: var(--borde); }
+html[data-tema="sonoma"] dialog.ventana { background: rgba(255, 250, 246, .92); backdrop-filter: blur(24px); }
+html[data-tema]:not([data-tema="original"]) :is(.elegido, .numero-donacion) { background: color-mix(in srgb, var(--rojo) 12%, var(--tarjeta)); color: color-mix(in srgb, var(--rojo) 70%, var(--texto)); }
+html[data-tema="noche"] :is(.elegido, .numero-donacion) { color: #ffb4a6; }
