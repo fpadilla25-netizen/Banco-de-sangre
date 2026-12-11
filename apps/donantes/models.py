@@ -130,11 +130,12 @@ class Asistencia(DeEntidad):
 
     donante = models.ForeignKey(Donante, on_delete=models.PROTECT, related_name="asistencias")
     llegada = models.DateTimeField("fecha y hora de llegada")
-    clase = models.CharField(max_length=2, choices=Clase.choices, default=Clase.SANGRE_TOTAL)
+    clase = models.CharField("tipo de donación", max_length=2, choices=Clase.choices, default=Clase.SANGRE_TOTAL)
     tipo_aferesis = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                                       limit_choices_to=_catalogo("tipo_aferesis"), verbose_name="tipo de aféresis")
-    tipo = models.CharField(max_length=15, choices=Tipo.choices, default=Tipo.ALTRUISTA)
-    paciente_reposicion = models.CharField("paciente por el que dona", max_length=160, blank=True)
+    tipo = models.CharField("modalidad", max_length=15, choices=Tipo.choices, default=Tipo.ALTRUISTA)
+    paciente = models.ForeignKey("pacientes.Paciente", on_delete=models.PROTECT, null=True, blank=True, related_name="donaciones_reposicion",
+                                 verbose_name="paciente por el que dona")
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.EN_CURSO)
     atendido_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
 
@@ -162,11 +163,9 @@ class Asistencia(DeEntidad):
     bolsa = models.ForeignKey("configuracion.ElementoCatalogo", on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                               limit_choices_to=_catalogo("tipo_bolsa"), verbose_name="bolsa o kit")
     lote_bolsa = models.CharField("lote de la bolsa o kit", max_length=40, blank=True)
-    inicio_extraccion = models.DateTimeField("inicio de extracción", null=True, blank=True)
-    fin_extraccion = models.DateTimeField("fin de extracción", null=True, blank=True)
+    inicio_extraccion = models.DateTimeField("fecha de extracción", null=True, blank=True)
     volumen_ml = models.PositiveIntegerField("volumen (mL)", null=True, blank=True)
     brazo = models.CharField(max_length=3, choices=Brazo.choices, blank=True)
-    tubos = models.PositiveIntegerField("tubos de muestra", null=True, blank=True)
     extraido_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                                      verbose_name="flebotomista u operador")
     causa_no_terminada = models.CharField("causa de donación no terminada", max_length=200, blank=True)

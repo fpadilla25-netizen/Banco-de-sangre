@@ -1,0 +1,16 @@
+<div class="rejilla">
+  {% for campo in nueva %}{% if campo.name != "paciente" %}
+  <div class="campo" id="campo-{{ campo.name }}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}</label>{{ campo }}
+    {% for e in campo.errors %}<small class="error">{{ e }}</small>{% endfor %}
+  </div>
+  {% endif %}{% endfor %}
+</div>
+<div id="bloque-paciente" class="campo" style="margin:4px 0 10px" {% if nueva.tipo.value != "reposicion" %}hidden{% endif %}>
+  <label>Paciente por el que dona</label>
+  {{ nueva.paciente }}
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span id="paciente-elegido" class="elegido" {% if not nueva.instance.paciente and not paciente_elegido %}hidden{% endif %}>{{ paciente_elegido|default:"" }}</span>
+    <button type="button" class="boton secundario" id="abrir-paciente">Buscar paciente</button>
+  </div>
+</div>

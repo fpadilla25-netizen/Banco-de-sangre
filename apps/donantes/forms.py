@@ -60,22 +60,42 @@ class DonanteForm(forms.ModelForm):
 class NuevaAsistenciaForm(forms.ModelForm):
     class Meta:
         model = Asistencia
-        fields = ["llegada", "clase", "tipo_aferesis", "tipo", "paciente_reposicion"]
-        widgets = {"llegada": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+        fields = ["llegada", "clase", "tipo_aferesis", "tipo", "paciente"]
+        widgets = {"llegada": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+                   "paciente": forms.HiddenInput()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.is_bound:
             self.initial.setdefault("llegada", timezone.localtime().replace(second=0, microsecond=0))
         self.fields["llegada"].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["tipo_aferesis"].queryset = _elementos("tipo_aferesis")
 
     def clean(self):
         datos = super().clean()
-        if datos.get("clase") == Asistencia.Clase.AFERESIS and not datos.get("tipo_aferesis"):
+        # Sangre total no lleva tipo de aféresis; solo la reposición lleva paciente.
+        if datos.get("clase") == Asistencia.Clase.SANGRE_TOTAL:
+            datos["tipo_aferesis"] = None
+        elif not datos.get("tipo_aferesis"):
             self.add_error("tipo_aferesis", "Indica el tipo de aféresis.")
-        if datos.get("tipo") == Asistencia.Tipo.REPOSICION and not datos.get("paciente_reposicion"):
-            self.add_error("paciente_reposicion", "Indica el paciente por el que viene a donar.")
+        if datos.get("tipo") != Asistencia.Tipo.REPOSICION:
+            datos["paciente"] = None
+        elif not datos.get("paciente"):
+            self.add_error(None, "Busca y elige el paciente por el que viene a donar.")
         return datos
+
+
+class PacienteRapidoForm(forms.ModelForm):
+    class Meta:
+        from apps.pacientes.models import Paciente
+        model = Paciente
+        fields = ["tipo_documento", "numero_documento", "nombres", "apellido_paterno", "apellido_materno", "fecha_nacimiento", "sexo"]
+        widgets = {"fecha_nacimiento": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tipo_documento"].queryset = _elementos("tipo_documento")
+        self.fields["tipo_documento"].empty_label = None
 
 
 class CuestionarioForm(forms.ModelForm):
@@ -119,16 +139,15 @@ class ExtraccionForm(forms.ModelForm):
 
     class Meta:
         model = Asistencia
-        fields = ["bolsa", "lote_bolsa", "inicio_extraccion", "fin_extraccion", "volumen_ml", "brazo", "tubos", "causa_no_terminada"]
-        widgets = {"inicio_extraccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
-                   "fin_extraccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
+        fields = ["inicio_extraccion", "bolsa", "lote_bolsa", "volumen_ml", "brazo", "causa_no_terminada"]
+        widgets = {"inicio_extraccion": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for c in ["bolsa", "lote_bolsa", "inicio_extraccion", "volumen_ml", "brazo"]:
             self.fields[c].required = True
-        for c in ["inicio_extraccion", "fin_extraccion"]:
-            self.fields[c].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["inicio_extraccion"].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["bolsa"].queryset = _elementos("tipo_bolsa")
         if not self.is_bound:
             self.initial.setdefault("inicio_extraccion", timezone.localtime().replace(second=0, microsecond=0))
 
@@ -136,9 +155,6 @@ class ExtraccionForm(forms.ModelForm):
         datos = super().clean()
         if datos.get("no_terminada") and not datos.get("causa_no_terminada"):
             self.add_error("causa_no_terminada", "Indica por qué no se terminó.")
-        ini, fin = datos.get("inicio_extraccion"), datos.get("fin_extraccion")
-        if ini and fin and fin < ini:
-            self.add_error("fin_extraccion", "El fin no puede ser antes del inicio.")
         return datos
 
 

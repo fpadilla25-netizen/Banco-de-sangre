@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.core.accesos import exige_opcion
-from apps.core.models import Secuencia
+from apps.core.models import Entidad, Secuencia
 
 from . import forms, reglas
 from .models import Asistencia, Donante
@@ -21,6 +21,18 @@ PASOS = [("asistencia", "Asistencia"), ("cuestionario", "Cuestionario"), ("exame
 
 def _ctx(**extra):
     return {"modulo": "donantes", **extra}
+
+
+def _tipos_documento():
+    from apps.configuracion.models import ElementoCatalogo
+    return ElementoCatalogo.objects.filter(catalogo__codigo="tipo_documento", activo=True)
+
+
+def _paciente_elegido(form):
+    from apps.pacientes.models import Paciente
+    pk = form.data.get("paciente") if form.is_bound else None
+    p = Paciente.objects.filter(pk=pk).select_related("tipo_documento").first() if pk else None
+    return f"{p} · {p.tipo_documento.codigo} {p.numero_documento}" if p else ""
 
 
 def _historial(donante):
@@ -44,7 +56,8 @@ def registro(request):
     abiertas = Asistencia.objects.para_usuario(request.user).filter(
         estado__in=[Asistencia.Estado.EN_CURSO, Asistencia.Estado.APTA]).select_related("donante")
     return render(request, "donantes/registro.html", _ctx(
-        form=form, donante=donante, motivos=motivos, nueva=nueva, abiertas=abiertas, buscado=form.is_valid()))
+        form=form, donante=donante, motivos=motivos, nueva=nueva, abiertas=abiertas, buscado=form.is_valid(),
+        tipos_documento=_tipos_documento()))
 
 
 @REGISTRO
@@ -63,7 +76,8 @@ def nueva_asistencia(request, donante):
         return redirect("donantes:asistencia", a.pk)
     return render(request, "donantes/registro.html", _ctx(
         form=forms.BuscarDocumentoForm(initial={"tipo_documento": donante.tipo_documento_id, "numero_documento": donante.numero_documento}),
-        donante=donante, motivos=motivos, nueva=form, abiertas=[], buscado=True))
+        donante=donante, motivos=motivos, nueva=form, abiertas=[], buscado=True, tipos_documento=_tipos_documento(),
+        paciente_elegido=_paciente_elegido(form)))
 
 
 @REGISTRO
@@ -73,7 +87,7 @@ def asistencia(request, pk):
     cuestionario = forms.CuestionarioForm(instance=a)
     examen = forms.ExamenForm(instance=a)
     rechazo = forms.RechazoForm(instance=a)
-    extraccion = forms.ExtraccionForm(instance=a)
+    extraccion = forms.ExtraccionForm(instance=a, initial=None if a.inicio_extraccion else {"inicio_extraccion": timezone.localtime().strftime("%Y-%m-%dT%H:%M")})
     reaccion = forms.ReaccionForm()
     fuera = reglas.evaluar_examen(a) if a.peso is not None else []
 
@@ -93,15 +107,9 @@ def asistencia(request, pk):
                     a.save()
                     messages.error(request, "Hay valores fuera de rango: el donante no puede quedar apto. Registra el rechazo.")
                     return redirect("donantes:asistencia", a.pk)
-                secuencia = Secuencia.objects.filter(entidad=a.entidad, tipo=Secuencia.Tipo.DONACION).exists()
-                if not secuencia:
-                    messages.error(request, "Tu centro no tiene numeración de donaciones. Configúrala en Administración › Numeración.")
-                    return redirect("donantes:asistencia", a.pk)
-                with transaction.atomic():
-                    a.numero_donacion = Secuencia.tomar_numero(a.entidad, Secuencia.Tipo.DONACION)
-                    a.estado = Asistencia.Estado.APTA
-                    a.save()
-                messages.success(request, f"Apto. Número de donación asignado: {a.numero_donacion}.")
+                a.estado = Asistencia.Estado.APTA
+                a.save()
+                messages.success(request, "Apto. Sigue con la extracción y genera el número de donación.")
                 return redirect("donantes:asistencia", a.pk)
         elif accion == "rechazar" and a.estado == Asistencia.Estado.EN_CURSO:
             rechazo = forms.RechazoForm(request.POST, instance=a)
@@ -112,9 +120,21 @@ def asistencia(request, pk):
                 a.save()
                 messages.success(request, "Rechazo registrado. No se asignó número de donación.")
                 return redirect("donantes:asistencia", a.pk)
+        elif accion == "numero" and a.estado == Asistencia.Estado.APTA and not a.numero_donacion:
+            if not Secuencia.objects.filter(entidad=a.entidad, tipo=Secuencia.Tipo.DONACION).exists():
+                messages.error(request, "Tu centro no tiene numeración de donaciones. Configúrala en Administración › Numeración.")
+            else:
+                with transaction.atomic():
+                    a.numero_donacion = Secuencia.tomar_numero(a.entidad, Secuencia.Tipo.DONACION)
+                    a.save(update_fields=["numero_donacion"])
+                messages.success(request, f"Número de donación {a.numero_donacion}. Rotula la bolsa y los tubos con este número.")
+            return redirect("donantes:asistencia", a.pk)
         elif accion == "extraccion" and a.estado == Asistencia.Estado.APTA:
             extraccion = forms.ExtraccionForm(request.POST, instance=a)
-            if extraccion.is_valid():
+            if not a.numero_donacion:
+                extraccion.is_valid()
+                extraccion.add_error(None, "Primero genera el número de donación.")
+            elif extraccion.is_valid():
                 a = extraccion.save(commit=False)
                 a.extraido_por = request.user
                 a.estado = Asistencia.Estado.NO_TERMINADA if extraccion.cleaned_data["no_terminada"] else Asistencia.Estado.DONADA
@@ -220,3 +240,36 @@ def ficha(request, pk):
     proxima = reglas.proxima_fecha(d, request.user.entidad) if request.user.entidad_id else None
     return render(request, "donantes/ficha.html", _ctx(
         d=d, historial=_historial(d), vigente=vigente, proxima=proxima, hoy=timezone.localdate()))
+
+
+# ---------- Paciente por el que dona (reposición) ----------
+
+@REGISTRO
+def buscar_paciente(request):
+    from apps.pacientes.models import Paciente
+
+    qs = Paciente.objects.select_related("tipo_documento")
+    nombre = (request.GET.get("nombre") or "").strip()
+    numero = (request.GET.get("numero_documento") or "").strip().upper()
+    if numero:
+        qs = qs.filter(numero_documento__icontains=numero)
+        if request.GET.get("tipo_documento"):
+            qs = qs.filter(tipo_documento_id=request.GET["tipo_documento"])
+    elif nombre:
+        for parte in nombre.split():
+            qs = qs.filter(Q(nombres__unaccent__icontains=parte) | Q(apellido_paterno__unaccent__icontains=parte)
+                           | Q(apellido_materno__unaccent__icontains=parte))
+    else:
+        qs = qs.none()
+    return render(request, "donantes/_pacientes.html", {"pacientes": qs[:20], "buscado": bool(nombre or numero)})
+
+
+@REGISTRO
+def nuevo_paciente(request):
+    form = forms.PacienteRapidoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        p = form.save(commit=False)
+        p.entidad_registro = request.user.entidad or Entidad.objects.first()
+        p.save()
+        return render(request, "donantes/_pacientes.html", {"pacientes": [p], "buscado": True, "recien": p})
+    return render(request, "donantes/_paciente_nuevo.html", {"form": form})

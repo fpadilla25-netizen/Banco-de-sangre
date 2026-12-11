@@ -34,9 +34,10 @@
       <h2 style="margin-top:16px">Registrar asistencia</h2>
       <form method="post" action="{% url 'donantes:nueva_asistencia' donante.pk %}">{% csrf_token %}
         {{ nueva.non_field_errors }}
-        {% include "donantes/_campos.html" with campos=nueva %}
+        {% include "donantes/_asistencia_form.html" %}
         <p><button class="boton">Registrar asistencia y continuar</button></p>
       </form>
+      {% include "donantes/_ventana_paciente.html" %}
     {% endif %}
     <p><a href="{% url 'donantes:ficha' donante.pk %}">Ver ficha completa</a> · <a href="{% url 'donantes:editar' donante.pk %}">Actualizar datos</a></p>
   </section>
@@ -53,7 +54,7 @@
 {% if abiertas %}
 <section class="tarjeta" style="margin-top:12px">
   <h2>Atenciones abiertas en tu centro</h2>
-  <table><thead><tr><th>Llegada</th><th>Donante</th><th>Clase</th><th>Estado</th><th></th></tr></thead><tbody>
+  <table><thead><tr><th>Llegada</th><th>Donante</th><th>Tipo</th><th>Estado</th><th></th></tr></thead><tbody>
   {% for a in abiertas %}<tr><td>{{ a.llegada|date:"d-m H:i" }}</td><td>{{ a.donante }}</td><td>{{ a.get_clase_display }}</td><td>{{ a.get_estado_display }}{% if a.numero_donacion %} · {{ a.numero_donacion }}{% endif %}</td><td><a href="{% url 'donantes:asistencia' a.pk %}">Continuar</a></td></tr>{% endfor %}
   </tbody></table>
 </section>
