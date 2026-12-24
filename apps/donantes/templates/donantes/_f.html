@@ -1,0 +1,6 @@
+<div class="f s{{ s|default:6 }}{% if c.errors %} con-error{% endif %}">
+  <label for="{{ c.id_for_label }}">{{ c.label }}{% if c.field.required %} <i class="req" title="Obligatorio">•</i>{% endif %}</label>
+  {{ c }}
+  {% if c.help_text %}<small class="ayuda">{{ c.help_text }}</small>{% endif %}
+  {% for e in c.errors %}<small class="error">{{ e }}</small>{% endfor %}
+</div>

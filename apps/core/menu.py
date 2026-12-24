@@ -28,19 +28,19 @@ MODULOS = [
         ]),
     ]},
     {"clave": "donantes", "titulo": "Donantes", "sub": [
-        s(vista="core/previas/donantes_registro.html", titulo="Registro de donación", etapa=1, procesos=[
+        s(url="donantes:registro", titulo="Registro de donación", etapa=1, procesos=[
             ("Buscar al donante", "Por tipo y número de documento (RUN, pasaporte, NIP, IPE u otro). Si no existe, se abre su ficha de registro."),
             ("Ficha de registro (si es nuevo o hay que actualizarla)", "Datos personales, identidad de género y sexo de referencia clínica, pueblo originario, país de nacimiento, contacto y consentimientos por canal."),
-            ("Registrar la asistencia", "Fecha y hora de llegada (propuestas por el sistema), y por qué viene: clase (sangre total o aféresis) y tipo (altruista, reposición con su paciente, autóloga, plasma convaleciente). Si vino por una convocatoria o colecta, se asocia."),
+            ("Registrar la asistencia", "Fecha y hora de llegada (propuestas por el sistema), tipo de donación (sangre total o aféresis; el tipo de aféresis solo se habilita si es aféresis) y modalidad (altruista, reposición, autóloga, plasma convaleciente); en reposición se busca y elige el paciente por nombre o documento. Si vino por una convocatoria o colecta, se asocia."),
             ("Verificar elegibilidad", "Intervalo desde su última donación y rechazos vigentes; si no cumple, el sistema no deja continuar y muestra el motivo."),
             ("Cuestionario", "Encuesta dinámica vigente y consejería VIH pre (REM A19a); una respuesta que rechaza genera el rechazo."),
             ("Examen médico", "Peso, presión sistólica y diastólica, pulso, temperatura y Hb; apto o rechazo con causa y duración."),
-            ("Número de donación", "Se asigna recién al quedar apto. Etiqueta de cuarentena opcional."),
-            ("Extracción", "Hereda el número; bolsa o kit usado (con lote), horas, volumen, brazo, quién extrae y tubos de muestra."),
+            ("Número de donación", "Solo para quien queda apto: se genera con un botón en la extracción, desde el correlativo del centro."),
+            ("Extracción", "Número de donación con un botón (correlativo configurable del centro); fecha de extracción, bolsa o kit (con lote), volumen, brazo y quién extrae."),
             ("Al grabar la extracción (automático)", "El sistema crea dos cosas con el número de donación: el producto base en stock, en estado En cuarentena, y el perfil analítico con sus pruebas, que llega directo a Analítica. Ambos los define la configuración de la bolsa o el kit."),
             ("Reacciones adversas", "Durante o después de la donación, con su clasificación (REM A25 A.3); editables después, con traza."),
         ]),
-        s(vista="core/previas/donantes_busqueda.html", titulo="Búsqueda de información", etapa=1, procesos=[
+        s(url="donantes:busqueda", titulo="Búsqueda de información", etapa=1, procesos=[
             ("Buscar", "Por tipo y número de documento, nombre y apellidos, número de donante o número de donación."),
             ("Ficha del donante", "Datos, grupo, estado (apto, rechazo temporal o permanente) y consentimientos."),
             ("Historial", "Cada asistencia y donación con sus resultados, productos generados y destino, rechazos, reacciones y mensajes."),

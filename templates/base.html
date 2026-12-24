@@ -1,10 +1,11 @@
 {% load static %}<!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="sonoma">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Banco de sangre{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/temas.css' %}">
   <script src="{% static 'django_htmx/htmx-2.min.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -23,11 +24,11 @@
   </header>
   {% for m in modulos_menu %}{% if m.clave == modulo and m.sub %}
     <nav class="submenu" aria-label="Submenú de {{ m.titulo }}">
-      {% for s in m.sub %}<a href="{{ s.url }}" class="{% if s.url == request.path %}activo{% endif %}">{{ s.titulo }}</a>{% endfor %}
+      {% for s in m.sub %}<a href="{{ s.url }}" class="{% if s.activo %}activo{% endif %}">{{ s.titulo }}</a>{% endfor %}
     </nav>
   {% endif %}{% endfor %}
   <main class="contenido">
-    {% if messages %}{% for msg in messages %}<div class="aviso">{{ msg }}</div>{% endfor %}{% endif %}
+    {% if messages %}{% for msg in messages %}<div class="aviso {{ msg.tags }}">{{ msg }}</div>{% endfor %}{% endif %}
     {% block contenido %}{% endblock %}
   </main>
 </body>

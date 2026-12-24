@@ -1,0 +1,5 @@
+<form hx-post="{% url 'donantes:nuevo_paciente' %}" hx-target="#bp-resultados" hx-swap="innerHTML" style="margin-top:8px">
+  {% csrf_token %}
+  {% include "donantes/_campos.html" with campos=form %}
+  <button class="boton secundario">Registrar paciente</button>
+</form>

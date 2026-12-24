@@ -85,3 +85,35 @@ a.boton { display: inline-block; text-decoration: none; padding: 8px 14px; }
 [hidden] { display: none !important; }
 .grupo-grande { font-size: 40px; font-weight: 800; color: var(--rojo); border: 3px solid var(--rojo); border-radius: 12px; min-width: 96px; padding: 6px 12px; text-align: center; line-height: 1.1; }
 .firma { display: block; max-width: 260px; max-height: 110px; border: 1px dashed var(--borde); border-radius: 6px; padding: 6px; background: #fff; margin: 4px 0; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-bottom: 8px; }
+.rejilla .campo { display: flex; flex-direction: column; gap: 4px; }
+.rejilla .campo input:not([type=checkbox]), .rejilla .campo select, .rejilla .campo textarea { width: 100%; }
+.formulario-ancho h2 { margin-top: 18px; }
+.rejilla .campo-check { flex-direction: row; align-items: center; }
+.aviso.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+/* Ventana emergente (buscador de pacientes, etc.) */
+dialog.ventana { border: 0; border-radius: 16px; padding: 0; width: min(720px, 94vw); box-shadow: 0 24px 60px rgba(40,20,10,.25); }
+dialog.ventana::backdrop { background: rgba(40,30,20,.28); backdrop-filter: blur(3px); }
+dialog.ventana header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--borde); background: #faf7f3; }
+dialog.ventana .cuerpo { padding: 16px 18px; max-height: 60vh; overflow: auto; }
+.elegido { display: inline-flex; align-items: center; gap: 8px; background: #fbe9e6; color: #7d2a22; border-radius: 999px; padding: 6px 12px; font-weight: 600; }
+.numero-donacion { display: inline-block; font-size: 22px; font-weight: 700; letter-spacing: .04em; background: #fbe9e6; color: #7d2a22; padding: 6px 14px; border-radius: 10px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+/* Número de documento con dígito verificador aparte (RUN) */
+.documento{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.documento>input{flex:1;min-width:0}
+.documento-dv{display:inline-flex;gap:6px;align-items:center}
+.documento-dv[hidden]{display:none!important}
+.documento-dv input{width:3.2em;text-align:center;text-transform:uppercase}
+.documento-aviso{flex-basis:100%}
+/* Registro de donación: pasos navegables, apto, número y bolsa */
+.pasos span a{color:inherit;text-decoration:none;display:block}
+.pasos span a:hover{text-decoration:underline}
+.pasos span.viendo{box-shadow:inset 0 -3px 0 currentColor}
+.apto{margin-top:12px;padding:10px 12px;border-radius:10px;background:#ecfdf5;color:#047857}
+.fila-numero{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.con-bolsa{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:start}
+.bolsa{margin:0;text-align:center}
+.bolsa svg{width:100%;max-width:150px;filter:drop-shadow(0 6px 10px rgba(120,30,20,.15))}
+.bolsa figcaption{font-size:13px;color:var(--sutil)}
+@media (max-width:700px){.con-bolsa{grid-template-columns:1fr}.bolsa{display:none}}

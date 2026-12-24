@@ -7,6 +7,11 @@ def _url_sub(modulo, indice, sub):
     return reverse(sub["url"]) if sub.get("url") else reverse("submenu", args=[modulo["clave"], indice])
 
 
+def _activo(request, url):
+    ruta = getattr(request, "path", "")
+    return ruta == url or (url.count("/") > 2 and not url.startswith("/modulo/") and ruta.startswith(url))
+
+
 def _habilitado(request, clave):
     if not clave:
         return True
@@ -35,7 +40,7 @@ def menu(request):
         elif not puede_modulo(usuario, m["clave"]):
             continue
         sub = [
-            {"titulo": x["titulo"], "url": _url_sub(m, i, x)}
+            {"titulo": x["titulo"], "url": _url_sub(m, i, x), "activo": _activo(request, _url_sub(m, i, x))}
             for i, x in enumerate(m["sub"])
             if _habilitado(request, x.get("requiere")) and (m["clave"] == "admin" or puede_opcion(usuario, m, x))
         ]

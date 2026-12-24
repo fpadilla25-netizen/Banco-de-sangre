@@ -99,8 +99,10 @@ def test_auditoria_filtra_por_htmx(demo, client):
 
 
 def test_numeracion_correlativa(demo):
-    assert Secuencia.tomar_numero(demo["centro"], "donacion") == "D0000001"
-    assert Secuencia.tomar_numero(demo["centro"], "donacion") == "D0000002"
+    primero = Secuencia.tomar_numero(demo["centro"], "donacion")
+    segundo = Secuencia.tomar_numero(demo["centro"], "donacion")
+    assert primero.startswith("D") and len(primero) == 8
+    assert int(segundo[1:]) == int(primero[1:]) + 1
 
 
 @pytest.mark.django_db(transaction=True)

@@ -14,10 +14,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "django_htmx",
     "apps.core",
     "apps.auditoria",
     "apps.configuracion",
+    "apps.donantes",
+    "apps.pacientes",
 ]
 
 MIDDLEWARE = [
@@ -81,4 +84,4 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-AUDITORIA_APPS = ["core", "configuracion"]  # cada módulo nuevo se agrega aquí
+AUDITORIA_APPS = ["core", "configuracion", "donantes", "pacientes"]  # cada módulo nuevo se agrega aquí

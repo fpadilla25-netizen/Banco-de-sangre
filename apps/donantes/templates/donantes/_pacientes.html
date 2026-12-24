@@ -1,0 +1,9 @@
+{% if pacientes %}
+<table><thead><tr><th>Paciente</th><th>Documento</th><th>Nacimiento</th><th></th></tr></thead><tbody>
+{% for p in pacientes %}
+  <tr><td>{{ p }}</td><td>{{ p.tipo_documento.codigo }} {{ p.numero_documento }}</td><td>{{ p.fecha_nacimiento|date:"d-m-Y"|default:"—" }}</td>
+    <td><button type="button" class="boton" data-elegir-paciente="{{ p.pk }}" data-nombre="{{ p }} · {{ p.tipo_documento.codigo }} {{ p.numero_documento }}">Elegir</button></td></tr>
+{% endfor %}</tbody></table>
+{% if recien %}<p class="ok">Paciente registrado. Elígelo para continuar.</p>{% endif %}
+{% elif buscado %}<p class="sutil">No se encontraron pacientes. Puedes registrarlo abajo.</p>
+{% else %}<p class="sutil">Escribe el nombre o busca por documento.</p>{% endif %}

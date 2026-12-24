@@ -176,14 +176,14 @@ class Elementos(SoloAdministrador, View):
         cat = get_object_or_404(Catalogo, pk=catalogo)
         if pk or nuevo:
             instancia = get_object_or_404(cat.elementos, pk=pk) if pk else None
-            form = forms.ElementoForm(instance=instancia)
+            form = forms.ElementoForm(instance=instancia, catalogo=cat)
             return render(request, "configuracion/formulario.html", _ctx(titulo=f"{cat.nombre}: elemento", form=form, volver=reverse("configuracion:elementos", args=[cat.pk]), instancia=instancia))
         return render(request, "configuracion/elementos.html", _ctx(catalogo=cat, elementos=cat.elementos.all()))
 
     def post(self, request, catalogo, pk=None, nuevo=False):
         cat = get_object_or_404(Catalogo, pk=catalogo)
         instancia = get_object_or_404(cat.elementos, pk=pk) if pk else ElementoCatalogo(catalogo=cat)
-        form = forms.ElementoForm(request.POST, instance=instancia)
+        form = forms.ElementoForm(request.POST, instance=instancia, catalogo=cat)
         if form.is_valid():
             form.save()
             messages.success(request, "Guardado. El cambio quedó registrado en la auditoría.")
