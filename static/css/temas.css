@@ -268,3 +268,21 @@ html[data-tema="sonoma"] .pasos span a { color: inherit; display: inline; }
   .perfil-hero { flex-wrap: wrap; } .dock-btn { min-width: 52px; }
 }
 .ih b.sutil { font-size: 13px; font-weight: 500; }
+
+/* Convocatoria con 5 canales, preferencias y nombre registral */
+.canales.cinco { grid-template-columns: repeat(5, 1fr); }
+.perfil-id .registral { margin: -2px 0 6px; font-size: 13px; }
+.chipf.tipo-nuevo { background: #e8f0ff; color: #2f4fa8; border-color: #c9d8fb; }
+.chipf.tipo-repetido { background: #fff1d9; color: #8a5a13; border-color: #f3d9a8; }
+.chipf.tipo-habitual { background: #e3f6ea; color: #1f6b3c; border-color: #bfe6cd; }
+.pref { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--borde); font-size: 14px; }
+.pref small { color: var(--sutil); font-size: 13px; }
+/* Casillas múltiples (restricciones, incidentes) como fichas seleccionables */
+.campo-multiple { grid-column: 1 / -1; }
+.fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-op { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 500;
+  background: rgba(255, 255, 255, .65); border: 1px solid var(--campo-borde, #ddd); color: var(--texto) !important; transition: background .15s, border-color .15s; }
+.ficha-op:hover { background: rgba(255, 255, 255, .9); }
+.ficha-op:has(input:checked) { background: color-mix(in srgb, var(--rojo) 12%, #fff); border-color: color-mix(in srgb, var(--rojo) 40%, transparent); color: var(--rojo) !important; }
+.ficha-op input { width: 14px !important; height: 14px !important; margin: 0; }
+@media (max-width: 1000px) { .canales.cinco { grid-template-columns: 1fr 1fr; } }

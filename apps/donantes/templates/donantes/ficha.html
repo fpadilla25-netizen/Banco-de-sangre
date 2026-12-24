@@ -1,19 +1,22 @@
 {% extends "base.html" %}
 {% load perfil %}
 {% block contenido %}
-{% resumen_donante historial as r %}
 <div class="perfil">
 
 <section class="tarjeta perfil-hero">
-  <div class="avatar xl">{{ d.nombres|slice:":1"|upper }}{{ d.apellido_paterno|slice:":1"|upper }}</div>
+  <div class="avatar xl">{{ d.nombre_para_mostrar|slice:":1"|upper }}{{ d.apellido_paterno|slice:":1"|upper }}</div>
   <div class="perfil-id">
-    <h1>{{ d.nombre_completo|default:d }}</h1>
+    <h1>{{ d.nombre_para_mostrar }}</h1>
+    {% if d.nombre_social %}<p class="sutil registral">Nombre registral: {{ d.nombre_completo }}</p>{% endif %}
     <p class="sutil">N° de donante <b>{{ d.numero }}</b> · {{ d.tipo_documento.codigo }} {{ d.numero_documento }} · {{ d.edad }} años · {{ d.get_sexo_display }}</p>
     <div class="chips">
+      <span class="chipf tipo-{{ d.tipo_donante }}">{{ d.tipo_donante_texto }}</span>
       <span class="chipf">{{ d.identidad_genero }}</span>
       {% if d.pueblo_originario %}<span class="chipf">{{ d.pueblo_originario }}</span>{% endif %}
       <span class="chipf">{{ d.pais_nacimiento }}</span>
-      {% if r.rechazos %}<span class="chipf alerta" title="Asistencias rechazadas">⚠︎ {{ r.rechazos }} rechazo{{ r.rechazos|pluralize }}</span>{% endif %}
+      {% if d.estado_civil %}<span class="chipf">{{ d.estado_civil }}</span>{% endif %}
+      {% if d.ocupacion %}<span class="chipf">{{ d.ocupacion }}</span>{% endif %}
+      {% if vigente %}<span class="chipf alerta">⚠︎ Rechazo vigente</span>{% endif %}
     </div>
   </div>
   <div class="perfil-estado">
@@ -25,10 +28,10 @@
 </section>
 
 <div class="mosaicos">
-  <div class="tarjeta mosaico"><span class="m-icono">🩸</span><b>{{ r.donaciones }}</b><small>Donaciones · {{ r.ofrecimientos }} ofrecimiento{{ r.ofrecimientos|pluralize }}</small></div>
-  <div class="tarjeta mosaico"><span class="m-icono">📅</span><b>{{ r.recientes }}</b><small>Últimos 12 meses · ST {{ r.recientes_st }} · Aféresis {{ r.recientes_af }}</small></div>
-  <div class="tarjeta mosaico"><span class="m-icono">⏱️</span><b>{% if r.ultima %}{{ r.ultima.llegada|date:"d M Y" }}{% else %}—{% endif %}</b><small>{% if r.ultima %}Última · {{ r.ultima.get_clase_display }}{% else %}Aún no dona{% endif %}</small></div>
-  <div class="tarjeta mosaico"><span class="m-icono">🧮</span><b>{{ r.st }} · {{ r.af }}</b><small>Sangre total · Aféresis (histórico)</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">🩸</span><b>{{ d.total_donaciones }}</b><small>Donaciones · {{ d.total_ofrecimientos }} ofrecimiento{{ d.total_ofrecimientos|pluralize }}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">📅</span><b>{{ d.donaciones_12m_sangre_total|add:d.donaciones_12m_aferesis }}</b><small>Últimos 12 meses · ST {{ d.donaciones_12m_sangre_total }} · Aféresis {{ d.donaciones_12m_aferesis }}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">⏱️</span><b>{% if d.ultima_donacion %}{{ d.ultima_donacion|date:"d M Y" }}{% else %}—{% endif %}</b><small>{% if d.ultima_donacion %}Última donación{% else %}Aún no dona{% endif %}</small></div>
+  <div class="tarjeta mosaico"><span class="m-icono">📣</span><b>{% if d.ultimo_contacto %}{{ d.ultimo_contacto|date:"d M Y" }}{% else %}—{% endif %}</b><small>Último contacto</small></div>
 </div>
 
 <div class="perfil-cuerpo">
@@ -48,6 +51,8 @@
           {% if a.pas %}<span class="dato">PA {{ a.pas }}/{{ a.pad }}</span>{% endif %}
           {% if a.pulso %}<span class="dato">Pulso {{ a.pulso }}</span>{% endif %}
           {% if a.peso %}<span class="dato">{{ a.peso }} kg</span>{% endif %}
+          {% if a.lugar_colecta %}<span class="dato">{{ a.lugar_colecta }}{% if a.sesion %} · {{ a.sesion }}{% endif %}</span>{% endif %}
+          {% if a.duracion_min %}<span class="dato">{{ a.duracion_min }} min</span>{% endif %}
           {% if a.volumen_ml %}<span class="dato">{{ a.volumen_ml }} mL</span>{% endif %}
           {% if a.causa_rechazo %}<span class="dato mal">{{ a.causa_rechazo }}</span>{% endif %}
           <span class="dato sutil">{{ a.entidad }}</span>
@@ -80,6 +85,7 @@
         {% if d.correo %}<li><span>✉️</span><a href="mailto:{{ d.correo }}">{{ d.correo }}</a></li>{% endif %}
         <li><span>📍</span><span>{{ d.direccion|default:"Sin dirección" }}{% if d.comuna %}, {{ d.comuna }}{% endif %}{% if d.region %} · {{ d.region }}{% endif %}</span></li>
       </ul>
+      <div class="pref"><small>Prefiere donar</small><b>{{ d.get_tipo_donacion_habitual_display|default:"—" }}{% if d.lugar_preferido %} · {{ d.lugar_preferido }}{% endif %}</b></div>
       <div class="chips">{% for c in d.canales %}<span class="chipf on">{{ c }}</span>{% empty %}<span class="sutil">No acepta contacto por ningún canal.</span>{% endfor %}</div>
     </section>
     <p class="sutil pie">Registrado en {{ d.entidad_registro }} el {{ d.creado|date:"d-m-Y" }}.</p>

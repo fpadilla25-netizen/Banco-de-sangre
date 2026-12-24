@@ -29,6 +29,8 @@
       {% include "donantes/_f.html" with c=form.nombres s=4 %}
       {% include "donantes/_f.html" with c=form.apellido_paterno s=4 %}
       {% include "donantes/_f.html" with c=form.apellido_materno s=4 %}
+      {% include "donantes/_f.html" with c=form.nombre_social s=6 %}
+      <p class="nota s6">ⓘ Si tiene nombre social, es el que se muestra en pantallas y llamados.</p>
     </div>
   </section>
 
@@ -45,6 +47,15 @@
   </section>
 
   <section class="tarjeta seccion">
+    <header><span class="icono">👤</span><div><h2>Datos sociales</h2><p>Estado civil, estudios y ocupación.</p></div></header>
+    <div class="campos">
+      {% include "donantes/_f.html" with c=form.estado_civil s=4 %}
+      {% include "donantes/_f.html" with c=form.nivel_estudios s=4 %}
+      {% include "donantes/_f.html" with c=form.ocupacion s=4 %}
+    </div>
+  </section>
+
+  <section class="tarjeta seccion">
     <header><span class="icono">📍</span><div><h2>Contacto</h2><p>Para citarlo, avisarle resultados y convocarlo.</p></div></header>
     <div class="campos">
       {% include "donantes/_f.html" with c=form.direccion s=8 %}
@@ -54,11 +65,21 @@
       {% include "donantes/_f.html" with c=form.telefono s=4 %}
       {% include "donantes/_f.html" with c=form.correo s=8 %}
     </div>
-    <h3 class="subtitulo">Acepta que lo contactemos por</h3>
-    <div class="canales">
+  </section>
+
+  <section class="tarjeta seccion">
+    <header><span class="icono">📣</span><div><h2>Convocatoria</h2><p>Cómo y dónde prefiere que lo invitemos a donar.</p></div></header>
+    <h3 class="subtitulo" style="margin-top:0">Acepta que lo contactemos por</h3>
+    <div class="canales cinco">
       <label class="canal"><span class="icono-canal">💬</span><span>SMS</span>{{ form.acepta_sms }}<i class="interruptor"></i></label>
       <label class="canal"><span class="icono-canal">🟢</span><span>WhatsApp</span>{{ form.acepta_whatsapp }}<i class="interruptor"></i></label>
       <label class="canal"><span class="icono-canal">✉️</span><span>Correo</span>{{ form.acepta_correo }}<i class="interruptor"></i></label>
+      <label class="canal"><span class="icono-canal">📞</span><span>Llamada</span>{{ form.acepta_llamada }}<i class="interruptor"></i></label>
+      <label class="canal"><span class="icono-canal">📮</span><span>Carta</span>{{ form.acepta_carta }}<i class="interruptor"></i></label>
+    </div>
+    <div class="campos" style="margin-top:14px">
+      {% include "donantes/_f.html" with c=form.lugar_preferido s=6 %}
+      {% include "donantes/_f.html" with c=form.tipo_donacion_habitual s=6 %}
     </div>
   </section>
 
@@ -80,7 +101,9 @@
       <dt>Identidad</dt><dd data-de="id_identidad_genero">—</dd>
       <dt>Comuna</dt><dd data-de="id_comuna">—</dd>
       <dt>Celular</dt><dd data-de="id_celular">—</dd>
+      <dt>Ocupación</dt><dd data-de="id_ocupacion">—</dd>
       <dt>Contacto</dt><dd data-canales>Ningún canal</dd>
+      <dt>Prefiere</dt><dd data-de="id_tipo_donacion_habitual">—</dd>
     </dl>
     <div class="resumen-acciones">
       <button class="boton">{% if donante %}Guardar cambios{% else %}Crear ficha{% endif %}</button>
@@ -103,14 +126,14 @@
     return a >= 0 && a < 130 ? a + " años" : "—";
   }
   function pintar() {
-    var nom = [v("id_nombres"), v("id_apellido_paterno"), v("id_apellido_materno")].filter(Boolean).join(" ");
-    var ini = (v("id_nombres").charAt(0) + v("id_apellido_paterno").charAt(0)).toUpperCase() || "+";
+    var nom = [v("id_nombre_social") || v("id_nombres"), v("id_apellido_paterno"), v("id_apellido_materno")].filter(Boolean).join(" ");
+    var ini = ((v("id_nombre_social") || v("id_nombres")).charAt(0) + v("id_apellido_paterno").charAt(0)).toUpperCase() || "+";
     todos("[data-avatar]", function (e) { e.textContent = ini; });
     todos("[data-nombre]", function (e) { e.textContent = nom || "Nuevo donante"; });
     todos("[data-doc]", function (e) { e.textContent = v("id_numero_documento") ? v("id_tipo_documento") + " " + v("id_numero_documento") : "Sin documento"; });
     todos("[data-edad]", function (e) { e.textContent = edad(); });
     todos("[data-de]", function (e) { e.textContent = v(e.dataset.de) || "—"; });
-    var c = []; [["id_acepta_sms", "SMS"], ["id_acepta_whatsapp", "WhatsApp"], ["id_acepta_correo", "Correo"]].forEach(function (p) {
+    var c = []; [["id_acepta_sms", "SMS"], ["id_acepta_whatsapp", "WhatsApp"], ["id_acepta_correo", "Correo"], ["id_acepta_llamada", "Llamada"], ["id_acepta_carta", "Carta"]].forEach(function (p) {
       var e = document.getElementById(p[0]); if (e && e.checked) c.push(p[1]); });
     todos("[data-canales]", function (e) { e.textContent = c.length ? c.join(", ") : "Ningún canal"; });
   }
